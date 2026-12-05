@@ -89,6 +89,20 @@ button.link,button.link:active{background:none;border:0;box-shadow:none;transfor
 #rCard small{color:var(--dim)}
 .authform{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
 .err{color:#c62828;font-weight:700}
+#find{align-items:center}
+#fList{width:min(420px,100%);display:flex;flex-direction:column;gap:8px}
+#fList button{display:flex;align-items:center;gap:12px;width:100%;text-align:start}
+#fList small,#pvId{color:var(--dim)}
+#fList .face,#pvBody .face{flex:none}
+#pv{position:fixed;inset:0;z-index:4;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#pv .vhead button{width:auto;margin:0}
+#pvBody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px}
+#pvBody>*{flex:none}
+#pvFace{width:110px;height:110px;font-size:44px}
+.stats.two{grid-template-columns:repeat(2,1fr)}
+#pvPosts{width:min(420px,100%);display:flex;flex-direction:column;gap:14px}
+#pvPosts img{width:100%;height:auto;display:block;border-radius:12px}
+#pvPosts p{margin:4px 0 0}
 [hidden]{display:none!important}
 #set{justify-content:flex-start;gap:14px;padding-block:24px}
 svg.ln{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -251,6 +265,23 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <button class="next" id="n3" disabled><span data-t="next"></span></button>
   <button class="toStart link" data-t="back0"></button>
  </main>
+ <main id="find" hidden>
+  <h2 data-t="find"></h2>
+  <form id="fForm" class="authform"><input id="fQ" class="field" type="search" maxlength="20" dir="auto" data-p="fHint"><button class="next" id="fGo"><span data-t="find"></span></button></form>
+  <p id="fMsg" aria-live="polite" hidden></p>
+  <div id="fList"></div>
+ </main>
+ <div id="pv" hidden>
+  <div class="vhead"><button id="pvClose" class="link" aria-label="←">←</button><b id="pvTitle" dir="auto"></b></div>
+  <div id="pvBody">
+   <i id="pvFace" class="face"></i><small id="pvId" dir="ltr"></small>
+   <div class="stats two"><div><span data-t="followers"></span><b id="pvFollowers">0</b></div><div><span data-t="following"></span><b id="pvFollowing">0</b></div></div>
+   <button class="next" id="pvFollow"><span></span></button>
+   <p id="pvMsg" aria-live="polite" hidden></p>
+   <div id="pvPosts"></div>
+   <button id="pvReport" class="link"></button>
+  </div>
+ </div>
  <main id="home" hidden>
   <label class="avatar xl"><svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="17"/><path d="M17 100V86c2-37 64-37 66 0v14z"/></svg><span class="clip"><img class="me" alt="" hidden></span><b>📷</b><input id="photo2" type="file" accept="image/*"></label>
   <div class="namerow" dir="ltr"><input id="who" readonly maxlength="20" dir="auto"><button id="pen" data-a="editName"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M3 21l1-5L15 5l4 4L8 20zM16 4l2-2 4 4-2 2z"/></svg></button></div>
@@ -259,8 +290,8 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <button id="retry" data-t="retry" hidden></button>
   <div class="stats">
    <div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 21C-6 10 5-2 12 6c7-8 18 4 0 15z"/></svg><em data-t="likes"></em></span><b id="likeCount">0</b></div>
-   <div><span data-t="followers"></span><b>0</b></div>
-   <div><span data-t="following"></span><b>0</b></div>
+   <div><span data-t="followers"></span><b id="myFollowers">0</b></div>
+   <div><span data-t="following"></span><b id="myFollowing">0</b></div>
   </div>
   <hr class="cut">
   <label class="plus"><span aria-hidden="true">+</span><input id="addPost" type="file" accept="image/*" data-a="addPost"></label>
@@ -307,6 +338,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <button id="yes" data-t="yes"></button><button id="no" data-t="stay"></button>
  </div></div>
  <nav id="nav" dir="ltr" hidden>
+  <button id="bFind" data-a="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
   <button id="bSet" data-a="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10 2h4l.5 3 1.7.7L18.700 3.900l2.800 2.800-1.800 2.500.7 1.700 3 .5v4l-3 .5-.7 1.700 1.800 2.500-2.800 2.800-2.500-1.800-1.700.7-.5 3h-4l-.5-3-1.700-.7-2.500 1.800-2.800-2.800 1.800-2.500-.7-1.700-3-.5v-4l3-.5.7-1.700-1.800-2.500 2.800-2.800 2.500 1.800 1.700-.7zM12 8.500a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg></button>
   <button id="bGame" data-a="style"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13 20H5a2 2 0 01-2-2V6a2 2 0 012-2h13a2 2 0 012 2v6M4 18l5-6 4 4 2-2"/><circle cx="8" cy="8.500" r="1.5"/><circle cx="18" cy="18" r="5.5"/><path style="fill:var(--bg)" d="M18 14.500l1 2.300 2.500.2-1.900 1.600.6 2.400-2.200-1.300-2.200 1.300.6-2.400-1.900-1.600 2.500-.2z"/></svg></button>
   <button id="bAcc" data-a="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="5"/><path d="M3 22c0-11 18-11 18 0z"/></svg></button>
@@ -340,15 +372,23 @@ async function create(uid){
 }
 const ensure=uid=>made[uid]||=create(uid).catch(e=>{delete made[uid];throw e});
 const snap=(id,data)=>({id,exists:data!==undefined,data:()=>data});
+/* the public card others can search for: number, name and picture only */
+async function card(uid,name,photo){
+ try{
+  const d=(await fs.doc('users/'+uid).get()).data(),n=String(name||'').slice(0,20);
+  if(!n)return;
+  await fs.doc('profiles/'+uid).set({userId:d.userId,name:n,nameLower:n.toLowerCase(),photo:String(photo??d.profile?.photo??'')});
+ }catch(e){console.warn(e)}
+}
 function doc(path){
  const p=path.split('/'),acquire=async()=>({acquired:true});
  if(p[0]==='accounts'){const uid=p[1],u=fs.doc('users/'+uid);return{acquire,
   get:async()=>{await ensure(uid);const d=(await u.get()).data();return snap(uid,{userId:d.userId,name:d.name})},
-  update:async d=>u.update({name:String(d.name).slice(0,20)})}}
+  update:async d=>{await u.update({name:String(d.name).slice(0,20)});await card(uid,d.name)}}}
  const uid=p[2],u=fs.doc('users/'+uid);
  if(p.length===4&&p[3]==='profile')return{
   get:async()=>{await ensure(uid);return snap('profile',(await u.get()).data().profile)},
-  set:async d=>{await ensure(uid);await u.update({profile:d})}};
+  set:async d=>{await ensure(uid);await u.update({profile:d});await card(uid,d.name,d.photo)}};
  if(p.length===6){const r=fs.doc('users/'+uid+'/posts/'+p[5]);return{
   get:async()=>snap(p[5],(await r.get()).data()),set:d=>r.set(d),delete:()=>r.delete()}}
  throw{code:'invalid_argument'};
@@ -358,7 +398,7 @@ const collection=c=>({doc:i=>doc(c+'/'+i),
  where:()=>({get:async()=>({docs:[],empty:true})})});
 const user={id:async()=>au.currentUser?.emailVerified?au.currentUser.uid:null};
 window.claude={use:async n=>n==='db'?{doc,collection}:n==='user'?user:null};
-window.SAFFI={au,ready};
+window.SAFFI={au,fs,ready};
 })();
 </script>
 <script>
@@ -397,7 +437,7 @@ function setLang(l){
  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
  
 }
-function show(id){for(const s of['obA','obC','ob0','ob1','ob2','ob3','ob4','home','set','game'])document.getElementById(s).hidden=s!==id;
+function show(id){for(const s of['obA','obC','ob0','ob1','ob2','ob3','ob4','home','set','game','find'])document.getElementById(s).hidden=s!==id;
  document.getElementById('nav').hidden=id.startsWith('ob');
  const tab={set:'bSet',game:'bGame',home:'bAcc'}[id];
  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.id===tab?'page':'false'));}
@@ -835,5 +875,79 @@ $('yes').onclick=async()=>{
  await Promise.race([Promise.allSettled([queue,cloudQueue,writing]),new Promise(r=>setTimeout(r,4000))]);
  await window.SAFFI?.au.signOut();resetSession();show('ob0');
 };
+/* search, public account page, follow */
+(()=>{
+const S={ar:{find:'بحث',fHint:'اسم أو رقم ID',searching2:'جاري البحث...',nobody:'ما لقينا أحد.',follow:'متابعة',unfollow:'إلغاء المتابعة',report:'تبليغ عن هذا الحساب',reportSure:'اضغط مرة ثانية للتبليغ',reported:'وصل البلاغ.',noPosts:'ما فيه صور للحين.',netErr:'ما قدرنا نكمل'},
+ en:{find:'Search',fHint:'Name or ID number',searching2:'Searching...',nobody:'Nobody found.',follow:'Follow',unfollow:'Unfollow',report:'Report this account',reportSure:'Tap again to report',reported:'Report sent.',noPosts:'No photos yet.',netErr:'Something failed'},
+ it:{find:'Cerca',fHint:'Nome o numero ID',searching2:'Ricerca...',nobody:'Nessun risultato.',follow:'Segui',unfollow:'Non seguire più',report:'Segnala questo account',reportSure:'Tocca di nuovo per segnalare',reported:'Segnalazione inviata.',noPosts:'Ancora nessuna foto.',netErr:'Operazione non riuscita'}};
+for(const l in S)Object.assign(T[l],S[l]);
+setLang(lang);
+const F=()=>SAFFI.fs,myUid=()=>SAFFI.au.currentUser?.uid;
+const say=(id,k,extra='')=>{const p=$(id);p.textContent=k?T[lang][k]+extra:'';p.hidden=!k};
+const fail=(id,e)=>{console.warn(e);say(id,'netErr',' ['+(e?.code||e?.name||'?')+']')};
+const paint=(el,photo)=>{const ok=String(photo||'').startsWith('data:image/');el.textContent=ok?'':'👤';el.style.backgroundImage=ok?'url('+JSON.stringify(photo)+')':''};
+const count=async(field,uid)=>(await F().collection('follows').where(field,'==',uid).get()).docs.length;
+async function myCounts(){
+ const uid=myUid();if(!uid)return;
+ try{const[a,b]=await Promise.all([count('to',uid),count('from',uid)]);if(uid===myUid()){$('myFollowers').textContent=a;$('myFollowing').textContent=b}}catch(e){console.warn(e)}
+}
+const baseShow=show;
+show=id=>{
+ baseShow(id);
+ if(id==='find')document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.id==='bFind'?'page':'false'));
+ if(id==='home')myCounts();
+};
+const baseReset=resetSession;
+resetSession=()=>{baseReset();seq++;open=null;$('pv').hidden=true;$('fQ').value='';$('fList').replaceChildren();say('fMsg','');$('myFollowers').textContent=$('myFollowing').textContent=0};
+$('bFind').onclick=()=>show('find');
+let seq=0,open=null,following=false;
+$('fForm').onsubmit=async e=>{
+ e.preventDefault();
+ const q=$('fQ').value.trim().replace(/[٠-٩]/g,d=>d.charCodeAt()-1632),t=++seq;
+ $('fList').replaceChildren();if(!q){say('fMsg','');return}
+ say('fMsg','searching2');
+ try{
+  const c=F().collection('profiles'),low=q.toLowerCase();
+  const r=await(/^\d{6,}$/.test(q)?c.where('userId','==',Number(q)):c.where('nameLower','>=',low).where('nameLower','<=',low+'')).limit(20).get();
+  if(t!==seq)return;
+  const found=r.docs.filter(d=>d.id!==myUid());
+  say('fMsg',found.length?'':'nobody');
+  $('fList').replaceChildren(...found.map(d=>{
+   const p=d.data(),b=mk('button'),f=mk('i','face'),w=mk('span'),n=mk('b','',p.name),i=mk('small','',' ID: '+p.userId);
+   b.type='button';n.dir='auto';paint(f,p.photo);w.append(n,mk('br'),i);b.append(f,w);b.onclick=()=>visit(d.id,p);return b;
+  }));
+ }catch(err){if(t===seq)fail('fMsg',err)}
+};
+const followText=()=>$('pvFollow').firstElementChild.textContent=T[lang][following?'unfollow':'follow'];
+async function visit(uid,p){
+ open=uid;following=false;$('pv').hidden=false;
+ $('pvTitle').textContent=p.name;$('pvId').textContent='ID: '+p.userId;paint($('pvFace'),p.photo);
+ $('pvFollowers').textContent=$('pvFollowing').textContent='…';$('pvPosts').replaceChildren();say('pvMsg','');
+ $('pvReport').textContent=T[lang].report;$('pvReport').disabled=false;delete $('pvReport').dataset.armed;
+ $('pvFollow').disabled=true;followText();
+ try{
+  const[mine,a,b,posts]=await Promise.all([F().doc('follows/'+myUid()+'_'+uid).get(),count('to',uid),count('from',uid),F().collection('users/'+uid+'/posts').get()]);
+  if(open!==uid)return;
+  following=mine.exists;followText();$('pvFollow').disabled=false;$('pvFollowers').textContent=a;$('pvFollowing').textContent=b;
+  const items=posts.docs.map(d=>d.data()).filter(x=>String(x.img).startsWith('data:image/')).sort((x,y)=>y.at-x.at);
+  $('pvPosts').replaceChildren(...(items.length?items.map(x=>{const w=mk('div'),i=mk('img');i.src=x.img;i.alt='';w.append(i);if(x.cap){const c=mk('p','',String(x.cap));c.dir='auto';w.append(c)}return w}):[mk('p','',T[lang].noPosts)]));
+ }catch(e){if(open===uid)fail('pvMsg',e)}
+}
+$('pvFollow').onclick=async()=>{
+ const uid=open,r=F().doc('follows/'+myUid()+'_'+uid);$('pvFollow').disabled=true;say('pvMsg','');
+ try{
+  if(following)await r.delete();else await r.set({from:myUid(),to:uid});
+  if(open===uid){following=!following;followText();$('pvFollowers').textContent=await count('to',uid)}
+ }catch(e){if(open===uid)fail('pvMsg',e)}
+ if(open===uid)$('pvFollow').disabled=false;
+};
+$('pvReport').onclick=async()=>{
+ const b=$('pvReport');
+ if(!b.dataset.armed){b.dataset.armed='1';b.textContent=T[lang].reportSure;return}
+ b.disabled=true;
+ try{await F().doc('reports/'+myUid()+'_'+open).set({from:myUid(),about:open,at:Date.now()});say('pvMsg','reported')}catch(e){b.disabled=false;fail('pvMsg',e)}
+};
+$('pvClose').onclick=()=>{open=null;$('pv').hidden=true;myCounts()};
+})();
 </script>
 </body></html>
