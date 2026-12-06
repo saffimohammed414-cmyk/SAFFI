@@ -232,6 +232,10 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 #pvView .pcom{padding:0 16px;display:flex;flex-direction:column;gap:8px}
 #pvView .pcf{padding:0 16px 12px}
 #pvView .pc button{margin-inline-start:10px}
+.pvcomb{background:none;border:0;box-shadow:none;width:auto;font-size:16px;color:var(--fg);cursor:pointer;padding:4px 0}
+.psheet{position:absolute;inset:0;background:var(--bg);z-index:7;display:flex;flex-direction:column;gap:12px;overflow:auto;padding-bottom:12px}
+.psheet .pcom{flex:1;padding:0 16px;display:flex;flex-direction:column;gap:10px}
+.psheet .pcf{padding:12px 16px;position:sticky;bottom:0;background:var(--bg)}
 .pcf{display:flex;gap:8px}
 .pcf input{flex:1;min-width:0;border-radius:20px;border:1px solid var(--line);background:var(--soft);color:var(--fg);padding:10px 14px;font:15px system-ui,Tahoma,sans-serif}
 .pcf button{border-radius:20px;border:0;background:var(--tint);color:#fff;padding:10px 16px;font:15px system-ui,Tahoma,sans-serif;cursor:pointer;width:auto}
@@ -727,11 +731,13 @@ const cards=new Map();
 const goodImg=p=>{const i=mk('img');i.alt='';if(String(p.img).startsWith('data:image/'))i.src=p.img;return i};
 const faceEl=()=>{const f=mk('i','face',me.photo?'':'👤');if(me.photo)f.style.backgroundImage='url('+JSON.stringify(me.photo)+')';return f};
 const btn=(c,x,fn)=>{const b=mk('button',c,x);b.type='button';b.onclick=fn;return b};
+const rem=p=>(window.remoteC||[]).filter(c=>c.pid===String(p.id));
+const ccount=p=>p.comments.length+rem(p).length;
 const pinOf=p=>Number.isInteger(p.pin)&&p.pin>=0&&p.pin<p.comments.length?p.pin:null;
 function renderPosts(){
  $('likeCount').textContent=posts.filter(p=>p.liked).length;
  $('feed').replaceChildren(...posts.map(p=>{
-  const cell=mk('button','cell');cell.append(goodImg(p),mk('span','',(p.liked?'❤️ 1':'🤍 0')+'  💬 '+p.comments.length));
+  const cell=mk('button','cell');cell.append(goodImg(p),mk('span','',(p.liked?'❤️ 1':'🤍 0')+'  💬 '+ccount(p)));
   cell.onclick=()=>openPosts(p.id);return cell;
  }));
  renderView();
@@ -754,7 +760,7 @@ function card(p){
  const bar=mk('div','pbar');
  const like=btn('like',(p.liked?'❤️ ':'🤍 ')+(p.liked?1:0),()=>{p.liked=!p.liked;persist(p);renderPosts()});like.setAttribute('aria-pressed',!!p.liked);
  const open=()=>{sheetId=p.id;$('sheet').style.height='60%';renderView()};
- bar.append(like,btn('com','💬 '+p.comments.length,open));
+ bar.append(like,btn('com','💬 '+ccount(p),open));
  const parts=[bar];
  if(editId===p.id){
   const f=mk('form','capform'),a=mk('textarea'),ok=mk('button','',t.saveCap);
@@ -766,7 +772,7 @@ function card(p){
  }
  const pin=pinOf(p);
  if(pin!==null){const d=mk('div','ppin','📌 '+me.name+': '),x=mk('span','',p.comments[pin]);x.dir='auto';d.append(x);parts.push(d)}
- if(p.comments.length){const a=btn('editcap',t.seeC+' ('+p.comments.length+')',open);parts.push(a)}
+ if(ccount(p)){const a=btn('editcap',t.seeC+' ('+ccount(p)+')',open);parts.push(a)}
  parts.push(mk('div','pdate',new Date(p.at).toLocaleDateString(lang,{day:'numeric',month:'long',year:'numeric'})));
  c.body.replaceChildren(...parts);
  return c.el;
@@ -781,7 +787,7 @@ function renderView(){
 }
 function renderSheet(){
  const p=current();$('sheet').hidden=!p;if(!p){sheetId=null;return}
- $('cInput').placeholder=T[lang].writeC;$('cSend').textContent=T[lang].send;$('cTitle').textContent=T[lang].comments+' ('+p.comments.length+')';
+ $('cInput').placeholder=T[lang].writeC;$('cSend').textContent=T[lang].send;$('cTitle').textContent=T[lang].comments+' ('+ccount(p)+')';
  const pin=pinOf(p),order=p.comments.map((_,i)=>i);
  if(pin!==null){order.splice(pin,1);order.unshift(pin)}
  const rows=order.map(i=>{
@@ -790,7 +796,9 @@ function renderSheet(){
   const x=btn('','✕',()=>{p.comments.splice(i,1);p.pin=pin===null||pin===i?null:pin>i?pin-1:pin;persist(p);renderPosts()});x.setAttribute('aria-label',T[lang].clear);
   hold(row,x,()=>{p.pin=pin===i?null:i;persist(p);navigator.vibrate?.(30);renderPosts();$('cList').scrollTop=0});
   row.append(faceEl(),who,x);return row});
- $('cList').replaceChildren(...(rows.length?[mk('p','chint',T[lang].pinHint),...rows]:[mk('p','',T[lang].noC)]));
+ const rrows=rem(p).sort((a,b)=>a.at-b.at).map(c=>{const row=mk('div','comment'),who=mk('div'),txt=mk('span','',String(c.text));txt.dir='auto';
+  who.append(mk('b','',String(c.name||'')),txt);const x=btn('','✕',()=>window.delRemote(c.id));x.setAttribute('aria-label',T[lang].clear);row.append(faceEl(),who,x);return row});
+ $('cList').replaceChildren(...((rows.length+rrows.length)?[mk('p','chint',T[lang].pinHint),...rows,...rrows]:[mk('p','',T[lang].noC)]));
 }
 /* press and hold; moving the finger (scrolling) cancels it */
 function hold(el,skip,fn){
@@ -803,7 +811,7 @@ function hold(el,skip,fn){
 const current=()=>posts.find(x=>x.id===sheetId);
 $('vClose').onclick=()=>{openId=null;renderView()};
 $('cClose').onclick=()=>{sheetId=null;renderSheet()};
-$('cForm').onsubmit=e=>{e.preventDefault();const p=current(),v=$('cInput').value.trim();if(!p||!v||p.comments.length>=50)return;p.comments.push(v);$('cInput').value='';persist(p);renderPosts();$('cList').scrollTop=1e6};
+$('cForm').onsubmit=e=>{e.preventDefault();const p=current(),v=$('cInput').value.trim();if(!p||!v)return;$('cInput').value='';if(window.addRemote)window.addRemote(String(p.id),v);$('cList').scrollTop=1e6};
 /* drag the handle: up to enlarge, down to shrink, far down to close */
 let drag=null;
 $('grip').onpointerdown=e=>{e.preventDefault();drag=[e.clientY,$('sheet').offsetHeight];$('grip').setPointerCapture(e.pointerId)};
@@ -957,11 +965,19 @@ async function myCounts(){
  const uid=myUid();if(!uid)return;
  try{const[a,b]=await Promise.all([count('to',uid),count('from',uid)]);if(uid===myUid()){$('myFollowers').textContent=a;$('myFollowing').textContent=b}}catch(e){console.warn(e)}
 }
+
+/* comments of my posts, from everybody (shared collection) */
+window.remoteC=[];
+window.loadRemoteComments=async()=>{const uid=myUid();if(!uid)return;try{const r=await F().collection('pcomments').where('owner','==',uid).get();window.remoteC=r.docs.map(d=>({id:d.id,...d.data()}));if(typeof renderPosts==='function')renderPosts()}catch(e){console.warn(e)}};
+window.addRemote=async(pid,text)=>{const t=String(text||'').trim().slice(0,300);if(!t)return;const uid=myUid(),id=Date.now()+'_'+Math.random().toString(36).slice(2,8)+'_'+uid;
+ try{await F().doc('pcomments/'+id).set({owner:uid,pid:String(pid),by:uid,name:String(me.name||'').slice(0,20),text:t,at:Date.now()})}catch(e){console.warn(e)}
+ await loadRemoteComments()};
+window.delRemote=async cid=>{try{await F().doc('pcomments/'+cid).delete()}catch(e){console.warn(e)}await loadRemoteComments()};
 const baseShow=show;
 show=id=>{
  baseShow(id);
  if(id==='find')document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.id==='bFind'?'page':'false'));
- if(id==='home')myCounts();
+ if(id==='home'){myCounts();loadRemoteComments()}
 };
 const baseReset=resetSession;
 resetSession=()=>{baseReset();seq++;open=null;$('pv').hidden=true;$('fQ').value='';$('fList').replaceChildren();say('fMsg','');$('myFollowers').textContent=$('myFollowing').textContent=0};
@@ -1028,33 +1044,45 @@ function openPost(pid){
  const act=mk('div','pvact'),lb=mk('button','plike',(liked?'♥ ':'♡ ')+n);
  lb.type='button';lb.setAttribute('aria-pressed',String(liked));lb.onclick=()=>toggleLike(uid,pid,liked);act.append(lb);
  const cap=mk('p','pvcap',String(x.cap||''));cap.dir='auto';
- const list=mk('div','pcom');
- const cs=C.filter(c=>String(c.pid)===String(pid)).sort((a,b)=>a.at-b.at);
- cs.forEach(c=>{const r=mk('div','pc'),who=mk('b','',String(c.name||''));who.dir='auto';const t=mk('span','',' '+String(c.text));t.dir='auto';r.append(who,t);
-  if(c.by===me0||c.owner===me0){const d=mk('button','',T[lang].del);d.type='button';d.onclick=()=>delComment(c.id,uid,pid);r.append(d)}list.append(r)});
- const f=mk('form','pcf'),inp=mk('input'),send=mk('button','',T[lang].send);
- inp.maxLength=300;inp.dir='auto';inp.placeholder=T[lang].commentPh;send.type='submit';f.append(inp,send);
- f.onsubmit=e=>{e.preventDefault();addComment(uid,pid,inp.value)};
- v.append(head,own,img,act,cap,list,f);v.hidden=false;
+ const cb=mk('button','pvcomb','💬 '+(T[lang].comments||'')+' ('+C.filter(c=>String(c.pid)===String(pid)).length+')');cb.type='button';cb.onclick=()=>openComments(pid);act.append(cb);
+ v.append(head,own,img,act,cap);v.hidden=false;
 }
-async function afterChange(uid,pid){
+/* the comments of a post, as a white page: everybody sees them and can write */
+function openComments(pid){
+ const s=pubState,uid=s.uid,me0=myUid(),v=document.getElementById('pvView');if(!v)return;
+ v.querySelectorAll('.psheet').forEach(x=>x.remove());
+ const pg=mk('div','psheet'),head=mk('header','pvh'),bk=mk('button','pvback',lang==='ar'?'→':'←'),ttl=mk('b','',T[lang].comments||'');
+ bk.type='button';bk.onclick=()=>pg.remove();head.append(bk,ttl);
+ const list=mk('div','pcom');
+ const cs=s.C.filter(c=>String(c.pid)===String(pid)).sort((a,b)=>a.at-b.at);
+ if(!cs.length)list.append(mk('p','',T[lang].noC||''));
+ cs.forEach(c=>{const r=mk('div','pc'),who=mk('b','',String(c.name||''));who.dir='auto';const t=mk('span','',' '+String(c.text));t.dir='auto';r.append(who,t);
+  if(c.by===me0||uid===me0){const d=mk('button','',T[lang].del);d.type='button';d.onclick=()=>delComment(c.id,uid,pid,true);r.append(d)}
+  list.append(r)});
+ const f=mk('form','pcf'),inp=mk('input'),send=mk('button','',T[lang].send);
+ inp.maxLength=300;inp.dir='auto';inp.placeholder=T[lang].writeC||T[lang].commentPh;send.type='submit';f.append(inp,send);
+ f.onsubmit=e=>{e.preventDefault();addComment(uid,pid,inp.value,true)};
+ pg.append(head,list,f);v.append(pg);
+}
+async function afterChange(uid,pid,comments){
  await renderPublic(uid);
  if(pid&&!document.getElementById('pvView').hidden)openPost(pid);
+ if(comments&&pid)openComments(pid);
 }
 async function toggleLike(uid,pid,liked){
  const ref=F().doc('plikes/'+uid+'_'+pid+'_'+myUid());
  try{if(liked)await ref.delete();else await ref.set({owner:uid,pid:String(pid),by:myUid()})}catch(e){fail('pvMsg',e);return}
  afterChange(uid,pid);
 }
-async function addComment(uid,pid,text){
+async function addComment(uid,pid,text,comments){
  const t=String(text||'').trim().slice(0,300);if(!t)return;
  const id=Date.now()+'_'+Math.random().toString(36).slice(2,8)+'_'+myUid();
  try{await F().doc('pcomments/'+id).set({owner:uid,pid:String(pid),by:myUid(),name:String(me.name||'').slice(0,20),text:t,at:Date.now()})}catch(e){fail('pvMsg',e);return}
- afterChange(uid,pid);
+ afterChange(uid,pid,comments);
 }
-async function delComment(cid,uid,pid){
+async function delComment(cid,uid,pid,comments){
  try{await F().doc('pcomments/'+cid).delete()}catch(e){fail('pvMsg',e);return}
- afterChange(uid,pid);
+ afterChange(uid,pid,comments);
 }
 $('pvFollow').onclick=async()=>{
  const uid=open,r=F().doc('follows/'+myUid()+'_'+uid);$('pvFollow').disabled=true;say('pvMsg','');
