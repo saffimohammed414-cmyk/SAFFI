@@ -116,7 +116,7 @@ svg.ln .f{fill:currentColor}
 #set h3{margin:0;display:flex;align-items:center;gap:14px;font-size:19px}
 .seg{display:flex;gap:8px}
 .seg button,.seg button:active{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:30px;box-shadow:none;padding:13px 6px}
-.seg button[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.seg button[aria-pressed="true"]{background:var(--tint,var(--fg));border-color:var(--tint,var(--fg));color:var(--bg)}
 .seg svg.ln{width:22px;height:22px}
 .seg.lang{width:min(340px,100%);border:1px solid var(--line);border-radius:14px;padding:4px;background:var(--soft);gap:4px;box-sizing:border-box}
 .seg.lang button{border-radius:10px;padding:10px 6px;font-size:14px}
@@ -167,7 +167,7 @@ button.item.danger,button.item.danger:active{background:#ffdde0;border-color:#f1
 .clip,.sil{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;overflow:hidden}
 .sil{fill:var(--dim);opacity:.6}
 .avatar b{z-index:1}
-#photo2{z-index:2}
+#photo2,#photo3{z-index:2}
 #nav{display:flex;flex:none;margin:0 10px 12px;padding:6px;border-radius:44px;border:1px solid var(--line);background:var(--bg);box-shadow:0 4px 20px #0002}
 #nav button,#nav button:active{flex:1;display:flex;justify-content:center;padding:14px;background:none;border:0;box-shadow:none;border-radius:38px;transform:none}
 #nav button[aria-current="page"]{background:var(--soft)}
@@ -189,7 +189,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .opt i{width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:2px solid var(--dim);flex:none}
 .opt[aria-pressed="true"] i{border:7px solid var(--fg)}
 .field{width:min(380px,100%);box-sizing:border-box;font:16px system-ui,Tahoma,sans-serif;padding:15px 20px;border-radius:30px;border:1px solid var(--line);background:var(--soft);color:var(--fg);flex:none}
-.next,button.next:active{width:min(380px,100%);background:var(--fg);color:var(--bg);border:0;border-radius:40px;box-shadow:none;font-size:19px;padding:17px;margin-top:6px}
+.next,button.next:active{width:min(380px,100%);background:var(--tint,var(--fg));color:var(--bg);border:0;border-radius:40px;box-shadow:none;font-size:19px;padding:17px;margin-top:6px}
 .next::before{content:"→  "}
 [dir="rtl"] .next::before{content:"←  "}
 .next:disabled{opacity:.35;cursor:default}
@@ -267,6 +267,15 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <input class="field" id="name" maxlength="20" autocomplete="off" data-p="nPh">
   <button class="next" id="n3" disabled><span data-t="next"></span></button>
   <button class="toStart link" data-t="back0"></button>
+ </main>
+ <main id="ed" class="ob" hidden>
+  <div class="mark">SAFFI</div><h2 data-t="edTitle"></h2>
+  <label class="avatar xl"><svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="17"/><path d="M17 100V86c2-37 64-37 66 0v14z"/></svg><span class="clip"><img class="me" alt="" hidden></span><b>📷</b><input id="photo3" type="file" accept="image/*"></label>
+  <input id="edName" class="field" maxlength="20" dir="auto" data-p="edName">
+  <p id="edMsg" aria-live="polite" hidden></p>
+  <button class="next" id="edSave"><span data-t="save"></span></button>
+  <button class="second" id="edColor"><span data-t="edColor"></span>: <b id="edColorName"></b></button>
+  <button class="link" id="edBack" data-t="back0"></button>
  </main>
  <main id="find" hidden>
   <form id="fForm" class="authform"><input id="fQ" class="field" type="search" maxlength="20" dir="auto" data-p="fHint"><button class="next" id="fGo"><span data-t="find"></span></button></form>
@@ -415,7 +424,7 @@ try{localStorage.removeItem('saffi-me')}catch(e){}
 let cloud=null,cloudLast='',cloudQueue=Promise.resolve();
 function pushCloud(){
  if(!cloud||!me.done)return;
- const body={done:true,country:me.country,name:me.name,photo:me.photo,lang},j=JSON.stringify(body);
+ const body={done:true,country:me.country,name:me.name,photo:me.photo,lang,theme:me.theme||'purple',nameAt:me.nameAt||0},j=JSON.stringify(body);
  if(j===cloudLast)return;cloudLast=j;
  cloudQueue=cloudQueue.then(()=>cloud.set(body)).catch(e=>{cloudLast='';console.warn(e)});
 }
@@ -439,7 +448,7 @@ function setLang(l){
  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
  
 }
-function show(id){for(const s of['obA','obC','ob0','ob1','ob2','ob3','ob4','home','set','game','find'])document.getElementById(s).hidden=s!==id;
+function show(id){for(const s of['obA','obC','ob0','ob1','ob2','ob3','ob4','home','set','game','find','ed'])document.getElementById(s).hidden=s!==id;
  document.getElementById('nav').hidden=id.startsWith('ob');
  const tab={set:'bSet',game:'bGame',home:'bAcc'}[id];
  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.id===tab?'page':'false'));}
@@ -448,6 +457,25 @@ document.getElementById('bGame').onclick=()=>show('game');
 document.getElementById('bAcc').onclick=()=>show('home');
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 let saved='en';try{saved=localStorage.getItem('saffi-lang')||'en'}catch(e){}
+/* edit profile: photo, name (once every 7 days), colour */
+const TH=['purple','red','yellow','green','blue'],TC={purple:'#6d28d9',red:'#dc2626',yellow:'#ca8a04',green:'#16a34a',blue:'#2563eb'};
+function applyTheme(){const k=TC[me.theme]?me.theme:'purple';document.documentElement.style.setProperty('--tint',TC[k]);document.getElementById('edColorName').textContent=T[lang]['c_'+k]||k}
+function openEdit(){document.getElementById('edName').value=me.name||'';document.getElementById('edMsg').hidden=true;applyTheme();show('ed')}
+document.getElementById('edSave').onclick=()=>{
+ const n=document.getElementById('edName').value.trim(),m=document.getElementById('edMsg');
+ if(!n){document.getElementById('edName').value=me.name||'';return}
+ if(n!==me.name){
+  const left=(me.nameAt||0)+7*864e5-Date.now();
+  if(left>0){m.textContent=T[lang].edWait+Math.ceil(left/864e5)+T[lang].edDays;m.hidden=false;document.getElementById('edName').value=me.name;return}
+  me.name=n;me.nameAt=Date.now();saveName();
+ }
+ greet();m.textContent=T[lang].edSaved;m.hidden=false;
+};
+document.getElementById('edColor').onclick=()=>{const i=TH.indexOf(me.theme||'purple');me.theme=TH[(i+1)%TH.length];applyTheme();save()};
+document.getElementById('edBack').onclick=()=>show('home');
+Object.assign(T.ar,{edTitle:'تعديل الملف الشخصي',edName:'الاسم',save:'حفظ',edColor:'لون التطبيق',edWait:'تقدر تغير الاسم بعد ',edDays:' يوم',edSaved:'تم الحفظ.',c_purple:'بنفسجي',c_red:'أحمر',c_yellow:'أصفر',c_green:'أخضر',c_blue:'أزرق'});
+Object.assign(T.en,{edTitle:'Edit profile',edName:'Name',save:'Save',edColor:'App colour',edWait:'You can change your name again in ',edDays:' day(s)',edSaved:'Saved.',c_purple:'Purple',c_red:'Red',c_yellow:'Yellow',c_green:'Green',c_blue:'Blue'});
+Object.assign(T.it,{edTitle:'Modifica profilo',edName:'Nome',save:'Salva',edColor:'Colore app',edWait:'Puoi cambiare il nome tra ',edDays:' giorno/i',edSaved:'Salvato.',c_purple:'Viola',c_red:'Rosso',c_yellow:'Giallo',c_green:'Verde',c_blue:'Blu'});
 setLang(saved);
 
 /* short soft tick on every button */
@@ -554,12 +582,12 @@ $('n1').onclick=()=>{show('ob2');document.querySelectorAll('#ob2 [data-l]').forE
 document.querySelectorAll('#ob2 [data-l]').forEach(b=>b.addEventListener('click',()=>$('n2').disabled=false));
 $('n2').onclick=()=>{show('ob3');$('name').value=me.name;$('n3').disabled=!me.name};
 $('name').oninput=e=>$('n3').disabled=!e.target.value.trim();
-$('photo2').onchange=$('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+$('photo2').onchange=$('photo').onchange=$('photo3').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const im=await createImageBitmap(f),side=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=256;
   c.getContext('2d').drawImage(im,(im.width-side)/2,(im.height-side)/2,side,side,0,0,256,256);me.photo=c.toDataURL('image/jpeg',.85);greet()}catch(err){}};
 $('n3').onclick=()=>{me.name=$('name').value.trim();if(!me.name)return;me.done=true;greet();register();loadPosts();intro()};
 /* name editing with the pencil */
-$('pen').onclick=()=>{const w=$('who');if(w.readOnly){w.readOnly=false;w.focus();w.select()}else w.blur()};
+$('pen').onclick=()=>openEdit();
 $('who').onblur=()=>{const w=$('who');me.name=w.value.trim()||me.name;w.readOnly=true;greet();saveName()};
 $('who').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 /* log out, after an in-page confirmation */
@@ -764,7 +792,7 @@ async function findAccount(){
  await cloudQueue;
  const [pr,ac]=await Promise.all([cloud.get(),db.doc('accounts/'+uid).get()]),p=pr.data(),a=ac.data();
  const found=p?.done?p:a?.name?{name:a.name}:null;
- return{me:found&&{country:found.country||'',name:found.name||'',photo:found.photo||'',done:true},lang:found?.lang,id:a?.userId};
+ return{me:found&&{country:found.country||'',name:found.name||'',photo:found.photo||'',theme:found.theme||'purple',nameAt:found.nameAt||0,done:true},lang:found?.lang,id:a?.userId};
 }
 function resetSession(){
  posts=[];postsFor=null;postsCol=null;openId=null;renderPosts();postNote('');cloudLast='';myId=0;store=null;msgKey='';idUI();
