@@ -227,6 +227,10 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .pvown{display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:10px}
 .pvown .face{width:40px;height:40px;border-radius:50%;background:var(--soft) center/cover no-repeat;flex:none}
 .pvimg{width:100%;display:block;max-height:70vh;object-fit:cover}
+.pvimg{cursor:zoom-in}
+.pvfull{position:fixed;inset:0;z-index:50;background:#000;display:flex;align-items:center;justify-content:center}
+.pvfimg{max-width:100%;max-height:100%;object-fit:contain}
+.pvfx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));inset-inline-end:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:20px;cursor:pointer}
 .pvact{padding:0 16px}
 .pvcap{margin:0;padding:0 16px;color:var(--fg);text-align:start}
 #pvView .pcom{padding:0 16px;display:flex;flex-direction:column;gap:8px}
@@ -1054,6 +1058,7 @@ function openPost(pid){
  bk.type='button';bk.setAttribute('aria-label',T[lang].back0||'');bk.onclick=()=>{v.hidden=true};head.append(bk,ttl);
  const own=mk('div','pvown'),av=mk('span','face'),nm=mk('b','',String(s.p?.name||''));nm.dir='auto';paint(av,s.p?.photo);own.append(nm,av);
  const img=mk('img','pvimg');img.src=x.img;img.alt='';
+ img.onclick=()=>{const fs=mk('div','pvfull'),xb=mk('button','pvfx','✕'),im=mk('img','pvfimg');im.src=x.img;im.alt='';xb.type='button';xb.setAttribute('aria-label','close');fs.onclick=e=>{if(e.target!==im)fs.remove()};xb.onclick=()=>fs.remove();fs.append(xb,im);document.body.append(fs)};
  const act=mk('div','pvact'),lb=mk('button','plike',(liked?'♥ ':'♡ ')+n);
  lb.type='button';lb.setAttribute('aria-pressed',String(liked));lb.onclick=()=>toggleLike(uid,pid,liked);act.append(lb);
  const cap=mk('p','pvcap',String(x.cap||''));cap.dir='auto';
