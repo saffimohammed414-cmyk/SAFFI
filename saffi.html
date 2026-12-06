@@ -266,7 +266,6 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <button class="toStart link" data-t="back0"></button>
  </main>
  <main id="find" hidden>
-  <h2 data-t="find"></h2>
   <form id="fForm" class="authform"><input id="fQ" class="field" type="search" maxlength="20" dir="auto" data-p="fHint"><button class="next" id="fGo"><span data-t="find"></span></button></form>
   <p id="fMsg" aria-live="polite" hidden></p>
   <div id="fList"></div>
@@ -375,9 +374,9 @@ const snap=(id,data)=>({id,exists:data!==undefined,data:()=>data});
 /* the public card others can search for: number, name and picture only */
 async function card(uid,name,photo){
  try{
-  const d=(await fs.doc('users/'+uid).get()).data(),n=String(name||'').slice(0,20);
+  const d=(await fs.doc('users/'+uid).get()).data()||{},n=String(name??d.name??'').slice(0,20).trim();
   if(!n)return;
-  await fs.doc('profiles/'+uid).set({userId:d.userId,name:n,nameLower:n.toLowerCase(),photo:String(photo??d.profile?.photo??'')});
+  await fs.doc('profiles/'+uid).set({userId:d.userId,idText:String(d.userId),name:n,nameLower:n.toLowerCase(),photo:String(photo??d.profile?.photo??'')});
  }catch(e){console.warn(e)}
 }
 function doc(path){
@@ -387,7 +386,7 @@ function doc(path){
   update:async d=>{await u.update({name:String(d.name).slice(0,20)});await card(uid,d.name)}}}
  const uid=p[2],u=fs.doc('users/'+uid);
  if(p.length===4&&p[3]==='profile')return{
-  get:async()=>{await ensure(uid);return snap('profile',(await u.get()).data().profile)},
+  get:async()=>{await ensure(uid);await card(uid);return snap('profile',(await u.get()).data().profile)},
   set:async d=>{await ensure(uid);await u.update({profile:d});await card(uid,d.name,d.photo)}};
  if(p.length===6){const r=fs.doc('users/'+uid+'/posts/'+p[5]);return{
   get:async()=>snap(p[5],(await r.get()).data()),set:d=>r.set(d),delete:()=>r.delete()}}
@@ -901,14 +900,15 @@ const baseReset=resetSession;
 resetSession=()=>{baseReset();seq++;open=null;$('pv').hidden=true;$('fQ').value='';$('fList').replaceChildren();say('fMsg','');$('myFollowers').textContent=$('myFollowing').textContent=0};
 $('bFind').onclick=()=>show('find');
 let seq=0,open=null,following=false;
-$('fForm').onsubmit=async e=>{
- e.preventDefault();
+let tm=0;
+async function run(){
  const q=$('fQ').value.trim().replace(/[٠-٩]/g,d=>d.charCodeAt()-1632),t=++seq;
- $('fList').replaceChildren();if(!q){say('fMsg','');return}
+ $('fList').replaceChildren();
+ if(!q){say('fMsg','');return}
  say('fMsg','searching2');
  try{
-  const c=F().collection('profiles'),low=q.toLowerCase();
-  const r=await(/^\d{6,}$/.test(q)?c.where('userId','==',Number(q)):c.where('nameLower','>=',low).where('nameLower','<=',low+'')).limit(20).get();
+  const c=F().collection('profiles'),num=/^\d+$/.test(q),key=num?q:q.toLowerCase(),field=num?'idText':'nameLower';
+  const r=await c.where(field,'>=',key).where(field,'<=',key+'\uf8ff').limit(20).get();
   if(t!==seq)return;
   const found=r.docs.filter(d=>d.id!==myUid());
   say('fMsg',found.length?'':'nobody');
@@ -917,7 +917,9 @@ $('fForm').onsubmit=async e=>{
    b.type='button';n.dir='auto';paint(f,p.photo);w.append(n,mk('br'),i);b.append(f,w);b.onclick=()=>visit(d.id,p);return b;
   }));
  }catch(err){if(t===seq)fail('fMsg',err)}
-};
+}
+$('fForm').onsubmit=e=>{e.preventDefault();clearTimeout(tm);run()};
+$('fQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,250)};
 const followText=()=>$('pvFollow').firstElementChild.textContent=T[lang][following?'unfollow':'follow'];
 async function visit(uid,p){
  open=uid;following=false;$('pv').hidden=false;
