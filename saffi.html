@@ -3,7 +3,7 @@
 <title>SAFFI</title>
 <style>
 /* layout: one centred column; menu = two large tiles; settings = grouped cards */
-:root{--bg:#ffffff;--fg:#171a2b;--accent:#3d4ee8;--accent2:#8b45e0;--soft:#f0f1fa;--line:#e0e2f2;--dim:#646a85;--shade:#c9cce6;color-scheme:light}
+:root{--tint:#6d28d9;--bg:#ffffff;--fg:#171a2b;--accent:#3d4ee8;--accent2:#8b45e0;--soft:#f0f1fa;--line:#e0e2f2;--dim:#646a85;--shade:#c9cce6;color-scheme:light}
 :root[data-mode="dark"]{--bg:#000000;--fg:#f4f5fa;--accent:#6472ff;--accent2:#a461f5;--soft:#171923;--line:#2a2d3d;--dim:#a7abbd;--shade:#262938;color-scheme:dark}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
 #app{height:100%;display:flex;flex-direction:column}
@@ -202,6 +202,19 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes out{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#hello span,main{animation:none}}
+
+/* profile page look: tinted by the chosen colour */
+#home{position:relative}
+#home::before{content:"";position:absolute;left:0;right:0;top:0;height:300px;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--tint) 24%,transparent),color-mix(in srgb,var(--tint) 6%,transparent) 70%,transparent);border-radius:0 0 50% 50%/0 0 60px 60px}
+#home>*{position:relative;z-index:1}
+#home .avatar.xl{border:5px solid var(--tint);box-shadow:0 0 0 7px color-mix(in srgb,var(--tint) 18%,transparent)}
+#home .avatar.xl b{background:var(--tint);color:#fff;font-size:20px}
+#pen{background:none;border:0;box-shadow:none;color:var(--tint);width:auto;height:auto;padding:4px}
+#pen svg{width:22px;height:22px}
+.stats{background:color-mix(in srgb,var(--tint) 10%,var(--bg));border-radius:26px;padding:16px 0}
+.stats svg.ln{color:var(--tint)}
+.cut{border-top:4px solid var(--tint);border-radius:4px}
+.plus{background:var(--tint)}
 </style>
 <div id="hello" dir="rtl" hidden><span>مرحبا 👋</span></div>
 <div id="app" dir="rtl">
@@ -430,7 +443,7 @@ function pushCloud(){
 }
 function save(){pushCloud()}
 function greet(){
- save();
+ save();try{applyTheme()}catch(e){}
  const hi=T[lang].hello.replace(' 👋','');
  document.querySelector('#hello span').textContent=hi+(me.name?' '+me.name:'')+' 👋';
  const who=document.getElementById('who');who.value=me.name;who.size=Math.max(4,Math.min(20,me.name.length));
