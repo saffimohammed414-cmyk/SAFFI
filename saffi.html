@@ -118,6 +118,8 @@ svg.ln .f{fill:currentColor}
 .seg button,.seg button:active{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:30px;box-shadow:none;padding:13px 6px}
 .seg button[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .seg svg.ln{width:22px;height:22px}
+.seg.lang{width:min(340px,100%);border:1px solid var(--line);border-radius:14px;padding:4px;background:var(--soft);gap:4px;box-sizing:border-box}
+.seg.lang button{border-radius:10px;padding:10px 6px;font-size:14px}
 button.item.danger,button.item.danger:active{background:#ffdde0;border-color:#f19aa0;color:#c4121c;justify-content:flex-start}
 .danger>span{text-align:center}
 #clear{display:flex;align-items:center;justify-content:center;gap:16px;width:min(280px,100%);padding:18px;border-radius:44px;font-size:20px;box-shadow:none;margin-top:-10px;flex:none}
@@ -205,6 +207,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 <div id="app" dir="rtl">
  <main id="ob0" class="ob">
   <div class="mark">SAFFI</div>
+  <div class="seg lang" role="group" aria-label="Language"><button data-l="ar">العربية</button><button data-l="it">Italiano</button><button data-l="en">English</button></div>
   <svg class="ico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="23" r="11"/><path d="M11 55c2-22 40-22 42 0"/></svg>
   <h2 data-t="wTitle"></h2><p data-t="wSub"></p>
   <button class="next" id="wNew"><span data-t="wNew"></span></button>
@@ -444,7 +447,7 @@ document.getElementById('bSet').onclick=()=>show('set');
 document.getElementById('bGame').onclick=()=>show('game');
 document.getElementById('bAcc').onclick=()=>show('home');
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
-let saved='ar';try{saved=localStorage.getItem('saffi-lang')||'ar'}catch(e){}
+let saved='en';try{saved=localStorage.getItem('saffi-lang')||'en'}catch(e){}
 setLang(saved);
 
 /* short soft tick on every button */
