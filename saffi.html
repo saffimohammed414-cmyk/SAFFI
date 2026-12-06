@@ -65,6 +65,9 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 .pcap,.pdate,.ppin{padding:2px 20px;overflow-wrap:anywhere;white-space:pre-wrap}
 .pdate,.ppin{font-size:13px;color:var(--dim)}
 #view .post button.addcap,#view .post button.editcap{color:var(--dim);font-size:14px;padding:4px 20px}
+#pvView .post button{box-shadow:none;background:none;border:0;color:var(--fg);padding:8px;width:auto;margin:0;min-width:0;font-size:16px}
+#pvView .post .pbar button{font-size:18px}
+#pvView .post button.editcap{color:var(--dim);font-size:14px;padding:4px 20px}
 .capform{display:flex;flex-direction:column;gap:6px;padding:4px 14px}
 .capform textarea{font:inherit;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:70px;resize:vertical;width:100%;box-sizing:border-box}
 .comment.hold{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;border-radius:12px;padding:4px}
@@ -219,7 +222,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .pcell{position:relative;aspect-ratio:3/4;padding:0;border:0;border-radius:6px;overflow:hidden;background:var(--soft);box-shadow:none;width:auto;cursor:pointer}
 .pcell img{width:100%;height:100%;object-fit:cover;display:block}
 .pcount{position:absolute;inset-inline-start:6px;bottom:6px;color:#fff;background:#0007;border-radius:10px;padding:2px 7px;font-size:13px;direction:ltr}
-#pvView{position:absolute;inset:0;background:var(--bg);z-index:5;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-bottom:20px}
+#pvView{position:fixed;inset:0;background:var(--bg);z-index:5;overflow:auto;padding-top:env(safe-area-inset-top,0px);display:flex;flex-direction:column;gap:12px;padding-bottom:20px}
 #pvView[hidden]{display:none}
 .pvh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
 .pvh b{font-size:18px}
@@ -1052,18 +1055,24 @@ async function renderPublic(uid){
 function openPost(pid){
  const s=pubState,uid=s.uid,me0=myUid(),x=s.items.find(i=>String(i.id)===String(pid));
  const v=document.getElementById('pvView');if(!x||!v)return;
- const L=s.L,C=s.C,n=L.filter(l=>String(l.pid)===String(pid)).length,liked=L.some(l=>String(l.pid)===String(pid)&&l.by===me0);
+ const L=s.L,C=s.C,n=L.filter(l=>String(l.pid)===String(pid)).length,k=C.filter(c=>String(c.pid)===String(pid)).length,liked=L.some(l=>String(l.pid)===String(pid)&&l.by===me0);
+ const t=T[lang];
  v.replaceChildren();
- const head=mk('header','pvh'),bk=mk('button','pvback',lang==='ar'?'→':'←'),ttl=mk('b','',T[lang].posts||'');
- bk.type='button';bk.setAttribute('aria-label',T[lang].back0||'');bk.onclick=()=>{v.hidden=true};head.append(bk,ttl);
- const own=mk('div','pvown'),av=mk('span','face'),nm=mk('b','',String(s.p?.name||''));nm.dir='auto';paint(av,s.p?.photo);own.append(nm,av);
- const img=mk('img','pvimg');img.src=x.img;img.alt='';
- img.onclick=()=>{const fs=mk('div','pvfull'),xb=mk('button','pvfx','✕'),im=mk('img','pvfimg');im.src=x.img;im.alt='';xb.type='button';xb.setAttribute('aria-label','close');fs.onclick=e=>{if(e.target!==im)fs.remove()};xb.onclick=()=>fs.remove();fs.append(xb,im);document.body.append(fs)};
- const act=mk('div','pvact'),lb=mk('button','plike',(liked?'♥ ':'♡ ')+n);
- lb.type='button';lb.setAttribute('aria-pressed',String(liked));lb.onclick=()=>toggleLike(uid,pid,liked);act.append(lb);
- const cap=mk('p','pvcap',String(x.cap||''));cap.dir='auto';
- const cb=mk('button','pvcomb','💬 '+(T[lang].comments||'')+' ('+C.filter(c=>String(c.pid)===String(pid)).length+')');cb.type='button';cb.onclick=()=>openComments(pid);act.append(cb);
- v.append(head,own,img,act,cap);v.hidden=false;
+ const head=mk('header','pvh'),bk=mk('button','pvback',lang==='ar'?'→':'←'),ttl=mk('b','',t.pTitle||t.posts||'');
+ bk.type='button';bk.setAttribute('aria-label',t.back0||'');bk.onclick=()=>{v.hidden=true};head.append(bk,ttl);
+ /* same card as the owner sees, minus the owner-only buttons */
+ const card=mk('article','post'),phead=mk('div','phead'),face=mk('i','face');paint(face,s.p?.photo);
+ const who=mk('b','',String(s.p?.name||''));who.dir='auto';phead.append(face,who);
+ const img=goodImg(x);img.onclick=()=>{const fs=mk('div','pvfull'),xb=mk('button','pvfx','✕'),im=mk('img','pvfimg');im.src=x.img;im.alt='';xb.type='button';xb.setAttribute('aria-label','close');fs.onclick=e=>{if(e.target!==im)fs.remove()};xb.onclick=()=>fs.remove();fs.append(xb,im);document.body.append(fs)};
+ const bar=mk('div','pbar'),like=mk('button','like',(liked?'❤️ ':'🤍 ')+n);
+ like.type='button';like.setAttribute('aria-pressed',String(liked));like.onclick=()=>toggleLike(uid,pid,liked);
+ const com=mk('button','com','💬 '+k);com.type='button';com.onclick=()=>openComments(pid);bar.append(like,com);
+ const parts=[bar];
+ if(x.cap){const d=mk('div','pcap'),c=mk('span','',String(x.cap));c.dir='auto';d.append(mk('b','',String(s.p?.name||'')),' ',c);parts.push(d)}
+ if(k){const a=mk('button','editcap',t.seeC+' ('+k+')');a.type='button';a.onclick=()=>openComments(pid);parts.push(a)}
+ parts.push(mk('div','pdate',new Date(x.at).toLocaleDateString(lang,{day:'numeric',month:'long',year:'numeric'})));
+ card.append(phead,img,...parts);
+ v.append(head,card);v.hidden=false;
 }
 /* the comments of a post, as a white page: everybody sees them and can write */
 function openComments(pid){
