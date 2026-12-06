@@ -214,6 +214,17 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .stats{background:color-mix(in srgb,var(--tint) 10%,var(--bg));border-radius:26px;padding:16px 0}
 .stats svg.ln{color:var(--tint)}
 .cut{border-top:4px solid var(--tint);border-radius:4px}
+#pvPosts{display:flex;flex-direction:column;gap:18px;width:100%}
+.pcard{display:flex;flex-direction:column;gap:8px;text-align:start}
+.pcard img{width:100%;border-radius:16px;display:block}
+.pcard>p{margin:0;color:var(--dim)}
+.pact .plike{background:none;border:0;box-shadow:none;padding:4px 0;font-size:17px;color:var(--fg);width:auto;cursor:pointer}
+.pact .plike[aria-pressed="true"]{color:var(--tint)}
+.pcom .pc{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-size:15px}
+.pcom .pc button{background:none;border:0;color:var(--dim);font-size:13px;padding:0;cursor:pointer;width:auto;box-shadow:none}
+.pcf{display:flex;gap:8px}
+.pcf input{flex:1;min-width:0;border-radius:20px;border:1px solid var(--line);background:var(--soft);color:var(--fg);padding:10px 14px;font:15px system-ui,Tahoma,sans-serif}
+.pcf button{border-radius:20px;border:0;background:var(--tint);color:#fff;padding:10px 16px;font:15px system-ui,Tahoma,sans-serif;cursor:pointer;width:auto}
 .plus{background:var(--tint)}
 </style>
 <div id="hello" dir="rtl" hidden><span>مرحبا 👋</span></div>
@@ -923,6 +934,7 @@ $('yes').onclick=async()=>{
 const S={ar:{find:'بحث',fHint:'اسم أو رقم ID',searching2:'جاري البحث...',nobody:'ما لقينا أحد.',follow:'متابعة',unfollow:'إلغاء المتابعة',report:'تبليغ عن هذا الحساب',reportSure:'اضغط مرة ثانية للتبليغ',reported:'وصل البلاغ.',noPosts:'ما فيه صور للحين.',netErr:'ما قدرنا نكمل'},
  en:{find:'Search',fHint:'Name or ID number',searching2:'Searching...',nobody:'Nobody found.',follow:'Follow',unfollow:'Unfollow',report:'Report this account',reportSure:'Tap again to report',reported:'Report sent.',noPosts:'No photos yet.',netErr:'Something failed'},
  it:{find:'Cerca',fHint:'Nome o numero ID',searching2:'Ricerca...',nobody:'Nessun risultato.',follow:'Segui',unfollow:'Non seguire più',report:'Segnala questo account',reportSure:'Tocca di nuovo per segnalare',reported:'Segnalazione inviata.',noPosts:'Ancora nessuna foto.',netErr:'Operazione non riuscita'}};
+S.ar.commentPh='اكتب تعليق...';S.ar.send='إرسال';S.ar.del='حذف';S.en.commentPh='Write a comment...';S.en.send='Send';S.en.del='Delete';S.it.commentPh='Scrivi un commento...';S.it.send='Invia';S.it.del='Elimina';
 for(const l in S)Object.assign(T[l],S[l]);
 setLang(lang);
 const F=()=>SAFFI.fs,myUid=()=>SAFFI.au.currentUser?.uid;
@@ -972,12 +984,52 @@ async function visit(uid,p){
  $('pvReport').textContent=T[lang].report;$('pvReport').disabled=false;delete $('pvReport').dataset.armed;
  $('pvFollow').disabled=true;followText();
  try{
-  const[mine,a,b,posts]=await Promise.all([F().doc('follows/'+myUid()+'_'+uid).get(),count('to',uid),count('from',uid),F().collection('users/'+uid+'/posts').get()]);
+  const[mine,a,b]=await Promise.all([F().doc('follows/'+myUid()+'_'+uid).get(),count('to',uid),count('from',uid)]);
   if(open!==uid)return;
   following=mine.exists;followText();$('pvFollow').disabled=false;$('pvFollowers').textContent=a;$('pvFollowing').textContent=b;
-  const items=posts.docs.map(d=>d.data()).filter(x=>String(x.img).startsWith('data:image/')).sort((x,y)=>y.at-x.at);
-  $('pvPosts').replaceChildren(...(items.length?items.map(x=>{const w=mk('div'),i=mk('img');i.src=x.img;i.alt='';w.append(i);if(x.cap){const c=mk('p','',String(x.cap));c.dir='auto';w.append(c)}return w}):[mk('p','',T[lang].noPosts)]));
+  await renderPublic(uid);
  }catch(e){if(open===uid)fail('pvMsg',e)}
+}
+/* posts on someone else's page: photo, caption, likes and comments */
+async function renderPublic(uid){
+ const me0=myUid();
+ const[likes,comms,posts]=await Promise.all([F().collection('plikes').where('owner','==',uid).get(),F().collection('pcomments').where('owner','==',uid).get(),F().collection('users/'+uid+'/posts').get()]);
+ if(open!==uid)return;
+ const L=likes.docs.map(d=>d.data()),C=comms.docs.map(d=>({id:d.id,...d.data()}));
+ const items=posts.docs.map(d=>d.data()).filter(x=>String(x.img).startsWith('data:image/')).sort((x,y)=>y.at-x.at);
+ const nodes=items.map(x=>{
+  const pid=String(x.id),liked=L.some(l=>String(l.pid)===pid&&l.by===me0),n=L.filter(l=>String(l.pid)===pid).length;
+  const w=mk('div','pcard'),i=mk('img');i.src=x.img;i.alt='';w.append(i);
+  if(x.cap){const c=mk('p','',String(x.cap));c.dir='auto';w.append(c)}
+  const row=mk('div','pact'),lb=mk('button','plike',(liked?'♥ ':'♡ ')+n);
+  lb.type='button';lb.setAttribute('aria-pressed',String(liked));lb.onclick=()=>toggleLike(uid,pid,liked);row.append(lb);w.append(row);
+  const list=mk('div','pcom');
+  C.filter(c=>String(c.pid)===pid).sort((a,b)=>a.at-b.at).forEach(c=>{
+   const r=mk('div','pc'),who=mk('b','',String(c.name||''));who.dir='auto';
+   const t=mk('span','',' '+String(c.text));t.dir='auto';r.append(who,t);
+   if(c.by===me0||c.owner===me0){const d=mk('button','',T[lang].del);d.type='button';d.onclick=()=>delComment(c.id,uid);r.append(d)}
+   list.append(r)});
+  w.append(list);
+  const f=mk('form','pcf'),inp=mk('input'),send=mk('button','',T[lang].send);
+  inp.maxLength=300;inp.dir='auto';inp.placeholder=T[lang].commentPh;send.type='submit';f.append(inp,send);
+  f.onsubmit=e=>{e.preventDefault();addComment(uid,pid,inp.value)};w.append(f);
+  return w});
+ $('pvPosts').replaceChildren(...(nodes.length?nodes:[mk('p','',T[lang].noPosts)]));
+}
+async function toggleLike(uid,pid,liked){
+ const ref=F().doc('plikes/'+uid+'_'+pid+'_'+myUid());
+ try{if(liked)await ref.delete();else await ref.set({owner:uid,pid:String(pid),by:myUid()})}catch(e){fail('pvMsg',e);return}
+ renderPublic(uid);
+}
+async function addComment(uid,pid,text){
+ const t=String(text||'').trim().slice(0,300);if(!t)return;
+ const id=Date.now()+'_'+Math.random().toString(36).slice(2,8)+'_'+myUid();
+ try{await F().doc('pcomments/'+id).set({owner:uid,pid:String(pid),by:myUid(),name:String(me.name||'').slice(0,20),text:t,at:Date.now()})}catch(e){fail('pvMsg',e);return}
+ renderPublic(uid);
+}
+async function delComment(cid,uid){
+ try{await F().doc('pcomments/'+cid).delete()}catch(e){fail('pvMsg',e);return}
+ renderPublic(uid);
 }
 $('pvFollow').onclick=async()=>{
  const uid=open,r=F().doc('follows/'+myUid()+'_'+uid);$('pvFollow').disabled=true;say('pvMsg','');
