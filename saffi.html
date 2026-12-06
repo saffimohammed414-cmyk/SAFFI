@@ -214,14 +214,24 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .stats{background:color-mix(in srgb,var(--tint) 10%,var(--bg));border-radius:26px;padding:16px 0}
 .stats svg.ln{color:var(--tint)}
 .cut{border-top:4px solid var(--tint);border-radius:4px}
-#pvPosts{display:flex;flex-direction:column;gap:18px;width:100%}
-.pcard{display:flex;flex-direction:column;gap:8px;text-align:start}
-.pcard img{width:100%;border-radius:16px;display:block}
-.pcard>p{margin:0;color:var(--dim)}
-.pact .plike{background:none;border:0;box-shadow:none;padding:4px 0;font-size:17px;color:var(--fg);width:auto;cursor:pointer}
-.pact .plike[aria-pressed="true"]{color:var(--tint)}
-.pcom .pc{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-size:15px}
-.pcom .pc button{background:none;border:0;color:var(--dim);font-size:13px;padding:0;cursor:pointer;width:auto;box-shadow:none}
+#pv{position:relative}
+#pvPosts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%}
+.pcell{position:relative;aspect-ratio:3/4;padding:0;border:0;border-radius:6px;overflow:hidden;background:var(--soft);box-shadow:none;width:auto;cursor:pointer}
+.pcell img{width:100%;height:100%;object-fit:cover;display:block}
+.pcount{position:absolute;inset-inline-start:6px;bottom:6px;color:#fff;background:#0007;border-radius:10px;padding:2px 7px;font-size:13px;direction:ltr}
+#pvView{position:absolute;inset:0;background:var(--bg);z-index:5;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-bottom:20px}
+#pvView[hidden]{display:none}
+.pvh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.pvh b{font-size:18px}
+.pvback{background:none;border:0;box-shadow:none;width:auto;font-size:22px;color:var(--fg);cursor:pointer;padding:0 6px}
+.pvown{display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:10px}
+.pvown .face{width:40px;height:40px;border-radius:50%;background:var(--soft) center/cover no-repeat;flex:none}
+.pvimg{width:100%;display:block;max-height:70vh;object-fit:cover}
+.pvact{padding:0 16px}
+.pvcap{margin:0;padding:0 16px;color:var(--fg);text-align:start}
+#pvView .pcom{padding:0 16px;display:flex;flex-direction:column;gap:8px}
+#pvView .pcf{padding:0 16px 12px}
+#pvView .pc button{margin-inline-start:10px}
 .pcf{display:flex;gap:8px}
 .pcf input{flex:1;min-width:0;border-radius:20px;border:1px solid var(--line);background:var(--soft);color:var(--fg);padding:10px 14px;font:15px system-ui,Tahoma,sans-serif}
 .pcf button{border-radius:20px;border:0;background:var(--tint);color:#fff;padding:10px 16px;font:15px system-ui,Tahoma,sans-serif;cursor:pointer;width:auto}
@@ -314,6 +324,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
    <button class="next" id="pvFollow"><span></span></button>
    <p id="pvMsg" aria-live="polite" hidden></p>
    <div id="pvPosts"></div>
+  <div id="pvView" hidden></div>
    <button id="pvReport" class="link"></button>
   </div>
  </div>
@@ -978,7 +989,7 @@ $('fForm').onsubmit=e=>{e.preventDefault();clearTimeout(tm);run()};
 $('fQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,250)};
 const followText=()=>$('pvFollow').firstElementChild.textContent=T[lang][following?'unfollow':'follow'];
 async function visit(uid,p){
- open=uid;following=false;$('pv').hidden=false;
+ open=uid;following=false;$('pv').hidden=false;pubState={uid,p,items:[],L:[],C:[]};const pvv=document.getElementById('pvView');if(pvv)pvv.hidden=true;
  $('pvTitle').textContent=p.name;$('pvId').textContent='ID: '+p.userId;paint($('pvFace'),p.photo);
  $('pvFollowers').textContent=$('pvFollowing').textContent='…';$('pvPosts').replaceChildren();say('pvMsg','');
  $('pvReport').textContent=T[lang].report;$('pvReport').disabled=false;delete $('pvReport').dataset.armed;
@@ -990,46 +1001,60 @@ async function visit(uid,p){
   await renderPublic(uid);
  }catch(e){if(open===uid)fail('pvMsg',e)}
 }
-/* posts on someone else's page: photo, caption, likes and comments */
+/* posts on someone else's page: small grid, tap a photo to open it with likes and comments */
+let pubState={uid:null,p:null,items:[],L:[],C:[]};
 async function renderPublic(uid){
  const me0=myUid();
  const[likes,comms,posts]=await Promise.all([F().collection('plikes').where('owner','==',uid).get(),F().collection('pcomments').where('owner','==',uid).get(),F().collection('users/'+uid+'/posts').get()]);
  if(open!==uid)return;
  const L=likes.docs.map(d=>d.data()),C=comms.docs.map(d=>({id:d.id,...d.data()}));
  const items=posts.docs.map(d=>d.data()).filter(x=>String(x.img).startsWith('data:image/')).sort((x,y)=>y.at-x.at);
+ pubState={uid,p:pubState.uid===uid?pubState.p:null,items,L,C};
  const nodes=items.map(x=>{
-  const pid=String(x.id),liked=L.some(l=>String(l.pid)===pid&&l.by===me0),n=L.filter(l=>String(l.pid)===pid).length;
-  const w=mk('div','pcard'),i=mk('img');i.src=x.img;i.alt='';w.append(i);
-  if(x.cap){const c=mk('p','',String(x.cap));c.dir='auto';w.append(c)}
-  const row=mk('div','pact'),lb=mk('button','plike',(liked?'♥ ':'♡ ')+n);
-  lb.type='button';lb.setAttribute('aria-pressed',String(liked));lb.onclick=()=>toggleLike(uid,pid,liked);row.append(lb);w.append(row);
-  const list=mk('div','pcom');
-  C.filter(c=>String(c.pid)===pid).sort((a,b)=>a.at-b.at).forEach(c=>{
-   const r=mk('div','pc'),who=mk('b','',String(c.name||''));who.dir='auto';
-   const t=mk('span','',' '+String(c.text));t.dir='auto';r.append(who,t);
-   if(c.by===me0||c.owner===me0){const d=mk('button','',T[lang].del);d.type='button';d.onclick=()=>delComment(c.id,uid);r.append(d)}
-   list.append(r)});
-  w.append(list);
-  const f=mk('form','pcf'),inp=mk('input'),send=mk('button','',T[lang].send);
-  inp.maxLength=300;inp.dir='auto';inp.placeholder=T[lang].commentPh;send.type='submit';f.append(inp,send);
-  f.onsubmit=e=>{e.preventDefault();addComment(uid,pid,inp.value)};w.append(f);
-  return w});
+  const pid=String(x.id),n=L.filter(l=>String(l.pid)===pid).length,k=C.filter(c=>String(c.pid)===pid).length;
+  const b=mk('button','pcell'),i=mk('img'),o=mk('span','pcount',(n?'♥ '+n+'  ':'')+(k?'💬 '+k:''));
+  b.type='button';i.src=x.img;i.alt='';b.append(i,o);b.onclick=()=>openPost(pid);return b});
  $('pvPosts').replaceChildren(...(nodes.length?nodes:[mk('p','',T[lang].noPosts)]));
+}
+function openPost(pid){
+ const s=pubState,uid=s.uid,me0=myUid(),x=s.items.find(i=>String(i.id)===String(pid));
+ const v=document.getElementById('pvView');if(!x||!v)return;
+ const L=s.L,C=s.C,n=L.filter(l=>String(l.pid)===String(pid)).length,liked=L.some(l=>String(l.pid)===String(pid)&&l.by===me0);
+ v.replaceChildren();
+ const head=mk('header','pvh'),bk=mk('button','pvback',lang==='ar'?'→':'←'),ttl=mk('b','',T[lang].posts||'');
+ bk.type='button';bk.setAttribute('aria-label',T[lang].back0||'');bk.onclick=()=>{v.hidden=true};head.append(bk,ttl);
+ const own=mk('div','pvown'),av=mk('span','face'),nm=mk('b','',String(s.p?.name||''));nm.dir='auto';paint(av,s.p?.photo);own.append(nm,av);
+ const img=mk('img','pvimg');img.src=x.img;img.alt='';
+ const act=mk('div','pvact'),lb=mk('button','plike',(liked?'♥ ':'♡ ')+n);
+ lb.type='button';lb.setAttribute('aria-pressed',String(liked));lb.onclick=()=>toggleLike(uid,pid,liked);act.append(lb);
+ const cap=mk('p','pvcap',String(x.cap||''));cap.dir='auto';
+ const list=mk('div','pcom');
+ const cs=C.filter(c=>String(c.pid)===String(pid)).sort((a,b)=>a.at-b.at);
+ cs.forEach(c=>{const r=mk('div','pc'),who=mk('b','',String(c.name||''));who.dir='auto';const t=mk('span','',' '+String(c.text));t.dir='auto';r.append(who,t);
+  if(c.by===me0||c.owner===me0){const d=mk('button','',T[lang].del);d.type='button';d.onclick=()=>delComment(c.id,uid,pid);r.append(d)}list.append(r)});
+ const f=mk('form','pcf'),inp=mk('input'),send=mk('button','',T[lang].send);
+ inp.maxLength=300;inp.dir='auto';inp.placeholder=T[lang].commentPh;send.type='submit';f.append(inp,send);
+ f.onsubmit=e=>{e.preventDefault();addComment(uid,pid,inp.value)};
+ v.append(head,own,img,act,cap,list,f);v.hidden=false;
+}
+async function afterChange(uid,pid){
+ await renderPublic(uid);
+ if(pid&&!document.getElementById('pvView').hidden)openPost(pid);
 }
 async function toggleLike(uid,pid,liked){
  const ref=F().doc('plikes/'+uid+'_'+pid+'_'+myUid());
  try{if(liked)await ref.delete();else await ref.set({owner:uid,pid:String(pid),by:myUid()})}catch(e){fail('pvMsg',e);return}
- renderPublic(uid);
+ afterChange(uid,pid);
 }
 async function addComment(uid,pid,text){
  const t=String(text||'').trim().slice(0,300);if(!t)return;
  const id=Date.now()+'_'+Math.random().toString(36).slice(2,8)+'_'+myUid();
  try{await F().doc('pcomments/'+id).set({owner:uid,pid:String(pid),by:myUid(),name:String(me.name||'').slice(0,20),text:t,at:Date.now()})}catch(e){fail('pvMsg',e);return}
- renderPublic(uid);
+ afterChange(uid,pid);
 }
-async function delComment(cid,uid){
+async function delComment(cid,uid,pid){
  try{await F().doc('pcomments/'+cid).delete()}catch(e){fail('pvMsg',e);return}
- renderPublic(uid);
+ afterChange(uid,pid);
 }
 $('pvFollow').onclick=async()=>{
  const uid=open,r=F().doc('follows/'+myUid()+'_'+uid);$('pvFollow').disabled=true;say('pvMsg','');
