@@ -81,6 +81,21 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 .gmine .ghead{flex-direction:row-reverse}
 .cav{width:28px;height:28px;flex:none}
 .gname{font-size:13px;color:#2d3050;font-weight:700}
+.bub.bmine{cursor:pointer}
+.bub.gone{font-style:italic;color:#6b6f8a;background:#f3f4f8}
+.inboxh{margin:0 0 10px;font-size:18px}
+#inbox{width:min(420px,100%);margin-bottom:14px}
+#inboxList{display:flex;flex-direction:column;gap:8px}
+#inboxList button{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:10px 14px;border:0;border-radius:18px;background:#fff;color:#111;box-shadow:0 2px 10px #0001;font-size:16px;cursor:pointer}
+#inboxList .face{flex:none;width:44px;height:44px}
+#inboxList small{display:block;color:#6b6f8a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#inboxList span{flex:1;min-width:0}
+.pinmark{flex:none!important;font-size:16px}
+#mmenu{position:fixed;inset:0;z-index:70;background:#0006;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.mbox{width:min(420px,100%);background:#fff;color:#111;border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+.mbox button{height:52px;border-radius:16px;border:0;background:#eef0fb;box-shadow:0 3px 0 #c9cdea;font-size:16px;font-weight:700;color:#111;cursor:pointer}
+.mbox #mAll{color:#c00}
+.mbox #mCancel{background:#fff;box-shadow:none;border:2px solid #e4e6f0}
 .bub{max-width:100%;padding:10px 14px;border-radius:18px;background:#eef0fb;color:#111;word-break:break-word;font-size:16px;unicode-bidi:plaintext;text-align:start}
 .bub.bmine{background:#6d28d9;color:#fff}
 .chatmsg{color:#b00;text-align:center;margin:0 16px}
@@ -373,11 +388,12 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <div id="fList"></div>
  </main>
  <section id="chat" hidden>
- <header class="chead"><button id="chatX" class="psx" type="button" aria-label="close">✕</button><b id="chatTitle" dir="auto"></b></header>
+ <header class="chead"><button id="chatX" class="psx" type="button" aria-label="close">✕</button><b id="chatTitle" dir="auto"></b><button id="chatPin" class="psx" type="button" aria-label="pin"></button></header>
  <div id="chatList" class="chatlist"></div>
  <p id="chatMsg" class="chatmsg" hidden></p>
  <form id="chatForm" class="chatform"><input id="chatIn" maxlength="500" dir="auto" autocomplete="off"><button id="chatClr" class="psx" type="button" aria-label="clear">✕</button><button id="chatSend" class="pcsend" type="submit" data-t="send"></button></form>
 </section>
+<div id="mmenu" hidden><div class="mbox"><button id="mHide" type="button"></button><button id="mAll" type="button"></button><button id="mCancel" type="button"></button></div></div>
 <div id="pv" hidden>
   <div class="vhead"><button id="pvClose" class="link" aria-label="←">←</button><b id="pvTitle" dir="auto"></b></div>
   <div id="pvBody">
@@ -420,6 +436,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
  </main>
  <main id="game" hidden>
   <h2 class="spark" data-t="following"></h2>
+  <section id="inbox" hidden><h3 class="inboxh" data-t="chats"></h3><div id="inboxList"></div></section>
   <div id="gList"></div>
   <p id="gMsg" aria-live="polite" hidden></p>
  </main>
@@ -569,6 +586,7 @@ Object.assign(T.ar,{edTitle:'تعديل الملف الشخصي',edName:'الا�
 Object.assign(T.en,{edTitle:'Edit profile',edName:'Name',save:'Save',edColor:'App colour',edWait:'You can change your name again in ',edDays:' day(s)',edSaved:'Saved.',c_black:'Black',c_purple:'Purple',c_red:'Red',c_yellow:'Yellow',c_green:'Green',c_blue:'Blue'});
 Object.assign(T.ar,{noFollowing:'ما تتابع أحد بعد.'});Object.assign(T.en,{noFollowing:'You are not following anyone yet.'});Object.assign(T.it,{noFollowing:'Non segui ancora nessuno.'});
 Object.assign(T.ar,{msg:'مراسلة',chatEmpty:'ما فيه رسائل بعد، ابدأ المحادثة.'});Object.assign(T.en,{msg:'Message',chatEmpty:'No messages yet. Start the chat.'});Object.assign(T.it,{msg:'Messaggio',chatEmpty:'Nessun messaggio. Inizia la chat.'});
+Object.assign(T.ar,{chats:'المحادثات',pinChat:'تثبيت المحادثة',unpinChat:'إلغاء التثبيت',delMine:'حذف عندي',delAll:'حذف عند الجميع',mCancelT:'إلغاء',deletedMsg:'تم حذف هذه الرسالة'});Object.assign(T.en,{chats:'Chats',pinChat:'Pin chat',unpinChat:'Unpin chat',delMine:'Delete for me',delAll:'Delete for everyone',mCancelT:'Cancel',deletedMsg:'This message was deleted'});Object.assign(T.it,{chats:'Chat',pinChat:'Fissa chat',unpinChat:'Rimuovi fissaggio',delMine:'Elimina per me',delAll:'Elimina per tutti',mCancelT:'Annulla',deletedMsg:'Questo messaggio è stato eliminato'});
 Object.assign(T.it,{edTitle:'Modifica profilo',edName:'Nome',save:'Salva',edColor:'Colore app',edWait:'Puoi cambiare il nome tra ',edDays:' giorno/i',edSaved:'Salvato.',c_black:'Nero',c_purple:'Viola',c_red:'Rosso',c_yellow:'Giallo',c_green:'Verde',c_blue:'Blu'});
 setLang(saved);
 
@@ -977,7 +995,7 @@ window.addRemote=async(pid,text)=>{const t=String(text||'').trim().slice(0,300);
  await loadRemoteComments()};
 window.delRemote=async cid=>{try{await F().doc('pcomments/'+cid).delete()}catch(e){console.warn(e)}await loadRemoteComments()};
 const baseShow=show;
-show=id=>{if(id==='game')loadFollowing();
+show=id=>{if(id==='game'){loadFollowing();loadInbox()}
  baseShow(id);
  if(id==='find')document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.id==='bFind'?'page':'false'));
  if(id==='home'){myCounts();loadRemoteComments()}
@@ -1026,35 +1044,107 @@ async function loadFollowing(){
  }catch(err){if(t===gSeq){msg.textContent=T[lang].err||'';msg.hidden=false}}
 }
 /* direct messages: only between a follower and the account they follow (rules enforce it) */
-let chatWith=null,chatSeq=0,chatName='',chatPhoto='';
+let chatWith=null,chatSeq=0,chatName='',chatPhoto='',chatPinned=false,menuMsg=null;
 async function loadChat(){
  const meId=myUid(),other=chatWith,list=$('chatList'),msg=$('chatMsg'),t=++chatSeq;
  if(!other)return;
  try{
-  const [a,b,pm,po]=await Promise.all([F().collection('messages').where('from','==',meId).where('to','==',other).get(),F().collection('messages').where('from','==',other).where('to','==',meId).get(),F().doc('profiles/'+meId).get(),F().doc('profiles/'+other).get()]);
+  const [a,b,pm,po,hd,pn]=await Promise.all([F().collection('messages').where('from','==',meId).where('to','==',other).get(),F().collection('messages').where('from','==',other).where('to','==',meId).get(),F().doc('profiles/'+meId).get(),F().doc('profiles/'+other).get(),F().collection('hides').where('uid','==',meId).get(),F().collection('pins').where('owner','==',meId).get()]);
   if(t!==chatSeq)return;
+  const hidden=new Set(hd.docs.map(d=>d.data().msg));
+  chatPinned=pn.docs.some(d=>d.data().other===other);
+  const pb=$('chatPin');pb.textContent='📌';pb.setAttribute('aria-label',T[lang][chatPinned?'unpinChat':'pinChat']||'');pb.setAttribute('aria-pressed',String(chatPinned));
   const people={};
   people[meId]={name:pm.data()?.name||me.name||'',photo:pm.data()?.photo||me.photo||''};
   people[other]={name:po.data()?.name||chatName||'',photo:po.data()?.photo||chatPhoto||''};
-  const rows=[...a.docs,...b.docs].map(d=>d.data()).sort((x,y)=>x.at-y.at);
+  const rows=[...a.docs,...b.docs].map(d=>({id:d.id,...d.data()})).filter(r=>!hidden.has(r.id)).sort((x,y)=>x.at-y.at);
   list.replaceChildren();
   if(!rows.length){list.append(mk('p','',T[lang].chatEmpty||''))}
   else{
    let prev=null,grp=null;
    for(const r of rows){
     const mine=r.from===meId;
-    /* one header (photo + name) per run of messages from the same person */
     if(!grp||prev!==r.from){
      grp=mk('div','grp '+(mine?'gmine':'gtheirs'));
-     const hd=mk('div','ghead'),av=mk('i','face cav'),nm=mk('b','gname',String(people[r.from].name||''));nm.dir='auto';
-     paint(av,people[r.from].photo);hd.append(av,nm);grp.append(hd);list.append(grp);
+     const hdr=mk('div','ghead'),av=mk('i','face cav'),nm=mk('b','gname',String(people[r.from].name||''));nm.dir='auto';
+     paint(av,people[r.from].photo);hdr.append(av,nm);grp.append(hdr);list.append(grp);
     }
-    const bu=mk('div','bub'+(mine?' bmine':''),String(r.text));bu.dir='auto';grp.append(bu);
+    const bu=mk('div','bub'+(mine?' bmine':'')+(r.deleted?' gone':''),r.deleted?T[lang].deletedMsg:String(r.text));
+    bu.dir='auto';
+    if(mine&&!r.deleted)bu.onclick=()=>openMenu(r);
+    grp.append(bu);
     prev=r.from;
    }
   }
   msg.hidden=true;list.scrollTop=list.scrollHeight;
  }catch(err){if(t===chatSeq){msg.textContent=T[lang].err||'';msg.hidden=false}}
+}
+/* my own message: delete for me, or for everyone (only the sender can do this) */
+function openMenu(r){
+ menuMsg=r;
+ $('mHide').textContent=T[lang].delMine||'';$('mAll').textContent=T[lang].delAll||'';$('mCancel').textContent=T[lang].mCancelT||'';
+ $('mmenu').hidden=false;
+}
+$('mCancel').onclick=()=>{$('mmenu').hidden=true;menuMsg=null};
+$('mmenu').onclick=e=>{if(e.target.id==='mmenu'){$('mmenu').hidden=true;menuMsg=null}};
+$('mHide').onclick=async()=>{
+ const m=menuMsg;$('mmenu').hidden=true;menuMsg=null;if(!m)return;
+ try{await F().doc('hides/'+myUid()+'_'+m.id).set({uid:myUid(),msg:m.id});await loadChat();loadInbox()}
+ catch(err){$('chatMsg').textContent=T[lang].err||'';$('chatMsg').hidden=false}
+};
+$('mAll').onclick=async()=>{
+ const m=menuMsg;$('mmenu').hidden=true;menuMsg=null;if(!m)return;
+ try{await F().doc('messages/'+m.id).update({deleted:true,text:''});await loadChat();loadInbox()}
+ catch(err){$('chatMsg').textContent=T[lang].err||'';$('chatMsg').hidden=false}
+};
+/* pin this conversation for me only (stored in pins/{me}_{other}) */
+$('chatPin').onclick=async()=>{
+ if(!chatWith)return;
+ const me0=myUid(),id=me0+'_'+chatWith;
+ try{
+  if(chatPinned)await F().doc('pins/'+id).delete();
+  else await F().doc('pins/'+id).set({owner:me0,other:chatWith,at:Date.now()});
+  await loadChat();loadInbox();
+ }catch(err){$('chatMsg').textContent=T[lang].err||'';$('chatMsg').hidden=false}
+};
+function openChatWith(uid,name,photo){
+ chatWith=uid;chatName=name;chatPhoto=photo;
+ $('chatTitle').textContent=name;$('chatIn').value='';$('chatList').replaceChildren();$('chat').hidden=false;loadChat();
+}
+/* list of conversations: pinned first, then the latest message */
+async function loadInbox(){
+ const meId=myUid(),box=$('inbox'),list=$('inboxList');
+ if(!meId)return;
+ try{
+  const [a,b,hd,pn]=await Promise.all([F().collection('messages').where('from','==',meId).get(),F().collection('messages').where('to','==',meId).get(),F().collection('hides').where('uid','==',meId).get(),F().collection('pins').where('owner','==',meId).get()]);
+  const hidden=new Set(hd.docs.map(d=>d.data().msg));
+  const pins=new Map(pn.docs.map(d=>[d.data().other,d.data().at]));
+  const last=new Map();
+  for(const d of [...a.docs,...b.docs]){
+   if(hidden.has(d.id))continue;
+   const r=d.data(),o=r.from===meId?r.to:r.from;
+   const cur=last.get(o);
+   if(!cur||r.at>cur.at)last.set(o,{at:r.at,text:r.deleted?'':String(r.text||''),deleted:!!r.deleted});
+  }
+  const others=[...last.keys()];
+  const profs=await Promise.all(others.map(o=>F().doc('profiles/'+o).get().then(x=>[o,x.data()||{}])));
+  const pm=new Map(profs);
+  const items=others.map(o=>({o,...last.get(o),pinAt:pins.get(o)||0,p:pm.get(o)})).sort((x,y)=>{
+   const px=x.pinAt?1:0,py=y.pinAt?1:0;
+   if(px!==py)return py-px;
+   if(px&&py)return y.pinAt-x.pinAt;
+   return y.at-x.at;
+  });
+  box.hidden=items.length===0;
+  list.replaceChildren(...items.map(it=>{
+   const bt=mk('button'),f=mk('i','face'),w=mk('span'),n=mk('b','',String(it.p?.name||'')),pv=mk('small','',it.deleted?T[lang].deletedMsg:it.text);
+   bt.type='button';n.dir='auto';pv.dir='auto';paint(f,it.p?.photo||'');w.append(n,mk('br'),pv);
+   bt.append(f,w);
+   if(it.pinAt)bt.append(mk('span','pinmark','📌'));
+   bt.onclick=()=>openChatWith(it.o,it.p?.name||'',it.p?.photo||'');
+   return bt;
+  }));
+ }catch(err){box.hidden=true}
 }
 async function sendChat(e){
  e.preventDefault();
@@ -1067,7 +1157,7 @@ async function sendChat(e){
  }catch(err){$('chatMsg').textContent=T[lang].err||'';$('chatMsg').hidden=false}
  btn.disabled=false;
 }
-$('pvChat').onclick=()=>{$('pvChat').setAttribute('aria-pressed','true');chatWith=open;chatName=pubState.p?.name||'';chatPhoto=pubState.p?.photo||'';$('chatTitle').textContent=$('pvTitle').textContent;$('chatIn').value='';$('chatList').replaceChildren();$('chat').hidden=false;loadChat()};
+$('pvChat').onclick=()=>{$('pvChat').setAttribute('aria-pressed','true');openChatWith(open,pubState.p?.name||'',pubState.p?.photo||'')};
 $('chatX').onclick=()=>{$('chat').hidden=true;chatWith=null;$('pvChat').setAttribute('aria-pressed','false')};
 $('chatClr').onclick=()=>{$('chatIn').value='';$('chatIn').focus()};
 $('chatForm').onsubmit=sendChat;
