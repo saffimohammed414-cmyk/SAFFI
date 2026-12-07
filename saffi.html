@@ -83,7 +83,13 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 .gname{font-size:13px;color:#2d3050;font-weight:700}
 .bub.bmine{cursor:pointer}
 .bub.gone{font-style:italic;color:#6b6f8a;background:#f3f4f8}
-.inboxh{margin:0 0 10px;font-size:18px}
+.stabs{display:flex;gap:8px;width:min(420px,100%);margin:6px auto 14px;box-sizing:border-box}
+.stab{flex:1 1 0;min-width:0;position:relative;background:none;border:0;box-shadow:none;padding:10px 6px;font-size:15px;font-weight:700;color:#6b6f8a;cursor:pointer;transition:color .3s ease}
+.stab.on{color:var(--tint,#6d28d9)}
+.stab::after{content:"";position:absolute;left:25%;right:25%;bottom:0;height:3px;border-radius:3px;background:var(--tint,#6d28d9);transform:scaleX(0);transition:transform .3s ease}
+.stab.on::after{transform:scaleX(1)}
+.panel-in{animation:panelIn .3s ease both}
+@keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #inbox{width:min(420px,100%);margin-bottom:14px}
 #inboxList{display:flex;flex-direction:column;gap:8px}
 #inboxList button{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:10px 14px;border:0;border-radius:18px;background:#fff;color:#111;box-shadow:0 2px 10px #0001;font-size:16px;cursor:pointer}
@@ -435,8 +441,8 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <button class="item danger" id="out2"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8V5a2 2 0 012-2h-6a2 2 0 00-2 2v14a2 2 0 002 2h6a2 2 0 01-2-2v-3M9 12h12m-4-4l4 4-4 4"/></svg><span data-t="logout"></span></button>
  </main>
  <main id="game" hidden>
-  <h2 class="spark" data-t="following"></h2>
-  <section id="inbox" hidden><h3 class="inboxh" data-t="chats"></h3><div id="inboxList"></div></section>
+  <nav class="stabs" role="tablist"><button id="tFollow" class="stab on" role="tab" aria-selected="true" type="button" data-t="followTab"></button><button id="tChats" class="stab" role="tab" aria-selected="false" type="button" data-t="chats"></button></nav>
+  <section id="inbox" hidden><div id="inboxList"></div></section>
   <div id="gList"></div>
   <p id="gMsg" aria-live="polite" hidden></p>
  </main>
@@ -587,6 +593,7 @@ Object.assign(T.en,{edTitle:'Edit profile',edName:'Name',save:'Save',edColor:'Ap
 Object.assign(T.ar,{noFollowing:'ما تتابع أحد بعد.'});Object.assign(T.en,{noFollowing:'You are not following anyone yet.'});Object.assign(T.it,{noFollowing:'Non segui ancora nessuno.'});
 Object.assign(T.ar,{msg:'مراسلة',chatEmpty:'ما فيه رسائل بعد، ابدأ المحادثة.'});Object.assign(T.en,{msg:'Message',chatEmpty:'No messages yet. Start the chat.'});Object.assign(T.it,{msg:'Messaggio',chatEmpty:'Nessun messaggio. Inizia la chat.'});
 Object.assign(T.ar,{chats:'المحادثات',pinChat:'تثبيت المحادثة',unpinChat:'إلغاء التثبيت',delMine:'حذف عندي',delAll:'حذف عند الجميع',mCancelT:'إلغاء',deletedMsg:'تم حذف هذه الرسالة'});Object.assign(T.en,{chats:'Chats',pinChat:'Pin chat',unpinChat:'Unpin chat',delMine:'Delete for me',delAll:'Delete for everyone',mCancelT:'Cancel',deletedMsg:'This message was deleted'});Object.assign(T.it,{chats:'Chat',pinChat:'Fissa chat',unpinChat:'Rimuovi fissaggio',delMine:'Elimina per me',delAll:'Elimina per tutti',mCancelT:'Annulla',deletedMsg:'Questo messaggio è stato eliminato'});
+Object.assign(T.ar,{followTab:'متابعة',noChats:'ما عندك محادثات بعد.'});Object.assign(T.en,{followTab:'Following',noChats:'No chats yet.'});Object.assign(T.it,{followTab:'Seguiti',noChats:'Nessuna chat ancora.'});
 Object.assign(T.it,{edTitle:'Modifica profilo',edName:'Nome',save:'Salva',edColor:'Colore app',edWait:'Puoi cambiare il nome tra ',edDays:' giorno/i',edSaved:'Salvato.',c_black:'Nero',c_purple:'Viola',c_red:'Rosso',c_yellow:'Giallo',c_green:'Verde',c_blue:'Blu'});
 setLang(saved);
 
@@ -995,7 +1002,7 @@ window.addRemote=async(pid,text)=>{const t=String(text||'').trim().slice(0,300);
  await loadRemoteComments()};
 window.delRemote=async cid=>{try{await F().doc('pcomments/'+cid).delete()}catch(e){console.warn(e)}await loadRemoteComments()};
 const baseShow=show;
-show=id=>{if(id==='game'){loadFollowing();loadInbox()}
+show=id=>{if(id==='game')setGameTab(gTab);
  baseShow(id);
  if(id==='find')document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.id==='bFind'?'page':'false'));
  if(id==='home'){myCounts();loadRemoteComments()}
@@ -1044,7 +1051,7 @@ async function loadFollowing(){
  }catch(err){if(t===gSeq){msg.textContent=T[lang].err||'';msg.hidden=false}}
 }
 /* direct messages: only between a follower and the account they follow (rules enforce it) */
-let chatWith=null,chatSeq=0,chatName='',chatPhoto='',chatPinned=false,menuMsg=null;
+let chatWith=null,chatSeq=0,chatName='',chatPhoto='',chatPinned=false,menuMsg=null,gTab='follow';
 async function loadChat(){
  const meId=myUid(),other=chatWith,list=$('chatList'),msg=$('chatMsg'),t=++chatSeq;
  if(!other)return;
@@ -1089,12 +1096,12 @@ $('mCancel').onclick=()=>{$('mmenu').hidden=true;menuMsg=null};
 $('mmenu').onclick=e=>{if(e.target.id==='mmenu'){$('mmenu').hidden=true;menuMsg=null}};
 $('mHide').onclick=async()=>{
  const m=menuMsg;$('mmenu').hidden=true;menuMsg=null;if(!m)return;
- try{await F().doc('hides/'+myUid()+'_'+m.id).set({uid:myUid(),msg:m.id});await loadChat();loadInbox()}
+ try{await F().doc('hides/'+myUid()+'_'+m.id).set({uid:myUid(),msg:m.id});await loadChat();if(gTab==='chats')loadInbox()}
  catch(err){$('chatMsg').textContent=T[lang].err||'';$('chatMsg').hidden=false}
 };
 $('mAll').onclick=async()=>{
  const m=menuMsg;$('mmenu').hidden=true;menuMsg=null;if(!m)return;
- try{await F().doc('messages/'+m.id).update({deleted:true,text:''});await loadChat();loadInbox()}
+ try{await F().doc('messages/'+m.id).update({deleted:true,text:''});await loadChat();if(gTab==='chats')loadInbox()}
  catch(err){$('chatMsg').textContent=T[lang].err||'';$('chatMsg').hidden=false}
 };
 /* pin this conversation for me only (stored in pins/{me}_{other}) */
@@ -1104,7 +1111,7 @@ $('chatPin').onclick=async()=>{
  try{
   if(chatPinned)await F().doc('pins/'+id).delete();
   else await F().doc('pins/'+id).set({owner:me0,other:chatWith,at:Date.now()});
-  await loadChat();loadInbox();
+  await loadChat();if(gTab==='chats')loadInbox();
  }catch(err){$('chatMsg').textContent=T[lang].err||'';$('chatMsg').hidden=false}
 };
 function openChatWith(uid,name,photo){
@@ -1135,7 +1142,7 @@ async function loadInbox(){
    if(px&&py)return y.pinAt-x.pinAt;
    return y.at-x.at;
   });
-  box.hidden=items.length===0;
+  if(!items.length){list.replaceChildren(mk('p','',T[lang].noChats||''));return}
   list.replaceChildren(...items.map(it=>{
    const bt=mk('button'),f=mk('i','face'),w=mk('span'),n=mk('b','',String(it.p?.name||'')),pv=mk('small','',it.deleted?T[lang].deletedMsg:it.text);
    bt.type='button';n.dir='auto';pv.dir='auto';paint(f,it.p?.photo||'');w.append(n,mk('br'),pv);
@@ -1144,7 +1151,7 @@ async function loadInbox(){
    bt.onclick=()=>openChatWith(it.o,it.p?.name||'',it.p?.photo||'');
    return bt;
   }));
- }catch(err){box.hidden=true}
+ }catch(err){list.replaceChildren()}
 }
 async function sendChat(e){
  e.preventDefault();
@@ -1161,6 +1168,20 @@ $('pvChat').onclick=()=>{$('pvChat').setAttribute('aria-pressed','true');openCha
 $('chatX').onclick=()=>{$('chat').hidden=true;chatWith=null;$('pvChat').setAttribute('aria-pressed','false')};
 $('chatClr').onclick=()=>{$('chatIn').value='';$('chatIn').focus()};
 $('chatForm').onsubmit=sendChat;
+/* the two small tabs: following list, or chats */
+function panelShow(el,on){if(!el)return;el.hidden=!on;if(on){el.classList.remove('panel-in');void el.offsetWidth;el.classList.add('panel-in')}}
+function setGameTab(t){
+ gTab=t;
+ const f=$('tFollow'),c=$('tChats');
+ f.classList.toggle('on',t==='follow');f.setAttribute('aria-selected',String(t==='follow'));
+ c.classList.toggle('on',t==='chats');c.setAttribute('aria-selected',String(t==='chats'));
+ panelShow($('gList'),t==='follow');
+ if(t!=='follow')$('gMsg').hidden=true;
+ panelShow($('inbox'),t==='chats');
+ if(t==='follow')loadFollowing();else loadInbox();
+}
+$('tFollow').onclick=()=>setGameTab('follow');
+$('tChats').onclick=()=>setGameTab('chats');
 async function visit(uid,p){
  open=uid;following=false;$('pv').hidden=false;pubState={uid,p,items:[],L:[],C:[]};const pvv=document.getElementById('pvView');if(pvv)pvv.hidden=true;
  $('pvTitle').textContent=p.name;$('pvName').textContent=p.name;$('pvId').textContent='ID: '+p.userId;paint($('pvFace'),p.photo);
