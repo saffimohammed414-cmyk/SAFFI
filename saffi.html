@@ -133,7 +133,12 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 .fclr{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:0;padding:0;background:var(--line);color:var(--fg);font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none}
 .fclr[hidden]{display:none}
 /* profile and post viewer scroll: children keep their height, vertical drags stay inside the page */
-#pv,#pvView{overscroll-behavior:contain;touch-action:pan-y}
+#pv{overscroll-behavior:contain}
+#pvView{overscroll-behavior:contain}
+#pvView>.pvpager{flex:1 1 0;min-height:0}
+.pvpager{display:flex;direction:ltr;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.pvpager::-webkit-scrollbar{display:none}
+.pvslide{flex:0 0 100%;width:100%;min-width:0;box-sizing:border-box;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-align:start;padding:0 0 24px;display:flex;flex-direction:column;gap:12px}
 #pvView>*{flex:none}
 /* version tag: shows which copy of the file the phone is running (remove when not needed) */
 body::after{content:"نسخة 6";position:fixed;bottom:2px;left:6px;font:10px sans-serif;color:#888;z-index:99;pointer-events:none}
@@ -300,7 +305,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .pcell{position:relative;aspect-ratio:3/4;padding:0;border:0;border-radius:6px;overflow:hidden;background:var(--soft);box-shadow:none;width:auto;cursor:pointer}
 .pcell img{width:100%;height:100%;object-fit:cover;display:block}
 .pcount{position:absolute;inset-inline-start:6px;bottom:6px;color:#fff;background:#0007;border-radius:10px;padding:2px 7px;font-size:13px;direction:ltr}
-#pvView{position:fixed;inset:0;background:var(--bg);z-index:5;overflow:auto;padding-top:env(safe-area-inset-top,0px);display:flex;flex-direction:column;gap:12px;padding-bottom:20px}
+#pvView{position:fixed;inset:0;background:var(--bg);z-index:5;overflow:hidden;padding-top:env(safe-area-inset-top,0px);display:flex;flex-direction:column}
 #pvView[hidden]{display:none}
 .pvh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
 .pvh b{font-size:18px}
@@ -1389,15 +1394,10 @@ async function renderPublic(uid){
   b.type='button';i.src=x.img;i.alt='';b.append(i,o);b.onclick=()=>openPost(pid);return b});
  $('pvPosts').replaceChildren(...(nodes.length?nodes:[mk('p','',T[lang].noPosts)]));
 }
-function openPost(pid){
- const s=pubState,uid=s.uid,me0=myUid(),x=s.items.find(i=>String(i.id)===String(pid));
- const v=document.getElementById('pvView');if(!x||!v)return;
- const L=s.L,C=s.C,n=L.filter(l=>String(l.pid)===String(pid)).length,k=C.filter(c=>String(c.pid)===String(pid)).length,liked=L.some(l=>String(l.pid)===String(pid)&&l.by===me0);
- const t=T[lang];
- v.replaceChildren();
- const head=mk('header','pvh'),bk=mk('button','pvback',lang==='ar'?'→':'←'),ttl=mk('b','',t.pTitle||t.posts||'');
- bk.type='button';bk.setAttribute('aria-label',t.back0||'');bk.onclick=()=>{v.hidden=true};head.append(bk,ttl);
- /* same card as the owner sees, minus the owner-only buttons */
+/* one post as the owner sees it, minus the owner-only buttons (likes and comments unchanged) */
+function pubCard(x,uid,me0,s){
+ const pid=String(x.id),L=s.L,C=s.C,t=T[lang];
+ const n=L.filter(l=>String(l.pid)===pid).length,k=C.filter(c=>String(c.pid)===pid).length,liked=L.some(l=>String(l.pid)===pid&&l.by===me0);
  const card=mk('article','post'),phead=mk('div','phead'),face=mk('i','face');paint(face,s.p?.photo);
  const who=mk('b','',String(s.p?.name||''));who.dir='auto';phead.append(face,who);
  const img=goodImg(x);img.onclick=()=>{const fs=mk('div','pvfull'),xb=mk('button','pvfx','✕'),im=mk('img','pvfimg');im.src=x.img;im.alt='';xb.type='button';xb.setAttribute('aria-label','close');fs.onclick=e=>{if(e.target!==im)fs.remove()};xb.onclick=()=>fs.remove();fs.append(xb,im);document.body.append(fs)};
@@ -1409,7 +1409,24 @@ function openPost(pid){
  if(k){const a=mk('button','editcap',t.seeC+' ('+k+')');a.type='button';a.onclick=()=>openComments(pid);parts.push(a)}
  parts.push(mk('div','pdate',new Date(x.at).toLocaleDateString(lang,{day:'numeric',month:'long',year:'numeric'})));
  card.append(phead,img,...parts);
- v.append(head,card);v.hidden=false;
+ return card;
+}
+/* the owner's posts, in the same order as the profile grid, one horizontal swipe per post;
+   opening a post shows the whole list and starts at the tapped one */
+function openPost(pid){
+ const s=pubState,uid=s.uid,me0=myUid(),v=document.getElementById('pvView');
+ if(!v||!s.items.length)return;
+ const idx=s.items.findIndex(i=>String(i.id)===String(pid));
+ if(idx<0)return;
+ const t=T[lang];
+ v.replaceChildren();
+ const head=mk('header','pvh'),bk=mk('button','pvback',lang==='ar'?'→':'←'),ttl=mk('b','',t.pTitle||t.posts||'');
+ bk.type='button';bk.setAttribute('aria-label',t.back0||'');bk.onclick=()=>{v.hidden=true};head.append(bk,ttl);
+ const pager=mk('div','pvpager'),dir=getComputedStyle(document.documentElement).direction;
+ pager.append(...s.items.map(x=>{const sl=mk('div','pvslide');sl.dataset.pid=String(x.id);sl.style.direction=dir;sl.append(pubCard(x,uid,me0,s));return sl}));
+ v.append(head,pager);
+ v.hidden=false;
+ pager.scrollLeft=idx*pager.clientWidth;
 }
 /* the comments of a post, as a white page: everybody sees them and can write */
 function openComments(pid){
