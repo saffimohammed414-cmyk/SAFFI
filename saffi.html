@@ -68,6 +68,16 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 #pvView .post button{box-shadow:none;background:none;border:0;color:var(--fg);padding:8px;width:auto;margin:0;min-width:0;font-size:16px}
 #pvView .post .pbar button{font-size:18px}
 #pvView .post button.editcap{color:var(--dim);font-size:14px;padding:4px 20px}
+#chat{position:fixed;inset:0;z-index:60;background:#fff;color:#111;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.chead{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #e4e6f0;flex:none}
+.chead b{flex:1;text-align:end;font-size:18px}
+.chatlist{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.chatlist p{text-align:center;color:#6b6f8a;margin:24px 0}
+.bub{max-width:75%;padding:10px 14px;border-radius:18px;background:#eef0fb;color:#111;margin-inline-start:auto;word-break:break-word;font-size:16px}
+.bub.bmine{background:var(--tint,#6d28d9);color:#fff;margin-inline-start:0;margin-inline-end:auto}
+.chatmsg{color:#b00;text-align:center;margin:0 16px}
+.chatform{display:flex;align-items:center;gap:10px;padding:12px 16px 18px;border-top:1px solid #e4e6f0;flex:none;margin:0}
+#chatIn{flex:1;min-width:0;height:52px;border-radius:26px;border:0;background:#eef0fb;padding:0 18px;font-size:16px;color:#111;outline:none}
 /* version tag: shows which copy of the file the phone is running (remove when not needed) */
 body::after{content:"نسخة 5";position:fixed;bottom:2px;left:6px;font:10px sans-serif;color:#888;z-index:99;pointer-events:none}
 .capform{display:flex;flex-direction:column;gap:6px;padding:4px 14px}
@@ -350,12 +360,19 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <p id="fMsg" aria-live="polite" hidden></p>
   <div id="fList"></div>
  </main>
- <div id="pv" hidden>
+ <section id="chat" hidden>
+ <header class="chead"><button id="chatX" class="psx" type="button" aria-label="close">✕</button><b id="chatTitle" dir="auto"></b></header>
+ <div id="chatList" class="chatlist"></div>
+ <p id="chatMsg" class="chatmsg" hidden></p>
+ <form id="chatForm" class="chatform"><input id="chatIn" maxlength="500" dir="auto" autocomplete="off"><button id="chatClr" class="psx" type="button" aria-label="clear">✕</button><button id="chatSend" class="pcsend" type="submit" data-t="send"></button></form>
+</section>
+<div id="pv" hidden>
   <div class="vhead"><button id="pvClose" class="link" aria-label="←">←</button><b id="pvTitle" dir="auto"></b></div>
   <div id="pvBody">
    <i id="pvFace" class="face"></i><b id="pvName" dir="auto"></b><small id="pvId" dir="ltr"></small>
    <div class="stats"><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-5.5 6-5.5s6 2.1 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.2 5 2 5 4.6"/></svg><em data-t="followers"></em></span><b id="pvFollowers">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/></svg><em data-t="following"></em></span><b id="pvFollowing">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 21C-6 10 5-2 12 6c7-8 18 4 0 15z"/></svg><em data-t="likes"></em></span><b id="pvLikes">0</b></div></div>
    <button class="next" id="pvFollow"><span></span></button>
+   <button class="next" id="pvChat" type="button" hidden><span data-t="msg"></span></button>
    <p id="pvMsg" aria-live="polite" hidden></p>
    <hr class="cut">
    <div id="pvPosts"></div>
@@ -539,6 +556,7 @@ document.getElementById('edBack').onclick=()=>show('home');
 Object.assign(T.ar,{edTitle:'تعديل الملف الشخصي',edName:'الاسم',save:'حفظ',edColor:'لون التطبيق',edWait:'تقدر تغير الاسم بعد ',edDays:' يوم',edSaved:'تم الحفظ.',c_black:'أسود',c_purple:'بنفسجي',c_red:'أحمر',c_yellow:'أصفر',c_green:'أخضر',c_blue:'أزرق'});
 Object.assign(T.en,{edTitle:'Edit profile',edName:'Name',save:'Save',edColor:'App colour',edWait:'You can change your name again in ',edDays:' day(s)',edSaved:'Saved.',c_black:'Black',c_purple:'Purple',c_red:'Red',c_yellow:'Yellow',c_green:'Green',c_blue:'Blue'});
 Object.assign(T.ar,{noFollowing:'ما تتابع أحد بعد.'});Object.assign(T.en,{noFollowing:'You are not following anyone yet.'});Object.assign(T.it,{noFollowing:'Non segui ancora nessuno.'});
+Object.assign(T.ar,{msg:'مراسلة',chatEmpty:'ما فيه رسائل بعد، ابدأ المحادثة.'});Object.assign(T.en,{msg:'Message',chatEmpty:'No messages yet. Start the chat.'});Object.assign(T.it,{msg:'Messaggio',chatEmpty:'Nessun messaggio. Inizia la chat.'});
 Object.assign(T.it,{edTitle:'Modifica profilo',edName:'Nome',save:'Salva',edColor:'Colore app',edWait:'Puoi cambiare il nome tra ',edDays:' giorno/i',edSaved:'Salvato.',c_black:'Nero',c_purple:'Viola',c_red:'Rosso',c_yellow:'Giallo',c_green:'Verde',c_blue:'Blu'});
 setLang(saved);
 
@@ -976,7 +994,7 @@ async function run(){
 }
 $('fForm').onsubmit=e=>{e.preventDefault();clearTimeout(tm);run()};
 $('fQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,250)};
-const followText=()=>$('pvFollow').firstElementChild.textContent=T[lang][following?'unfollow':'follow'];
+const followText=()=>{$('pvFollow').firstElementChild.textContent=T[lang][following?'unfollow':'follow'];$('pvChat').hidden=!following};
 /* the "following" tab: accounts I follow, each as a card that opens their page */
 let gSeq=0;
 async function loadFollowing(){
@@ -995,6 +1013,35 @@ async function loadFollowing(){
   }));
  }catch(err){if(t===gSeq){msg.textContent=T[lang].err||'';msg.hidden=false}}
 }
+/* direct messages: only between a follower and the account they follow (rules enforce it) */
+let chatWith=null,chatSeq=0;
+async function loadChat(){
+ const me=myUid(),other=chatWith,list=$('chatList'),msg=$('chatMsg'),t=++chatSeq;
+ if(!other)return;
+ try{
+  const [a,b]=await Promise.all([F().collection('messages').where('from','==',me).where('to','==',other).get(),F().collection('messages').where('from','==',other).where('to','==',me).get()]);
+  if(t!==chatSeq)return;
+  const rows=[...a.docs,...b.docs].map(d=>d.data()).sort((x,y)=>x.at-y.at);
+  if(!rows.length){list.replaceChildren(mk('p','',T[lang].chatEmpty||''))}
+  else list.replaceChildren(...rows.map(r=>{const bu=mk('div','bub'+(r.from===me?' bmine':''),String(r.text));bu.dir='auto';return bu}));
+  msg.hidden=true;list.scrollTop=list.scrollHeight;
+ }catch(err){if(t===chatSeq){msg.textContent=T[lang].err||'';msg.hidden=false}}
+}
+async function sendChat(e){
+ e.preventDefault();
+ const text=$('chatIn').value.trim();if(!text||!chatWith)return;
+ const btn=$('chatSend');btn.disabled=true;
+ try{
+  const id=Date.now()+'_'+Math.random().toString(36).slice(2,8);
+  await F().doc('messages/'+id).set({from:myUid(),to:chatWith,text,at:Date.now()});
+  $('chatIn').value='';await loadChat();
+ }catch(err){$('chatMsg').textContent=T[lang].err||'';$('chatMsg').hidden=false}
+ btn.disabled=false;
+}
+$('pvChat').onclick=()=>{chatWith=open;$('chatTitle').textContent=$('pvTitle').textContent;$('chatIn').value='';$('chatList').replaceChildren();$('chat').hidden=false;loadChat()};
+$('chatX').onclick=()=>{$('chat').hidden=true;chatWith=null};
+$('chatClr').onclick=()=>{$('chatIn').value='';$('chatIn').focus()};
+$('chatForm').onsubmit=sendChat;
 async function visit(uid,p){
  open=uid;following=false;$('pv').hidden=false;pubState={uid,p,items:[],L:[],C:[]};const pvv=document.getElementById('pvView');if(pvv)pvv.hidden=true;
  $('pvTitle').textContent=p.name;$('pvName').textContent=p.name;$('pvId').textContent='ID: '+p.userId;paint($('pvFace'),p.photo);
