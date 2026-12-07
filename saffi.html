@@ -127,6 +127,11 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 #chatHits{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}
 .chit{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:start;border:0;background:#fff;box-shadow:0 2px 8px #0001;border-radius:14px;padding:8px 12px;font-size:15px;color:#111;cursor:pointer}
 .chit small{color:#6b6f8a;font-size:12px}
+.fwrap{position:relative;flex:1;min-width:0;display:flex}
+#fForm .fwrap .field{width:100%;padding-inline-end:44px}
+#fQ::-webkit-search-cancel-button{display:none}
+.fclr{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:0;padding:0;background:var(--line);color:var(--fg);font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none}
+.fclr[hidden]{display:none}
 /* version tag: shows which copy of the file the phone is running (remove when not needed) */
 body::after{content:"نسخة 6";position:fixed;bottom:2px;left:6px;font:10px sans-serif;color:#888;z-index:99;pointer-events:none}
 .capform{display:flex;flex-direction:column;gap:6px;padding:4px 14px}
@@ -409,7 +414,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <button class="link" id="edBack" data-t="back0"></button>
  </main>
  <main id="find" hidden>
-  <form id="fForm" class="authform"><input id="fQ" class="field" type="search" maxlength="20" dir="auto" data-p="fHint"><button class="next" id="fGo"><span data-t="find"></span></button></form>
+  <form id="fForm" class="authform"><div class="fwrap"><input id="fQ" class="field" type="search" maxlength="20" dir="auto" autocomplete="off" data-p="fHint"><button id="fClr" class="fclr" type="button" aria-label="×" hidden>✕</button></div><button class="next" id="fGo"><span data-t="find"></span></button></form>
   <p id="fMsg" aria-live="polite" hidden></p>
   <div id="fList"></div>
  </main>
@@ -1026,14 +1031,17 @@ window.addRemote=async(pid,text)=>{const t=String(text||'').trim().slice(0,300);
  try{await F().doc('pcomments/'+id).set({owner:uid,pid:String(pid),by:uid,name:String(me.name||'').slice(0,20),text:t,at:Date.now()})}catch(e){console.warn(e)}
  await loadRemoteComments()};
 window.delRemote=async cid=>{try{await F().doc('pcomments/'+cid).delete()}catch(e){console.warn(e)}await loadRemoteComments()};
+const FIND_KEY='saffiFind';
+let findQ=(()=>{try{return sessionStorage.getItem(FIND_KEY)||''}catch(e){return ''}})();
+const saveFind=v=>{try{v?sessionStorage.setItem(FIND_KEY,v):sessionStorage.removeItem(FIND_KEY)}catch(e){}};
 const baseShow=show;
 show=id=>{if(id==='game')setGameTab(gTab);
  baseShow(id);
- if(id==='find')document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.id==='bFind'?'page':'false'));
+ if(id==='find'){restoreFind();document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.id==='bFind'?'page':'false'))}
  if(id==='home'){myCounts();loadRemoteComments()}
 };
 const baseReset=resetSession;
-resetSession=()=>{baseReset();seq++;open=null;$('pv').hidden=true;$('fQ').value='';$('fList').replaceChildren();say('fMsg','');$('myFollowers').textContent=$('myFollowing').textContent=0};
+resetSession=()=>{baseReset();seq++;open=null;$('pv').hidden=true;findQ='';saveFind('');$('fQ').value='';$('fClr').hidden=true;$('fList').replaceChildren();say('fMsg','');$('myFollowers').textContent=$('myFollowing').textContent=0};
 $('bFind').onclick=()=>show('find');
 let seq=0,open=null,following=false;
 let tm=0;
@@ -1055,7 +1063,16 @@ async function run(){
  }catch(err){if(t===seq)fail('fMsg',err)}
 }
 $('fForm').onsubmit=e=>{e.preventDefault();clearTimeout(tm);run()};
-$('fQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,250)};
+$('fQ').oninput=()=>{findQ=$('fQ').value;saveFind(findQ);$('fClr').hidden=!findQ;clearTimeout(tm);tm=setTimeout(run,250)};
+/* × clears only the text: the user stays on the search screen */
+$('fClr').onclick=()=>{clearTimeout(tm);seq++;findQ='';saveFind('');$('fQ').value='';$('fClr').hidden=true;$('fList').replaceChildren();say('fMsg','');$('fQ').focus()};
+/* returning to the search screen keeps the last query and its results */
+function restoreFind(){
+ const fq=$('fQ');
+ if(fq.value!==findQ)fq.value=findQ;
+ $('fClr').hidden=!fq.value;
+ if(findQ&&!$('fList').children.length)run();
+}
 const followText=()=>{$('pvFollow').firstElementChild.textContent=T[lang][following?'unfollow':'follow'];$('pvFollow').classList.toggle('ghost',following);$('pvChat').hidden=!following};
 /* the "following" tab: accounts I follow, each as a card that opens their page */
 let gSeq=0;
