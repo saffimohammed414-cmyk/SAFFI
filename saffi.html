@@ -81,7 +81,7 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 .gmine .ghead{flex-direction:row-reverse}
 .cav{width:28px;height:28px;flex:none}
 .gname{font-size:13px;color:#2d3050;font-weight:700}
-.bub.bmine{cursor:pointer}
+.bub{cursor:pointer}
 .bub.gone{font-style:italic;color:#6b6f8a;background:#f3f4f8}
 .stabs{display:flex;gap:8px;width:min(420px,100%);margin:6px auto 14px;box-sizing:border-box}
 .stab{flex:1 1 0;min-width:0;position:relative;background:none;border:0;box-shadow:none;padding:10px 6px;font-size:15px;font-weight:700;color:#6b6f8a;cursor:pointer;transition:color .3s ease}
@@ -107,8 +107,25 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 .chatmsg{color:#b00;text-align:center;margin:0 16px}
 .chatform{display:flex;align-items:center;gap:10px;padding:12px 16px 18px;border-top:1px solid #e4e6f0;flex:none;margin:0}
 #chatIn{flex:1;min-width:0;height:52px;border-radius:26px;border:0;background:#eef0fb;padding:0 18px;font-size:16px;color:#111;outline:none}
+.cq{margin-bottom:6px;padding:4px 10px;border-radius:10px;border-inline-start:3px solid rgba(255,255,255,.8);background:rgba(255,255,255,.18);font-size:13px;line-height:1.4;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bub:not(.bmine) .cq{border-inline-start-color:#6d28d9;background:#fff9}
+.cimg{display:block;max-width:100%;max-height:300px;width:auto;border-radius:12px;object-fit:contain}
+.bub:has(.cimg){padding:6px}
+.cbtxt{display:block;white-space:pre-wrap}
+.bub.chl{outline:3px solid #f5b400;outline-offset:2px}
+.crbar{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid #e4e6f0;background:#f7f7fc;font-size:14px;color:#2d3050;flex:none}
+.crbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+#imgPrev{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none}
+#imgBar span{display:none}
+.ctyping{margin:0;padding:4px 18px 0;font-size:13px;color:#6b6f8a;flex:none}
+.csrch{display:flex;flex-direction:column;gap:8px;padding:10px 16px;border-bottom:1px solid #e4e6f0;flex:none}
+#chatQ{width:100%;box-sizing:border-box;height:44px;border-radius:22px;border:0;background:#eef0fb;padding:0 16px;font-size:16px;color:#111;outline:none}
+#chatQN{margin:0;font-size:13px;color:#6b6f8a}
+#chatHits{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}
+.chit{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:start;border:0;background:#fff;box-shadow:0 2px 8px #0001;border-radius:14px;padding:8px 12px;font-size:15px;color:#111;cursor:pointer}
+.chit small{color:#6b6f8a;font-size:12px}
 /* version tag: shows which copy of the file the phone is running (remove when not needed) */
-body::after{content:"نسخة 5";position:fixed;bottom:2px;left:6px;font:10px sans-serif;color:#888;z-index:99;pointer-events:none}
+body::after{content:"نسخة 6";position:fixed;bottom:2px;left:6px;font:10px sans-serif;color:#888;z-index:99;pointer-events:none}
 .capform{display:flex;flex-direction:column;gap:6px;padding:4px 14px}
 .capform textarea{font:inherit;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:70px;resize:vertical;width:100%;box-sizing:border-box}
 .comment.hold{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;border-radius:12px;padding:4px}
@@ -394,12 +411,17 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <div id="fList"></div>
  </main>
  <section id="chat" hidden>
- <header class="chead"><button id="chatX" class="psx" type="button" aria-label="close">✕</button><b id="chatTitle" dir="auto"></b><button id="chatPin" class="psx" type="button" aria-label="pin"></button></header>
+ <header class="chead"><button id="chatX" class="psx" type="button" aria-label="close">✕</button><b id="chatTitle" dir="auto"></b><button id="chatSrch" class="psx" type="button" aria-label="search">🔍</button><button id="chatPin" class="psx" type="button" aria-label="pin"></button></header>
+ <div id="chatTop" class="csrch" hidden><input id="chatQ" dir="auto" autocomplete="off"><p id="chatQN"></p><div id="chatHits"></div></div>
  <div id="chatList" class="chatlist"></div>
+ <p id="chatTyping" class="ctyping" hidden></p>
  <p id="chatMsg" class="chatmsg" hidden></p>
- <form id="chatForm" class="chatform"><input id="chatIn" maxlength="500" dir="auto" autocomplete="off"><button id="chatClr" class="psx" type="button" aria-label="clear">✕</button><button id="chatSend" class="pcsend" type="submit" data-t="send"></button></form>
+ <div id="replyBar" class="crbar" hidden><span id="replyTxt" dir="auto"></span><button id="replyX" class="psx" type="button" aria-label="cancel">✕</button></div>
+ <div id="imgBar" class="crbar" hidden><img id="imgPrev" alt=""><button id="imgX" class="psx" type="button" aria-label="cancel">✕</button></div>
+ <input id="chatFile" type="file" accept="image/*" hidden>
+ <form id="chatForm" class="chatform"><button id="chatImg" class="psx" type="button" aria-label="photo">📷</button><input id="chatIn" maxlength="500" dir="auto" autocomplete="off"><button id="chatClr" class="psx" type="button" aria-label="clear">✕</button><button id="chatSend" class="pcsend" type="submit" data-t="send"></button></form>
 </section>
-<div id="mmenu" hidden><div class="mbox"><button id="mHide" type="button"></button><button id="mAll" type="button"></button><button id="mCancel" type="button"></button></div></div>
+<div id="mmenu" hidden><div class="mbox"><button id="mReply" type="button"></button><button id="mHide" type="button"></button><button id="mAll" type="button"></button><button id="mCancel" type="button"></button></div></div>
 <div id="pv" hidden>
   <div class="vhead"><button id="pvClose" class="link" aria-label="←">←</button><b id="pvTitle" dir="auto"></b></div>
   <div id="pvBody">
@@ -1052,6 +1074,10 @@ async function loadFollowing(){
 }
 /* direct messages: only between a follower and the account they follow (rules enforce it) */
 let chatWith=null,chatSeq=0,chatName='',chatPhoto='',chatPinned=false,menuMsg=null,gTab='follow';
+let chatRows=[],chatPeople={},replyTo=null,pendingImg=null,typingSent=false,typingIdle=null,typingPoll=null,typingWrite=0;
+Object.assign(T.ar,{replyBtn:'رد',replyTo:'رد على',typing:'يكتب الآن…',searchPh:'ابحث في هذه المحادثة',noHits:'لا توجد نتائج',hits:'نتيجة',imgErr:'تعذر تجهيز الصورة',gone:'هذه الرسالة لم تعد متاحة',photo:'صورة'});
+Object.assign(T.en,{replyBtn:'Reply',replyTo:'Reply to',typing:'typing…',searchPh:'Search this chat',noHits:'No results',hits:'results',imgErr:'Could not prepare the photo',gone:'This message is no longer available',photo:'Photo'});
+Object.assign(T.it,{replyBtn:'Rispondi',replyTo:'Rispondi a',typing:'sta scrivendo…',searchPh:'Cerca in questa chat',noHits:'Nessun risultato',hits:'risultati',imgErr:'Impossibile preparare la foto',gone:'Questo messaggio non è più disponibile',photo:'Foto'});
 async function loadChat(){
  const meId=myUid(),other=chatWith,list=$('chatList'),msg=$('chatMsg'),t=++chatSeq;
  if(!other)return;
@@ -1064,7 +1090,10 @@ async function loadChat(){
   const people={};
   people[meId]={name:pm.data()?.name||me.name||'',photo:pm.data()?.photo||me.photo||''};
   people[other]={name:po.data()?.name||chatName||'',photo:po.data()?.photo||chatPhoto||''};
+  chatPeople=people;
   const rows=[...a.docs,...b.docs].map(d=>({id:d.id,...d.data()})).filter(r=>!hidden.has(r.id)).sort((x,y)=>x.at-y.at);
+  chatRows=rows;
+  const byId=new Map(rows.map(r=>[r.id,r]));
   list.replaceChildren();
   if(!rows.length){list.append(mk('p','',T[lang].chatEmpty||''))}
   else{
@@ -1076,24 +1105,48 @@ async function loadChat(){
      const hdr=mk('div','ghead'),av=mk('i','face cav'),nm=mk('b','gname',String(people[r.from].name||''));nm.dir='auto';
      paint(av,people[r.from].photo);hdr.append(av,nm);grp.append(hdr);list.append(grp);
     }
-    const bu=mk('div','bub'+(mine?' bmine':'')+(r.deleted?' gone':''),r.deleted?T[lang].deletedMsg:String(r.text));
-    bu.dir='auto';
-    if(mine&&!r.deleted)bu.onclick=()=>openMenu(r);
+    const bu=mk('div','bub'+(mine?' bmine':'')+(r.deleted?' gone':''));
+    bu.dir='auto';bu.dataset.mid=r.id;
+    if(r.deleted)bu.textContent=T[lang].deletedMsg;
+    else{
+     if(r.replyTo){
+      const o=byId.get(r.replyTo.id),q=mk('div','cq');
+      q.textContent=o?(o.deleted?T[lang].deletedMsg:(String(o.text||'')||T[lang].photo)):(T[lang].gone);
+      q.dir='auto';q.onclick=e=>{e.stopPropagation();jumpTo(r.replyTo.id)};bu.append(q);
+     }
+     if(r.img){const im=mk('img','cimg');im.src=String(r.img);im.alt=T[lang].photo||'';bu.append(im)}
+     if(r.text)bu.append(mk('span','cbtxt',String(r.text)));
+     bu.onclick=()=>openMenu(r);
+    }
     grp.append(bu);
     prev=r.from;
    }
   }
   msg.hidden=true;list.scrollTop=list.scrollHeight;
+  if(!$('chatTop').hidden)runSearch();
  }catch(err){if(t===chatSeq){msg.textContent=T[lang].err||'';msg.hidden=false}}
 }
-/* my own message: delete for me, or for everyone (only the sender can do this) */
+/* message menu: reply to any message; delete only for my own messages */
 function openMenu(r){
  menuMsg=r;
- $('mHide').textContent=T[lang].delMine||'';$('mAll').textContent=T[lang].delAll||'';$('mCancel').textContent=T[lang].mCancelT||'';
+ const mine=r.from===myUid();
+ $('mReply').textContent=T[lang].replyBtn||'';
+ $('mHide').textContent=T[lang].delMine||'';$('mHide').hidden=!mine;
+ $('mAll').textContent=T[lang].delAll||'';$('mAll').hidden=!mine;
+ $('mCancel').textContent=T[lang].mCancelT||'';
  $('mmenu').hidden=false;
 }
 $('mCancel').onclick=()=>{$('mmenu').hidden=true;menuMsg=null};
 $('mmenu').onclick=e=>{if(e.target.id==='mmenu'){$('mmenu').hidden=true;menuMsg=null}};
+$('mReply').onclick=()=>{
+ const m=menuMsg;$('mmenu').hidden=true;menuMsg=null;if(!m)return;
+ const snip=String(m.text||'').slice(0,100)||T[lang].photo;
+ replyTo={id:m.id,text:snip,from:m.from};
+ $('replyTxt').textContent=(T[lang].replyTo||'')+': '+snip;
+ $('replyBar').hidden=false;$('chatIn').focus();
+};
+function clearReply(){replyTo=null;$('replyBar').hidden=true;$('replyTxt').textContent=''}
+$('replyX').onclick=clearReply;
 $('mHide').onclick=async()=>{
  const m=menuMsg;$('mmenu').hidden=true;menuMsg=null;if(!m)return;
  try{await F().doc('hides/'+myUid()+'_'+m.id).set({uid:myUid(),msg:m.id});await loadChat();if(gTab==='chats')loadInbox()}
@@ -1101,7 +1154,7 @@ $('mHide').onclick=async()=>{
 };
 $('mAll').onclick=async()=>{
  const m=menuMsg;$('mmenu').hidden=true;menuMsg=null;if(!m)return;
- try{await F().doc('messages/'+m.id).update({deleted:true,text:''});await loadChat();if(gTab==='chats')loadInbox()}
+ try{await F().doc('messages/'+m.id).update({deleted:true,text:'',img:''});await loadChat();if(gTab==='chats')loadInbox()}
  catch(err){$('chatMsg').textContent=T[lang].err||'';$('chatMsg').hidden=false}
 };
 /* pin this conversation for me only (stored in pins/{me}_{other}) */
@@ -1114,9 +1167,101 @@ $('chatPin').onclick=async()=>{
   await loadChat();if(gTab==='chats')loadInbox();
  }catch(err){$('chatMsg').textContent=T[lang].err||'';$('chatMsg').hidden=false}
 };
+/* jump to a message in the open chat and flash it */
+function jumpTo(id){
+ const el=$('chatList').querySelector('[data-mid="'+CSS.escape(String(id))+'"]');
+ if(!el){$('chatMsg').textContent=T[lang].gone||'';$('chatMsg').hidden=false;return}
+ $('chatMsg').hidden=true;
+ el.scrollIntoView({block:'center',behavior:'smooth'});
+ el.classList.remove('chl');void el.offsetWidth;el.classList.add('chl');
+ clearTimeout(el._hl);el._hl=setTimeout(()=>el.classList.remove('chl'),1800);
+}
+/* photos: resized in the browser to a JPEG data URL, stored in the message document */
+function shrinkImage(f){
+ return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{
+   try{
+    const w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,900/Math.max(w,h));
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    let q=0.8,d=c.toDataURL('image/jpeg',q);
+    while(d.length>450000&&q>0.3){q-=0.1;d=c.toDataURL('image/jpeg',q)}
+    URL.revokeObjectURL(url);
+    d.length>450000?rej(new Error('too big')):res(d);
+   }catch(e){URL.revokeObjectURL(url);rej(e)}
+  };
+  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('decode'))};
+  im.src=url;
+ });
+}
+function clearImg(){pendingImg=null;$('imgBar').hidden=true;$('imgPrev').removeAttribute('src')}
+$('chatImg').onclick=()=>$('chatFile').click();
+$('chatFile').onchange=async()=>{
+ const f=$('chatFile').files[0];$('chatFile').value='';
+ if(!f||!f.type.startsWith('image/'))return;
+ try{
+  pendingImg=await shrinkImage(f);
+  $('imgPrev').src=pendingImg;$('imgBar').hidden=false;
+ }catch(err){clearImg();$('chatMsg').textContent=T[lang].imgErr||'';$('chatMsg').hidden=false}
+};
+$('imgX').onclick=clearImg;
+/* typing: written to typing/{me}_{other} while typing, removed after 3 s idle or on send/leave */
+function stopTyping(){
+ clearTimeout(typingIdle);typingIdle=null;typingWrite=0;
+ const u=myUid(),o=chatWith;
+ if(!typingSent||!u||!o)return;
+ typingSent=false;
+ F().doc('typing/'+u+'_'+o).delete().catch(()=>{});
+}
+function noteTyping(){
+ const u=myUid(),o=chatWith;
+ if(!u||!o)return;
+ const now=Date.now();
+ if(now-typingWrite>2000){
+  typingWrite=now;typingSent=true;
+  F().doc('typing/'+u+'_'+o).set({from:u,to:o,at:now}).catch(()=>{});
+ }
+ clearTimeout(typingIdle);typingIdle=setTimeout(stopTyping,3000);
+}
+function readTyping(){
+ const o=chatWith,me0=myUid();
+ if(!o||!me0||document.hidden)return;
+ F().doc('typing/'+o+'_'+me0).get().then(s=>{
+  if(chatWith!==o)return;
+  const d=s.exists?s.data():null,on=!!d&&Date.now()-d.at<5000;
+  $('chatTyping').textContent=on?T[lang].typing:'';
+  $('chatTyping').hidden=!on;
+ }).catch(()=>{if(chatWith===o){$('chatTyping').textContent='';$('chatTyping').hidden=true}});
+}
+function startTypingWatch(){stopTypingWatch();readTyping();typingPoll=setInterval(readTyping,2000)}
+function stopTypingWatch(){clearInterval(typingPoll);typingPoll=null;$('chatTyping').hidden=true;$('chatTyping').textContent=''}
+/* search inside this chat only: uses the messages already loaded for it */
+function runSearch(){
+ const q=$('chatQ').value.trim().toLowerCase(),box=$('chatHits');
+ box.replaceChildren();
+ if(!q){$('chatQN').textContent='';return}
+ const hits=chatRows.filter(r=>!r.deleted&&String(r.text||'').toLowerCase().includes(q));
+ $('chatQN').textContent=hits.length?hits.length+' '+(T[lang].hits||''):(T[lang].noHits||'');
+ for(const r of hits.slice().reverse()){
+  const b=mk('button','chit'),s=mk('span','',String(r.text)),sm=mk('small','',String(chatPeople[r.from]?.name||'')+' · '+new Date(r.at).toLocaleString());
+  b.type='button';s.dir='auto';b.append(s,sm);b.onclick=()=>jumpTo(r.id);box.append(b);
+ }
+}
+function closeSearch(){$('chatTop').hidden=true;$('chatQ').value='';$('chatHits').replaceChildren();$('chatQN').textContent=''}
+$('chatSrch').onclick=()=>{
+ const top=$('chatTop');
+ if(top.hidden){top.hidden=false;$('chatQ').placeholder=T[lang].searchPh||'';$('chatQ').focus();runSearch()}
+ else closeSearch();
+};
+$('chatQ').oninput=runSearch;
 function openChatWith(uid,name,photo){
+ if(chatWith&&chatWith!==uid)stopTyping();
  chatWith=uid;chatName=name;chatPhoto=photo;
- $('chatTitle').textContent=name;$('chatIn').value='';$('chatList').replaceChildren();$('chat').hidden=false;loadChat();
+ $('chatTitle').textContent=name;$('chatIn').value='';$('chatList').replaceChildren();
+ clearReply();clearImg();closeSearch();
+ $('chat').hidden=false;
+ startTypingWatch();loadChat();
 }
 /* list of conversations: pinned first, then the latest message */
 async function loadInbox(){
@@ -1131,7 +1276,7 @@ async function loadInbox(){
    if(hidden.has(d.id))continue;
    const r=d.data(),o=r.from===meId?r.to:r.from;
    const cur=last.get(o);
-   if(!cur||r.at>cur.at)last.set(o,{at:r.at,text:r.deleted?'':String(r.text||''),deleted:!!r.deleted});
+   if(!cur||r.at>cur.at)last.set(o,{at:r.at,text:r.deleted?'':(String(r.text||'')||(r.img?'📷 '+(T[lang].photo||''):'')),deleted:!!r.deleted});
   }
   const others=[...last.keys()];
   const profs=await Promise.all(others.map(o=>F().doc('profiles/'+o).get().then(x=>[o,x.data()||{}])));
@@ -1155,18 +1300,29 @@ async function loadInbox(){
 }
 async function sendChat(e){
  e.preventDefault();
- const text=$('chatIn').value.trim();if(!text||!chatWith)return;
+ const text=$('chatIn').value.trim(),img=pendingImg;
+ if((!text&&!img)||!chatWith)return;
  const btn=$('chatSend');btn.disabled=true;
  try{
-  const id=Date.now()+'_'+Math.random().toString(36).slice(2,8);
-  await F().doc('messages/'+id).set({from:myUid(),to:chatWith,text,at:Date.now()});
-  $('chatIn').value='';await loadChat();
+  const id=Date.now()+'_'+Math.random().toString(36).slice(2,8),data={from:myUid(),to:chatWith,text,at:Date.now()};
+  if(img)data.img=img;
+  if(replyTo)data.replyTo={id:replyTo.id,text:replyTo.text,from:replyTo.from};
+  await F().doc('messages/'+id).set(data);
+  $('chatIn').value='';clearReply();clearImg();stopTyping();
+  await loadChat();
  }catch(err){$('chatMsg').textContent=T[lang].err||'';$('chatMsg').hidden=false}
  btn.disabled=false;
 }
+$('chatIn').addEventListener('input',()=>{if($('chatIn').value.trim())noteTyping();else stopTyping()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTyping()});
 $('pvChat').onclick=()=>{$('pvChat').setAttribute('aria-pressed','true');openChatWith(open,pubState.p?.name||'',pubState.p?.photo||'')};
-$('chatX').onclick=()=>{$('chat').hidden=true;chatWith=null;$('pvChat').setAttribute('aria-pressed','false')};
-$('chatClr').onclick=()=>{$('chatIn').value='';$('chatIn').focus()};
+function closeChat(){
+ stopTyping();stopTypingWatch();closeSearch();clearReply();clearImg();
+ $('chat').hidden=true;chatWith=null;chatRows=[];
+ $('pvChat').setAttribute('aria-pressed','false');
+}
+$('chatX').onclick=closeChat;
+$('chatClr').onclick=()=>{$('chatIn').value='';stopTyping();$('chatIn').focus()};
 $('chatForm').onsubmit=sendChat;
 /* the two small tabs: following list, or chats */
 function panelShow(el,on){if(!el)return;el.hidden=!on;if(on){el.classList.remove('panel-in');void el.offsetWidth;el.classList.add('panel-in')}}
