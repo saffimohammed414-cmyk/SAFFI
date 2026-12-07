@@ -73,8 +73,16 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 .chead b{flex:1;text-align:end;font-size:18px}
 .chatlist{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
 .chatlist p{text-align:center;color:#6b6f8a;margin:24px 0}
-.bub{max-width:75%;padding:10px 14px;border-radius:18px;background:#eef0fb;color:#111;margin-inline-start:auto;word-break:break-word;font-size:16px}
-.bub.bmine{background:var(--tint,#6d28d9);color:#fff;margin-inline-start:0;margin-inline-end:auto}
+#chatList{direction:ltr}
+.grp{display:flex;flex-direction:column;gap:6px;max-width:82%}
+.grp.gmine{align-self:flex-end;align-items:flex-end}
+.grp.gtheirs{align-self:flex-start;align-items:flex-start}
+.ghead{display:flex;align-items:center;gap:8px}
+.gmine .ghead{flex-direction:row-reverse}
+.cav{width:28px;height:28px;flex:none}
+.gname{font-size:13px;color:#2d3050;font-weight:700}
+.bub{max-width:100%;padding:10px 14px;border-radius:18px;background:#eef0fb;color:#111;word-break:break-word;font-size:16px;unicode-bidi:plaintext;text-align:start}
+.bub.bmine{background:#6d28d9;color:#fff}
 .chatmsg{color:#b00;text-align:center;margin:0 16px}
 .chatform{display:flex;align-items:center;gap:10px;padding:12px 16px 18px;border-top:1px solid #e4e6f0;flex:none;margin:0}
 #chatIn{flex:1;min-width:0;height:52px;border-radius:26px;border:0;background:#eef0fb;padding:0 18px;font-size:16px;color:#111;outline:none}
@@ -1014,16 +1022,33 @@ async function loadFollowing(){
  }catch(err){if(t===gSeq){msg.textContent=T[lang].err||'';msg.hidden=false}}
 }
 /* direct messages: only between a follower and the account they follow (rules enforce it) */
-let chatWith=null,chatSeq=0;
+let chatWith=null,chatSeq=0,chatName='',chatPhoto='';
 async function loadChat(){
- const me=myUid(),other=chatWith,list=$('chatList'),msg=$('chatMsg'),t=++chatSeq;
+ const meId=myUid(),other=chatWith,list=$('chatList'),msg=$('chatMsg'),t=++chatSeq;
  if(!other)return;
  try{
-  const [a,b]=await Promise.all([F().collection('messages').where('from','==',me).where('to','==',other).get(),F().collection('messages').where('from','==',other).where('to','==',me).get()]);
+  const [a,b,pm,po]=await Promise.all([F().collection('messages').where('from','==',meId).where('to','==',other).get(),F().collection('messages').where('from','==',other).where('to','==',meId).get(),F().doc('profiles/'+meId).get(),F().doc('profiles/'+other).get()]);
   if(t!==chatSeq)return;
+  const people={};
+  people[meId]={name:pm.data()?.name||me.name||'',photo:pm.data()?.photo||me.photo||''};
+  people[other]={name:po.data()?.name||chatName||'',photo:po.data()?.photo||chatPhoto||''};
   const rows=[...a.docs,...b.docs].map(d=>d.data()).sort((x,y)=>x.at-y.at);
-  if(!rows.length){list.replaceChildren(mk('p','',T[lang].chatEmpty||''))}
-  else list.replaceChildren(...rows.map(r=>{const bu=mk('div','bub'+(r.from===me?' bmine':''),String(r.text));bu.dir='auto';return bu}));
+  list.replaceChildren();
+  if(!rows.length){list.append(mk('p','',T[lang].chatEmpty||''))}
+  else{
+   let prev=null,grp=null;
+   for(const r of rows){
+    const mine=r.from===meId;
+    /* one header (photo + name) per run of messages from the same person */
+    if(!grp||prev!==r.from){
+     grp=mk('div','grp '+(mine?'gmine':'gtheirs'));
+     const hd=mk('div','ghead'),av=mk('i','face cav'),nm=mk('b','gname',String(people[r.from].name||''));nm.dir='auto';
+     paint(av,people[r.from].photo);hd.append(av,nm);grp.append(hd);list.append(grp);
+    }
+    const bu=mk('div','bub'+(mine?' bmine':''),String(r.text));bu.dir='auto';grp.append(bu);
+    prev=r.from;
+   }
+  }
   msg.hidden=true;list.scrollTop=list.scrollHeight;
  }catch(err){if(t===chatSeq){msg.textContent=T[lang].err||'';msg.hidden=false}}
 }
@@ -1038,7 +1063,7 @@ async function sendChat(e){
  }catch(err){$('chatMsg').textContent=T[lang].err||'';$('chatMsg').hidden=false}
  btn.disabled=false;
 }
-$('pvChat').onclick=()=>{chatWith=open;$('chatTitle').textContent=$('pvTitle').textContent;$('chatIn').value='';$('chatList').replaceChildren();$('chat').hidden=false;loadChat()};
+$('pvChat').onclick=()=>{chatWith=open;chatName=pubState.p?.name||'';chatPhoto=pubState.p?.photo||'';$('chatTitle').textContent=$('pvTitle').textContent;$('chatIn').value='';$('chatList').replaceChildren();$('chat').hidden=false;loadChat()};
 $('chatX').onclick=()=>{$('chat').hidden=true;chatWith=null};
 $('chatClr').onclick=()=>{$('chatIn').value='';$('chatIn').focus()};
 $('chatForm').onsubmit=sendChat;
