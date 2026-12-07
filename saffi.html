@@ -132,6 +132,9 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 #fQ::-webkit-search-cancel-button{display:none}
 .fclr{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:0;padding:0;background:var(--line);color:var(--fg);font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none}
 .fclr[hidden]{display:none}
+/* profile and post viewer scroll: children keep their height, vertical drags stay inside the page */
+#pv,#pvView{overscroll-behavior:contain;touch-action:pan-y}
+#pvView>*{flex:none}
 /* version tag: shows which copy of the file the phone is running (remove when not needed) */
 body::after{content:"نسخة 6";position:fixed;bottom:2px;left:6px;font:10px sans-serif;color:#888;z-index:99;pointer-events:none}
 .capform{display:flex;flex-direction:column;gap:6px;padding:4px 14px}
