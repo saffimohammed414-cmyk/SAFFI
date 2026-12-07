@@ -68,6 +68,8 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 #pvView .post button{box-shadow:none;background:none;border:0;color:var(--fg);padding:8px;width:auto;margin:0;min-width:0;font-size:16px}
 #pvView .post .pbar button{font-size:18px}
 #pvView .post button.editcap{color:var(--dim);font-size:14px;padding:4px 20px}
+/* version tag: shows which copy of the file the phone is running (remove when not needed) */
+body::after{content:"نسخة 5";position:fixed;bottom:2px;left:6px;font:10px sans-serif;color:#888;z-index:99;pointer-events:none}
 .capform{display:flex;flex-direction:column;gap:6px;padding:4px 14px}
 .capform textarea{font:inherit;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:70px;resize:vertical;width:100%;box-sizing:border-box}
 .comment.hold{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;border-radius:12px;padding:4px}
