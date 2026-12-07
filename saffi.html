@@ -127,6 +127,10 @@ button.link,button.link:active{background:none;border:0;box-shadow:none;transfor
 #pvBody>*{flex:none}
 #pvFace{width:170px;height:170px;font-size:56px;border:5px solid var(--tint);box-shadow:0 0 0 7px color-mix(in srgb,var(--tint) 18%,transparent);margin:12px auto 0}
 #pvName{display:block;text-align:center;font-size:26px;font-weight:700;margin-top:14px;overflow-wrap:anywhere}
+.pbtns{display:flex;gap:10px;width:100%;max-width:420px;margin:12px auto 0;box-sizing:border-box;padding:0 2px}
+.pbtns .pbtn{flex:1 1 0;min-width:0;width:auto;margin:0;height:52px;padding:0 12px;border-radius:999px;border:2px solid var(--tint,#6d28d9);background:var(--tint,#6d28d9);color:#fff;font-size:16px;font-weight:700;box-shadow:none;cursor:pointer;transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
+.pbtns .pbtn.ghost,#pvChat[aria-pressed="true"],#pvChat:active{background:#fff;color:var(--tint,#6d28d9);border-color:var(--tint,#6d28d9)}
+.pbtns .pbtn:disabled{opacity:.6}
 .stats.two{grid-template-columns:repeat(2,1fr)}
 #pvPosts{width:min(420px,100%);display:flex;flex-direction:column;gap:14px}
 #pvPosts img{width:100%;height:auto;display:block;border-radius:12px}
@@ -379,8 +383,8 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <div id="pvBody">
    <i id="pvFace" class="face"></i><b id="pvName" dir="auto"></b><small id="pvId" dir="ltr"></small>
    <div class="stats"><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-5.5 6-5.5s6 2.1 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.2 5 2 5 4.6"/></svg><em data-t="followers"></em></span><b id="pvFollowers">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/></svg><em data-t="following"></em></span><b id="pvFollowing">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 21C-6 10 5-2 12 6c7-8 18 4 0 15z"/></svg><em data-t="likes"></em></span><b id="pvLikes">0</b></div></div>
-   <button class="next" id="pvFollow"><span></span></button>
-   <button class="next" id="pvChat" type="button" hidden><span data-t="msg"></span></button>
+   <div class="pbtns"><button class="next pbtn" id="pvFollow" type="button"><span></span></button>
+    <button class="next pbtn" id="pvChat" type="button" hidden><span data-t="msg"></span></button></div>
    <p id="pvMsg" aria-live="polite" hidden></p>
    <hr class="cut">
    <div id="pvPosts"></div>
@@ -1002,7 +1006,7 @@ async function run(){
 }
 $('fForm').onsubmit=e=>{e.preventDefault();clearTimeout(tm);run()};
 $('fQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,250)};
-const followText=()=>{$('pvFollow').firstElementChild.textContent=T[lang][following?'unfollow':'follow'];$('pvChat').hidden=!following};
+const followText=()=>{$('pvFollow').firstElementChild.textContent=T[lang][following?'unfollow':'follow'];$('pvFollow').classList.toggle('ghost',following);$('pvChat').hidden=!following};
 /* the "following" tab: accounts I follow, each as a card that opens their page */
 let gSeq=0;
 async function loadFollowing(){
@@ -1063,8 +1067,8 @@ async function sendChat(e){
  }catch(err){$('chatMsg').textContent=T[lang].err||'';$('chatMsg').hidden=false}
  btn.disabled=false;
 }
-$('pvChat').onclick=()=>{chatWith=open;chatName=pubState.p?.name||'';chatPhoto=pubState.p?.photo||'';$('chatTitle').textContent=$('pvTitle').textContent;$('chatIn').value='';$('chatList').replaceChildren();$('chat').hidden=false;loadChat()};
-$('chatX').onclick=()=>{$('chat').hidden=true;chatWith=null};
+$('pvChat').onclick=()=>{$('pvChat').setAttribute('aria-pressed','true');chatWith=open;chatName=pubState.p?.name||'';chatPhoto=pubState.p?.photo||'';$('chatTitle').textContent=$('pvTitle').textContent;$('chatIn').value='';$('chatList').replaceChildren();$('chat').hidden=false;loadChat()};
+$('chatX').onclick=()=>{$('chat').hidden=true;chatWith=null;$('pvChat').setAttribute('aria-pressed','false')};
 $('chatClr').onclick=()=>{$('chatIn').value='';$('chatIn').focus()};
 $('chatForm').onsubmit=sendChat;
 async function visit(uid,p){
