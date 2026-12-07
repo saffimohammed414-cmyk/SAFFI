@@ -485,7 +485,7 @@ try{localStorage.removeItem('saffi-me')}catch(e){}
 let cloud=null,cloudLast='',cloudQueue=Promise.resolve();
 function pushCloud(){
  if(!cloud||!me.done)return;
- const body={done:true,country:me.country,name:me.name,photo:me.photo,lang,theme:me.theme||'purple',nameAt:me.nameAt||0},j=JSON.stringify(body);
+ const body={done:true,country:me.country,name:me.name,photo:me.photo,lang,theme:me.theme||'purple',mode:document.documentElement.dataset.mode||'light',nameAt:me.nameAt||0},j=JSON.stringify(body);
  if(j===cloudLast)return;cloudLast=j;
  cloudQueue=cloudQueue.then(()=>cloud.set(body)).catch(e=>{cloudLast='';console.warn(e)});
 }
@@ -499,7 +499,7 @@ function greet(){
 }
 function setLang(l){
  if(!T[l])l='ar';
- lang=l;try{localStorage.setItem('saffi-lang',l)}catch(e){}
+ lang=l;try{if(!me.done)localStorage.setItem('saffi-lang',l)}catch(e){}
  document.getElementById('out').textContent='';
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[l][e.dataset.t]||'');
  for(const id of['app','hello']){const e=document.getElementById(id);e.dir=l==='ar'?'rtl':'ltr';e.lang=l}
@@ -563,7 +563,7 @@ function setMode(m){
  if(m!=='dark')m='light';
  document.documentElement.dataset.mode=m;
  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
- try{localStorage.setItem('saffi-mode',m)}catch(e){}
+ try{if(!me.done)localStorage.setItem('saffi-mode',m)}catch(e){}
 }
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 let mode='light';try{mode=localStorage.getItem('saffi-mode')||'light'}catch(e){}
@@ -857,7 +857,7 @@ async function findAccount(){
  await cloudQueue;
  const [pr,ac]=await Promise.all([cloud.get(),db.doc('accounts/'+uid).get()]),p=pr.data(),a=ac.data();
  const found=p?.done?p:a?.name?{name:a.name}:null;
- return{me:found&&{country:found.country||'',name:found.name||'',photo:found.photo||'',theme:found.theme||'purple',nameAt:found.nameAt||0,done:true},lang:found?.lang,id:a?.userId};
+ return{me:found&&{country:found.country||'',name:found.name||'',photo:found.photo||'',theme:found.theme||'purple',nameAt:found.nameAt||0,done:true},lang:found?.lang,mode:found?.mode,id:a?.userId};
 }
 function resetSession(){
  posts=[];postsFor=null;postsCol=null;openId=null;renderPosts();postNote('');cloudLast='';myId=0;store=null;msgKey='';idUI();
@@ -895,7 +895,7 @@ $('rRetry').onclick=lookUp;
 $('rNew').onclick=startNew;
 $('rGo').onclick=()=>{
  if(!pending)return;const a=pending;resetSession();me=a.me;
- if(a.lang)setLang(a.lang);paintSnd();greet();register();loadPosts();intro();
+ setLang(a.lang||'en');setMode(a.mode||'light');paintSnd();greet();register();loadPosts();intro();
 };
 for(const b of document.querySelectorAll('.toStart'))b.onclick=()=>{looking++;show('ob0')};
 show('ob0');
@@ -963,12 +963,12 @@ $('cDone').onclick=()=>busy($('cDone'),'cErr',async()=>{
  await SAFFI.au.currentUser.getIdToken(true);await enter();
 });
 $('aAgain').onclick=()=>busy($('aAgain'),'cErr',async()=>{await SAFFI.au.currentUser.sendEmailVerification();note('cErr','aResent')});
-for(const b of document.querySelectorAll('.toWelcome'))b.onclick=()=>{window.SAFFI?.au.signOut();show('ob0')};
+for(const b of document.querySelectorAll('.toWelcome'))b.onclick=async()=>{await window.SAFFI?.au.signOut();resetSession();setLang('en');setMode('light');show('ob0')};
 /* logging out waits (a few seconds at most) for unsaved changes */
 $('yes').onclick=async()=>{
  $('ask').hidden=true;
  await Promise.race([Promise.allSettled([queue,cloudQueue,writing]),new Promise(r=>setTimeout(r,4000))]);
- await window.SAFFI?.au.signOut();resetSession();show('ob0');
+ await window.SAFFI?.au.signOut();resetSession();setLang('en');setMode('light');show('ob0');
 };
 /* search, public account page, follow */
 (()=>{
