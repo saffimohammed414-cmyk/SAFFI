@@ -1383,7 +1383,8 @@ async function renderPublic(uid){
  const[likes,comms,posts]=await Promise.all([F().collection('plikes').where('owner','==',uid).get(),F().collection('pcomments').where('owner','==',uid).get(),F().collection('users/'+uid+'/posts').get()]);
  if(open!==uid)return;
  const L=likes.docs.map(d=>d.data()),C=comms.docs.map(d=>({id:d.id,...d.data()}));
- const items=posts.docs.map(d=>d.data()).filter(x=>String(x.img).startsWith('data:image/')).sort((x,y)=>y.at-x.at);
+ /* the document id is the post's id: posts are saved without an id field, so it must come from the document */
+ const items=posts.docs.map(d=>({...d.data(),id:d.id})).filter(x=>String(x.img).startsWith('data:image/')).sort((x,y)=>y.at-x.at);
  pubState={uid,p:pubState.uid===uid?pubState.p:null,items,L,C};$('pvLikes').textContent=L.length;
  const nodes=items.map(x=>{
   const pid=String(x.id),n=L.filter(l=>String(l.pid)===pid).length,k=C.filter(c=>String(c.pid)===pid).length;
