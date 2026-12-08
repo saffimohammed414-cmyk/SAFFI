@@ -343,6 +343,33 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .plus.wide{width:min(100%,400px);height:auto;border-radius:999px;padding:16px 22px;font-size:18px;font-weight:700;color:#fff;gap:12px;justify-content:space-between;box-shadow:0 8px 22px color-mix(in srgb,var(--tint) 35%,transparent)}
 .plus.wide svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2}
 .plus.wide b{font-size:26px;font-weight:400}
+/* profile header: photo on the side, name and ID beside it, counts under them */
+#home{width:100%;max-width:100%;box-sizing:border-box;display:grid;grid-template-columns:124px minmax(0,1fr);column-gap:16px;row-gap:16px;align-items:center;align-content:start;padding-block:18px 22px}
+#home>.namerow,#home>.idrow{min-height:46px}
+#home .stats span{font-size:12px;gap:3px;white-space:nowrap}
+#home>*{grid-column:1/-1}
+#home>.stats,#home>hr.cut{margin:0}
+#home>.plus.wide{justify-self:center;box-sizing:border-box;width:min(100%,400px)}
+#home>#feed{justify-self:center}
+#home>.avatar.xl{grid-column:1;grid-row:1/span 2;width:108px;height:108px;align-self:center;justify-self:center}
+#home>.namerow{grid-column:2;grid-row:1;justify-content:flex-start;padding-left:0;min-width:0;align-self:end}
+#home>.idrow{grid-column:2;grid-row:2;justify-content:flex-start;margin:0;align-self:start}
+#home .namerow #who{text-align:start;max-width:100%;font-size:22px}
+#home .stats{width:100%;padding:12px 6px}
+#pvBody{width:100%;box-sizing:border-box;display:grid;grid-template-columns:124px minmax(0,1fr);column-gap:16px;row-gap:12px;align-items:center;align-content:start;padding:18px 16px 24px}
+#pvBody>*{grid-column:1/-1}
+#pvBody>#pvFace{grid-column:1;grid-row:1/span 2;width:124px;height:124px;font-size:44px;border-width:4px;justify-self:center;box-shadow:0 0 0 5px color-mix(in srgb,var(--tint) 18%,transparent)}
+#pvBody>#pvName{grid-column:2;grid-row:1;text-align:start;font-size:22px;align-self:end;margin:0}
+#pvBody>#pvId{grid-column:2;grid-row:2;text-align:start;align-self:start;font-size:16px}
+#pvBody>.pbtns{max-width:none}
+#pvBody>#pvPosts{width:100%;direction:ltr}
+#pvBody>#pvReport{justify-self:center}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin-block:0;padding:12px 6px}
+.stats div{min-width:0}
+.stats span{font-size:14px;gap:4px;flex-wrap:wrap;justify-content:center;text-align:center}
+.stats svg.ln{width:18px;height:18px}
+.stats b{font-size:22px}
+@media (max-width:360px){#home{grid-template-columns:100px minmax(0,1fr)}#pvBody{grid-template-columns:100px minmax(0,1fr)}#home>.avatar.xl,#pvBody>#pvFace{width:100px;height:100px}#home .namerow #who,#pvBody>#pvName{font-size:19px}}
 </style>
 <div id="hello" dir="rtl" hidden><span>مرحبا 👋</span></div>
 <div id="app" dir="rtl">
@@ -439,7 +466,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <div class="vhead"><button id="pvClose" class="link" aria-label="←">←</button><b id="pvTitle" dir="auto"></b></div>
   <div id="pvBody">
    <i id="pvFace" class="face"></i><b id="pvName" dir="auto"></b><small id="pvId" dir="ltr"></small>
-   <div class="stats"><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-5.5 6-5.5s6 2.1 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.2 5 2 5 4.6"/></svg><em data-t="followers"></em></span><b id="pvFollowers">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/></svg><em data-t="following"></em></span><b id="pvFollowing">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 21C-6 10 5-2 12 6c7-8 18 4 0 15z"/></svg><em data-t="likes"></em></span><b id="pvLikes">0</b></div></div>
+   <div class="stats"><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-5.5 6-5.5s6 2.1 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.2 5 2 5 4.6"/></svg><em data-t="followers"></em></span><b id="pvFollowers">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/></svg><em data-t="following"></em></span><b id="pvFollowing">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 21C-6 10 5-2 12 6c7-8 18 4 0 15z"/></svg><em data-t="likes"></em></span><b id="pvLikes">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><em data-t="postsN"></em></span><b id="pvPostCount">0</b></div></div>
    <div class="pbtns"><button class="next pbtn" id="pvFollow" type="button"><span></span></button>
     <button class="next pbtn" id="pvChat" type="button" hidden><span data-t="msg"></span></button></div>
    <p id="pvMsg" aria-live="polite" hidden></p>
@@ -458,7 +485,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <div class="stats">
    <div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 21C-6 10 5-2 12 6c7-8 18 4 0 15z"/></svg><em data-t="likes"></em></span><b id="likeCount">0</b></div>
    <div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-5.5 6-5.5s6 2.1 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.2 5 2 5 4.6"/></svg><em data-t="followers"></em></span><b id="myFollowers">0</b></div>
-   <div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/></svg><em data-t="following"></em></span><b id="myFollowing">0</b></div>
+   <div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/></svg><em data-t="following"></em></span><b id="myFollowing">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><em data-t="postsN"></em></span><b id="myPosts">0</b></div>
   </div>
   <hr class="cut">
   <label class="plus wide"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-8 8"/></svg><span data-t="postPhoto"></span><b aria-hidden="true">›</b><input id="addPost" type="file" accept="image/*" data-a="addPost"></label>
@@ -798,7 +825,7 @@ const rem=p=>(window.remoteC||[]).filter(c=>c.pid===String(p.id));
 const ccount=p=>p.comments.length+rem(p).length;
 const pinOf=p=>Number.isInteger(p.pin)&&p.pin>=0&&p.pin<p.comments.length?p.pin:null;
 function renderPosts(){
- $('likeCount').textContent=posts.filter(p=>p.liked).length;
+ $('likeCount').textContent=posts.filter(p=>p.liked).length;$('myPosts').textContent=posts.length;
  $('feed').replaceChildren(...posts.map(p=>{
   const cell=mk('button','cell');cell.append(goodImg(p),mk('span','',(p.liked?'❤️ 1':'🤍 0')+'  💬 '+ccount(p)));
   cell.onclick=()=>openPosts(p.id);return cell;
@@ -1100,6 +1127,7 @@ async function loadFollowing(){
 /* direct messages: only between a follower and the account they follow (rules enforce it) */
 let chatWith=null,chatSeq=0,chatName='',chatPhoto='',chatPinned=false,menuMsg=null,gTab='follow';
 let chatRows=[],chatPeople={},replyTo=null,pendingImg=null,typingSent=false,typingIdle=null,typingPoll=null,typingWrite=0;
+Object.assign(T.ar,{postsN:'المنشورات'});Object.assign(T.en,{postsN:'Posts'});Object.assign(T.it,{postsN:'Post'});
 Object.assign(T.ar,{replyBtn:'رد',replyTo:'رد على',typing:'يكتب الآن…',searchPh:'ابحث في هذه المحادثة',noHits:'لا توجد نتائج',hits:'نتيجة',imgErr:'تعذر تجهيز الصورة',gone:'هذه الرسالة لم تعد متاحة',photo:'صورة'});
 Object.assign(T.en,{replyBtn:'Reply',replyTo:'Reply to',typing:'typing…',searchPh:'Search this chat',noHits:'No results',hits:'results',imgErr:'Could not prepare the photo',gone:'This message is no longer available',photo:'Photo'});
 Object.assign(T.it,{replyBtn:'Rispondi',replyTo:'Rispondi a',typing:'sta scrivendo…',searchPh:'Cerca in questa chat',noHits:'Nessun risultato',hits:'risultati',imgErr:'Impossibile preparare la foto',gone:'Questo messaggio non è più disponibile',photo:'Foto'});
@@ -1385,7 +1413,7 @@ async function renderPublic(uid){
  const L=likes.docs.map(d=>d.data()),C=comms.docs.map(d=>({id:d.id,...d.data()}));
  /* the document id is the post's id: posts are saved without an id field, so it must come from the document */
  const items=posts.docs.map(d=>({...d.data(),id:d.id})).filter(x=>String(x.img).startsWith('data:image/')).sort((x,y)=>y.at-x.at);
- pubState={uid,p:pubState.uid===uid?pubState.p:null,items,L,C};$('pvLikes').textContent=L.length;
+ pubState={uid,p:pubState.uid===uid?pubState.p:null,items,L,C};$('pvLikes').textContent=L.length;$('pvPostCount').textContent=items.length;
  const nodes=items.map(x=>{
   const pid=String(x.id),n=L.filter(l=>String(l.pid)===pid).length,k=C.filter(c=>String(c.pid)===pid).length;
   const b=mk('button','pcell'),i=mk('img'),o=mk('span','pcount',(n?'♥ '+n+'  ':'')+(k?'💬 '+k:''));
