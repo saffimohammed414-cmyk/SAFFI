@@ -370,6 +370,25 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .stats svg.ln{width:18px;height:18px}
 .stats b{font-size:22px}
 @media (max-width:360px){#home{grid-template-columns:100px minmax(0,1fr)}#pvBody{grid-template-columns:100px minmax(0,1fr)}#home>.avatar.xl,#pvBody>#pvFace{width:100px;height:100px}#home .namerow #who,#pvBody>#pvName{font-size:19px}}
+/* follower / following list and profile entries */
+#fview{position:fixed;inset:0;z-index:4;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#fview .vhead button{width:auto;margin:0}
+#fview .stabs{flex:none}
+#fvList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:4px;width:min(420px,100%);box-sizing:border-box;margin:0 auto;padding:4px 16px 24px}
+#fvMsg{flex:none;text-align:center;color:var(--dim);margin:20px 16px 0}
+.frow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);min-width:0}
+.frow .who{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;box-shadow:none;padding:0;margin:0;width:auto;color:var(--fg);text-align:start;cursor:pointer;font:inherit}
+.frow .wtxt{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.frow .wtxt b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow .wtxt small{color:var(--dim)}
+.frow .face{flex:none;width:44px;height:44px}
+.fbtn{flex:none;width:auto;margin:0;padding:8px 14px;border:0;border-radius:16px;background:var(--tint);color:#fff;font-size:14px;font-weight:700;box-shadow:none;cursor:pointer;white-space:nowrap}
+.fbtn.ghost{background:none;color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.fbtn:disabled{opacity:.5}
+.flbtn{cursor:pointer;border-radius:14px}
+.flbtn:focus-visible,#openChats:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+#openChats{flex:none;width:34px;height:34px;padding:0;margin:0 0 0 4px;border:0;border-radius:50%;background:color-mix(in srgb,var(--tint) 12%,transparent);color:var(--tint);display:inline-flex;align-items:center;justify-content:center;box-shadow:none;cursor:pointer}
+#openChats svg{width:18px;height:18px}
 </style>
 <div id="hello" dir="rtl" hidden><span>مرحبا 👋</span></div>
 <div id="app" dir="rtl">
@@ -466,7 +485,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <div class="vhead"><button id="pvClose" class="link" aria-label="←">←</button><b id="pvTitle" dir="auto"></b></div>
   <div id="pvBody">
    <i id="pvFace" class="face"></i><b id="pvName" dir="auto"></b><small id="pvId" dir="ltr"></small>
-   <div class="stats"><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-5.5 6-5.5s6 2.1 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.2 5 2 5 4.6"/></svg><em data-t="followers"></em></span><b id="pvFollowers">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/></svg><em data-t="following"></em></span><b id="pvFollowing">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 21C-6 10 5-2 12 6c7-8 18 4 0 15z"/></svg><em data-t="likes"></em></span><b id="pvLikes">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><em data-t="postsN"></em></span><b id="pvPostCount">0</b></div></div>
+   <div class="stats"><div class="flbtn" data-fl="to" role="button" tabindex="0"><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-5.5 6-5.5s6 2.1 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.2 5 2 5 4.6"/></svg><em data-t="followers"></em></span><b id="pvFollowers">0</b></div><div class="flbtn" data-fl="from" role="button" tabindex="0"><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/></svg><em data-t="following"></em></span><b id="pvFollowing">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 21C-6 10 5-2 12 6c7-8 18 4 0 15z"/></svg><em data-t="likes"></em></span><b id="pvLikes">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><em data-t="postsN"></em></span><b id="pvPostCount">0</b></div></div>
    <div class="pbtns"><button class="next pbtn" id="pvFollow" type="button"><span></span></button>
     <button class="next pbtn" id="pvChat" type="button" hidden><span data-t="msg"></span></button></div>
    <p id="pvMsg" aria-live="polite" hidden></p>
@@ -479,13 +498,13 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
  <main id="home" hidden>
   <label class="avatar xl"><svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="17"/><path d="M17 100V86c2-37 64-37 66 0v14z"/></svg><span class="clip"><img class="me" alt="" hidden></span><b>📷</b><input id="photo2" type="file" accept="image/*"></label>
   <div class="namerow" dir="ltr"><input id="who" readonly maxlength="20" dir="auto"><button id="pen" data-a="editName"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M3 21l1-5L15 5l4 4L8 20zM16 4l2-2 4 4-2 2z"/></svg></button></div>
-  <div class="idrow" dir="ltr"><span id="uid">ID: …</span><button id="copy" data-a="copyId" disabled><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M5 7H4v14h11v-1"/></svg></button></div>
+  <div class="idrow" dir="ltr"><span id="uid">ID: …</span><button id="copy" data-a="copyId" disabled><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M5 7H4v14h11v-1"/></svg></button><button id="openChats" type="button" data-a="chats"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div>
   <p id="idMsg" aria-live="polite" hidden></p>
   <button id="retry" data-t="retry" hidden></button>
   <div class="stats">
    <div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 21C-6 10 5-2 12 6c7-8 18 4 0 15z"/></svg><em data-t="likes"></em></span><b id="likeCount">0</b></div>
-   <div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-5.5 6-5.5s6 2.1 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.2 5 2 5 4.6"/></svg><em data-t="followers"></em></span><b id="myFollowers">0</b></div>
-   <div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/></svg><em data-t="following"></em></span><b id="myFollowing">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><em data-t="postsN"></em></span><b id="myPosts">0</b></div>
+   <div class="flbtn" data-fl="to" role="button" tabindex="0"><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-5.5 6-5.5s6 2.1 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.2 5 2 5 4.6"/></svg><em data-t="followers"></em></span><b id="myFollowers">0</b></div>
+   <div class="flbtn" data-fl="from" role="button" tabindex="0"><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/></svg><em data-t="following"></em></span><b id="myFollowing">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><em data-t="postsN"></em></span><b id="myPosts">0</b></div>
   </div>
   <hr class="cut">
   <label class="plus wide"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-8 8"/></svg><span data-t="postPhoto"></span><b aria-hidden="true">›</b><input id="addPost" type="file" accept="image/*" data-a="addPost"></label>
@@ -503,12 +522,18 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <button class="item danger" id="out2"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8V5a2 2 0 012-2h-6a2 2 0 00-2 2v14a2 2 0 002 2h6a2 2 0 01-2-2v-3M9 12h12m-4-4l4 4-4 4"/></svg><span data-t="logout"></span></button>
  </main>
  <main id="game" hidden>
-  <nav class="stabs" role="tablist"><button id="tFollow" class="stab on" role="tab" aria-selected="true" type="button" data-t="followTab"></button><button id="tChats" class="stab" role="tab" aria-selected="false" type="button" data-t="chats"></button></nav>
+  <nav class="stabs" role="tablist"><button id="tFollow" class="stab" role="tab" aria-selected="false" type="button" data-t="followTab" hidden></button><button id="tChats" class="stab on" role="tab" aria-selected="true" type="button" data-t="chats"></button></nav>
   <section id="inbox" hidden><div id="inboxList"></div></section>
   <div id="gList"></div>
   <p id="gMsg" aria-live="polite" hidden></p>
  </main>
- <div id="view" role="dialog" aria-modal="true" hidden>
+ <div id="fview" role="dialog" aria-modal="true" aria-labelledby="fvTitle" hidden>
+ <div class="vhead"><button id="fvClose" class="link" type="button" aria-label="←">←</button><b id="fvTitle" dir="auto"></b></div>
+ <nav class="stabs" role="tablist"><button id="fvTabIn" class="stab on" role="tab" aria-selected="true" type="button"></button><button id="fvTabOut" class="stab" role="tab" aria-selected="false" type="button"></button></nav>
+ <p id="fvMsg" aria-live="polite" hidden></p>
+ <div id="fvList"></div>
+</div>
+<div id="view" role="dialog" aria-modal="true" hidden>
   <div class="vhead"><button id="vClose" aria-label="←"></button><b id="vTitle"></b></div>
   <div id="plist"></div>
   <div id="sheet" hidden>
@@ -529,7 +554,6 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
  <nav id="nav" dir="ltr" hidden>
   <button id="bSet" data-a="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10 2h4l.5 3 1.7.7L18.700 3.900l2.800 2.800-1.800 2.500.7 1.700 3 .5v4l-3 .5-.7 1.700 1.800 2.500-2.800 2.800-2.500-1.800-1.700.7-.5 3h-4l-.5-3-1.700-.7-2.500 1.800-2.800-2.800 1.800-2.500-.7-1.700-3-.5v-4l3-.5.7-1.700-1.800-2.500 2.800-2.800 2.500 1.800 1.700-.7zM12 8.500a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg></button>
   <button id="bFind" data-a="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
-  <button id="bGame" data-a="following"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 14.4c2.6.2 5 2 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <button id="bAcc" data-a="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="5"/><path d="M3 22c0-11 18-11 18 0z"/></svg></button>
  </nav>
 </div>
@@ -630,7 +654,6 @@ function show(id){for(const s of['obA','obC','ob0','ob1','ob2','ob3','ob4','home
  const tab={set:'bSet',game:'bGame',home:'bAcc'}[id];
  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.id===tab?'page':'false'));}
 document.getElementById('bSet').onclick=()=>show('set');
-document.getElementById('bGame').onclick=()=>show('game');
 document.getElementById('bAcc').onclick=()=>show('home');
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 let saved='en';try{saved=localStorage.getItem('saffi-lang')||'en'}catch(e){}
@@ -1125,7 +1148,7 @@ async function loadFollowing(){
  }catch(err){if(t===gSeq){msg.textContent=T[lang].err||'';msg.hidden=false}}
 }
 /* direct messages: only between a follower and the account they follow (rules enforce it) */
-let chatWith=null,chatSeq=0,chatName='',chatPhoto='',chatPinned=false,menuMsg=null,gTab='follow';
+let chatWith=null,chatSeq=0,chatName='',chatPhoto='',chatPinned=false,menuMsg=null,gTab='chats';
 let chatRows=[],chatPeople={},replyTo=null,pendingImg=null,typingSent=false,typingIdle=null,typingPoll=null,typingWrite=0;
 Object.assign(T.ar,{postsN:'المنشورات'});Object.assign(T.en,{postsN:'Posts'});Object.assign(T.it,{postsN:'Post'});
 Object.assign(T.ar,{replyBtn:'رد',replyTo:'رد على',typing:'يكتب الآن…',searchPh:'ابحث في هذه المحادثة',noHits:'لا توجد نتائج',hits:'نتيجة',imgErr:'تعذر تجهيز الصورة',gone:'هذه الرسالة لم تعد متاحة',photo:'صورة'});
@@ -1535,6 +1558,70 @@ $('pvReport').onclick=async()=>{
  try{await F().doc('reports/'+myUid()+'_'+open).set({from:myUid(),about:open,at:Date.now()});say('pvMsg','reported')}catch(e){b.disabled=false;fail('pvMsg',e)}
 };
 $('pvClose').onclick=()=>{open=null;$('pv').hidden=true;myCounts()};
+/* follower and following lists: opened from the two counts on my page and on someone else's page */
+Object.assign(T.ar,{fvIn:'المتابعون',fvOut:'المتابَعون',fvNoIn:'ما فيه متابعون للحين.',fvNoOut:'ما يتابع أحد للحين.'});
+Object.assign(T.en,{fvIn:'Followers',fvOut:'Following',fvNoIn:'No followers yet.',fvNoOut:'Not following anyone yet.'});
+Object.assign(T.it,{fvIn:'Follower',fvOut:'Seguiti',fvNoIn:'Ancora nessun follower.',fvNoOut:'Non segue ancora nessuno.'});
+let fvUid=null,fvDir='to',fvSeq=0,fvMine=new Set();
+const fvTabsPaint=()=>{const a=$('fvTabIn'),b=$('fvTabOut');a.textContent=T[lang].fvIn||'';b.textContent=T[lang].fvOut||'';
+ a.classList.toggle('on',fvDir==='to');b.classList.toggle('on',fvDir==='from');a.setAttribute('aria-selected',String(fvDir==='to'));b.setAttribute('aria-selected',String(fvDir==='from'))};
+async function fvToggle(id,b){
+ const was=fvMine.has(id),r=F().doc('follows/'+myUid()+'_'+id);
+ b.disabled=true;say('fvMsg','');
+ try{
+  if(was)await r.delete();else await r.set({from:myUid(),to:id});
+  if(was)fvMine.delete(id);else fvMine.add(id);
+  b.textContent=T[lang][was?'follow':'unfollow']||'';b.classList.toggle('ghost',!was);
+ }catch(e){fail('fvMsg',e)}
+ b.disabled=false;
+}
+function fvRow(id,p){
+ const row=mk('div','frow'),who=mk('button','who'),f=mk('i','face'),w=mk('span','wtxt'),n=mk('b','',String(p.name||'')),i=mk('small','',' ID: '+String(p.userId||''));
+ who.type='button';n.dir='auto';paint(f,p.photo);w.append(n,i);who.append(f,w);
+ who.onclick=()=>{$('fview').hidden=true;visit(id,p)};
+ row.append(who);
+ if(id!==myUid()){
+  const on=fvMine.has(id),b=mk('button','fbtn');b.type='button';b.textContent=T[lang][on?'unfollow':'follow']||'';b.classList.toggle('ghost',on);
+  b.onclick=()=>fvToggle(id,b);row.append(b);
+ }
+ return row;
+}
+async function loadFollowList(){
+ const t=++fvSeq,list=$('fvList'),uid=fvUid,me0=myUid();
+ list.replaceChildren();say('fvMsg','');
+ if(!uid)return;
+ try{
+  const [snap,mine]=await Promise.all([
+   F().collection('follows').where(fvDir==='to'?'to':'from','==',uid).get(),
+   me0?F().collection('follows').where('from','==',me0).get():Promise.resolve(null)]);
+  if(t!==fvSeq)return;
+  fvMine=new Set(mine?mine.docs.map(d=>d.data().to):[]);
+  const ids=snap.docs.map(d=>{const x=d.data();return fvDir==='to'?x.from:x.to});
+  const rows=await Promise.all(ids.map(id=>F().doc('profiles/'+id).get().then(x=>({id,p:x.exists?x.data():null})).catch(()=>({id,p:null}))));
+  if(t!==fvSeq)return;
+  const shown=rows.filter(r=>r.p);
+  if(!shown.length){say('fvMsg',fvDir==='to'?'fvNoIn':'fvNoOut');return}
+  list.replaceChildren(...shown.map(({id,p})=>fvRow(id,p)));
+ }catch(err){if(t===fvSeq)fail('fvMsg',err)}
+}
+function openFollowList(uid,name,dir){
+ fvUid=uid;fvDir=dir;
+ $('fvTitle').textContent=name||'';$('fvClose').textContent=lang==='ar'?'→':'←';
+ fvTabsPaint();$('fview').hidden=false;loadFollowList();
+}
+$('fvTabIn').onclick=()=>{if(fvDir==='to')return;fvDir='to';fvTabsPaint();loadFollowList()};
+$('fvTabOut').onclick=()=>{if(fvDir==='from')return;fvDir='from';fvTabsPaint();loadFollowList()};
+$('fvClose').onclick=async()=>{
+ $('fview').hidden=true;fvSeq++;myCounts();
+ const uid=open;if(!uid)return;
+ try{const[a,b]=await Promise.all([count('to',uid),count('from',uid)]);if(open===uid){$('pvFollowers').textContent=a;$('pvFollowing').textContent=b}}catch(e){console.warn(e)}
+};
+document.querySelectorAll('.flbtn').forEach(el=>{
+ const act=()=>{const onPublic=!!el.closest('#pvBody'),uid=onPublic?open:myUid();if(!uid)return;openFollowList(uid,onPublic?$('pvName').textContent:me.name,el.dataset.fl)};
+ el.addEventListener('click',act);
+ el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}});
+});
+$('openChats').onclick=()=>{gTab='chats';show('game')};
 })();
 </script>
 </body></html>
