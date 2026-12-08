@@ -354,6 +354,15 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 #home>.avatar.xl{grid-column:1;grid-row:1/span 2;width:108px;height:108px;align-self:center;justify-self:center}
 #home>.namerow{grid-column:2;grid-row:1;justify-content:flex-start;padding-left:0;min-width:0;align-self:end}
 #home>.idrow{grid-column:2;grid-row:2;justify-content:flex-start;margin:0;align-self:start}
+.pechips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;max-width:400px}
+.pechip{font:inherit;font-size:14px;color:inherit;background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+.pechip[aria-pressed="true"]{background:var(--tint);border-color:var(--tint);color:#fff}
+.pelabel{font-size:13px;opacity:.75;margin:0;text-align:center}
+.peImg{display:block;max-width:100%;max-height:52vh;object-fit:contain;border-radius:14px;margin:0 auto}
+.peGroup{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+#pe0,#pe1,#pe2{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+#peCap{min-height:90px;resize:vertical;width:100%;max-width:400px;box-sizing:border-box}
+#peMsg{color:#dc2626;text-align:center;margin:0}
 #home>#ctry{grid-column:2;grid-row:3;justify-self:start;margin:0;font:inherit;font-size:14px;color:inherit;background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
 .cfield{width:100%;max-width:400px;display:flex;flex-direction:column;gap:6px;font-size:14px;box-sizing:border-box}
 .cfield select{width:100%}
@@ -457,6 +466,28 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <input class="field" id="name" maxlength="20" autocomplete="off" data-p="nPh">
   <button class="next" id="n3" disabled><span data-t="next"></span></button>
   <button class="toStart link" data-t="back0"></button>
+ </main>
+ <main id="pedit" class="ob" hidden>
+  <div class="mark">SAFFI</div><h2 data-t="peTitle"></h2>
+  <section id="pe0">
+   <img class="peImg" id="peImg0" alt="">
+   <div class="peBtns" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%"><button class="next" id="peEditBtn" type="button" data-t="peEdit"></button><button class="second" id="peNowBtn" type="button" data-t="peNow"></button></div>
+   <button class="link" id="peCancel0" type="button" data-t="peCancel"></button>
+  </section>
+  <section id="pe1" hidden>
+   <img class="peImg" id="peImg1" alt="">
+   <div class="peGroup"><p class="pelabel" data-t="peCrop"></p><div class="pechips" id="peRatio"><button class="pechip" type="button" data-r="0" data-t="peOrig"></button><button class="pechip" type="button" data-r="1">1:1</button><button class="pechip" type="button" data-r="0.8">4:5</button><button class="pechip" type="button" data-r="1.777778">16:9</button></div></div>
+   <div class="peGroup"><p class="pelabel" data-t="peRot"></p><div class="pechips"><button class="pechip" id="peRotL" type="button">↺</button><button class="pechip" id="peRotR" type="button">↻</button></div></div>
+   <div class="peGroup"><p class="pelabel" data-t="peFilter"></p><div class="pechips" id="peFilt"><button class="pechip" type="button" data-f="natural">Natural</button><button class="pechip" type="button" data-f="warm">Warm</button><button class="pechip" type="button" data-f="bw">Black &amp; White</button></div></div>
+   <button class="link" id="peReset" type="button" data-t="peReset"></button>
+   <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%"><button class="next" id="peNext1" type="button" data-t="peNext"></button><button class="second" id="peBack1" type="button" data-t="back0"></button></div>
+  </section>
+  <section id="pe2" hidden>
+   <img class="peImg" id="peImg2" alt="">
+   <textarea id="peCap" class="field" maxlength="300" dir="auto" data-p="peCapPh"></textarea>
+   <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%"><button class="next" id="peShare" type="button" data-t="peShare"></button><button class="second" id="peBack2" type="button" data-t="back0"></button></div>
+  </section>
+  <p id="peMsg" aria-live="polite" hidden></p>
  </main>
  <main id="ed" class="ob" hidden>
   <div class="mark">SAFFI</div><h2 data-t="edTitle"></h2>
@@ -665,8 +696,8 @@ function setLang(l){
  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
  
 }
-function show(id){for(const s of['obA','obC','ob0','ob1','ob2','ob3','ob4','home','set','game','find','ed'])document.getElementById(s).hidden=s!==id;
- document.getElementById('nav').hidden=id.startsWith('ob');
+function show(id){for(const s of['obA','obC','ob0','ob1','ob2','ob3','ob4','home','set','game','find','ed','pedit'])document.getElementById(s).hidden=s!==id;
+ document.getElementById('nav').hidden=id.startsWith('ob')||id==='pedit';
  const tab={set:'bSet',game:'bGame',home:'bAcc'}[id];
  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.id===tab?'page':'false'));}
 document.getElementById('bSet').onclick=()=>show('set');
@@ -698,6 +729,9 @@ Object.assign(T.ar,{msg:'مراسلة',chatEmpty:'ما فيه رسائل بعد�
 Object.assign(T.ar,{chats:'المحادثات',pinChat:'تثبيت المحادثة',unpinChat:'إلغاء التثبيت',delMine:'حذف عندي',delAll:'حذف عند الجميع',mCancelT:'إلغاء',deletedMsg:'تم حذف هذه الرسالة'});Object.assign(T.en,{chats:'Chats',pinChat:'Pin chat',unpinChat:'Unpin chat',delMine:'Delete for me',delAll:'Delete for everyone',mCancelT:'Cancel',deletedMsg:'This message was deleted'});Object.assign(T.it,{chats:'Chat',pinChat:'Fissa chat',unpinChat:'Rimuovi fissaggio',delMine:'Elimina per me',delAll:'Elimina per tutti',mCancelT:'Annulla',deletedMsg:'Questo messaggio è stato eliminato'});
 Object.assign(T.ar,{followTab:'متابعة',noChats:'ما عندك محادثات بعد.'});Object.assign(T.en,{followTab:'Following',noChats:'No chats yet.'});Object.assign(T.it,{followTab:'Seguiti',noChats:'Nessuna chat ancora.'});
 Object.assign(T.it,{edTitle:'Modifica profilo',edName:'Nome',save:'Salva',edColor:'Colore app',edWait:'Puoi cambiare il nome tra ',edDays:' giorno/i',edSaved:'Salvato.',c_black:'Nero',c_purple:'Viola',c_red:'Rosso',c_yellow:'Giallo',c_green:'Verde',c_blue:'Blu'});
+Object.assign(T.ar,{peTitle:'معاينة الصورة',peEdit:'تعديل الصورة',peNow:'نشر مباشرة',peCancel:'إلغاء',peCrop:'قص',peOrig:'أصلية',peRot:'تدوير',peFilter:'فلتر',peReset:'إلغاء التعديلات',peNext:'التالي',peShare:'نشر',peCapPh:'اكتب وصف المنشور...'});
+Object.assign(T.en,{peTitle:'Preview',peEdit:'Edit photo',peNow:'Post now',peCancel:'Cancel',peCrop:'Crop',peOrig:'Original',peRot:'Rotate',peFilter:'Filter',peReset:'Discard edits',peNext:'Next',peShare:'Post',peCapPh:'Write a caption...'});
+Object.assign(T.it,{peTitle:'Anteprima',peEdit:'Modifica foto',peNow:'Pubblica ora',peCancel:'Annulla',peCrop:'Ritaglia',peOrig:'Originale',peRot:'Ruota',peFilter:'Filtro',peReset:'Annulla modifiche',peNext:'Avanti',peShare:'Pubblica',peCapPh:'Scrivi una didascalia...'});
 setLang(saved);
 
 /* short soft tick on every button */
@@ -950,16 +984,61 @@ let drag=null;
 $('grip').onpointerdown=e=>{e.preventDefault();drag=[e.clientY,$('sheet').offsetHeight];$('grip').setPointerCapture(e.pointerId)};
 $('grip').onpointermove=e=>{if(drag)$('sheet').style.height=Math.max(80,Math.min(innerHeight*.92,drag[1]+drag[0]-e.clientY))+'px'};
 $('grip').onpointerup=$('grip').onpointercancel=()=>{if(!drag)return;drag=null;if($('sheet').offsetHeight<innerHeight*.3){sheetId=null;renderSheet()}};
+/* photo flow: pick -> preview (publish now | edit) -> edit (crop, rotate, filter) -> caption -> publish.
+   The picked file is never written to; edits only exist as a canvas, and the published image is rendered from them at publish time. */
+const PE={src:null,rot:0,ratio:0,filter:''},PE_PLAIN={rot:0,ratio:0,filter:''};
+const peClamp=v=>v<0?0:v>255?255:Math.round(v);
+function peRender(max,st=PE){
+ const s=PE.src,turn=st.rot%2===1,sc=Math.min(1,1400/Math.max(s.width,s.height));
+ const fw=Math.round((turn?s.height:s.width)*sc),fh=Math.round((turn?s.width:s.height)*sc);
+ const full=document.createElement('canvas');full.width=fw;full.height=fh;
+ const g=full.getContext('2d');g.translate(fw/2,fh/2);g.rotate(st.rot*Math.PI/2);
+ g.drawImage(s,-s.width*sc/2,-s.height*sc/2,s.width*sc,s.height*sc);
+ let cw=fw,ch=fh;if(st.ratio){if(fw/fh>st.ratio)cw=Math.round(fh*st.ratio);else ch=Math.round(fw/st.ratio)}
+ const ox=Math.round((fw-cw)/2),oy=Math.round((fh-ch)/2),k=Math.min(1,max/Math.max(cw,ch));
+ const out=document.createElement('canvas');out.width=Math.max(1,Math.round(cw*k));out.height=Math.max(1,Math.round(ch*k));
+ const o=out.getContext('2d');o.imageSmoothingQuality='high';o.drawImage(full,ox,oy,cw,ch,0,0,out.width,out.height);
+ if(st.filter){const id=o.getImageData(0,0,out.width,out.height),d=id.data;
+  for(let i=0;i<d.length;i+=4){let r=d[i],gg=d[i+1],b=d[i+2];const l=.299*r+.587*gg+.114*b;
+   if(st.filter==='bw'){r=gg=b=l}
+   else if(st.filter==='warm'){r+=22;gg+=6;b-=18}
+   else{r=l+(r-l)*1.15;gg=l+(gg-l)*1.15;b=l+(b-l)*1.15;r=(r-128)*1.06+128;gg=(gg-128)*1.06+128;b=(b-128)*1.06+128}
+   d[i]=peClamp(r);d[i+1]=peClamp(gg);d[i+2]=peClamp(b)}
+  o.putImageData(id,0,0)}
+ return out;
+}
+function peStep(n){for(const i of[0,1,2])$('pe'+i).hidden=i!==n;$('peMsg').hidden=true}
+function peFree(){if(PE.src&&PE.src.close)PE.src.close();PE.src=null;PE.rot=0;PE.ratio=0;PE.filter='';$('peCap').value=''}
+function peSync(){
+ document.querySelectorAll('#peRatio [data-r]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.r)===PE.ratio)));
+ document.querySelectorAll('#peFilt [data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===PE.filter)));
+ $('peImg1').src=peRender(480).toDataURL('image/jpeg',.85);
+}
+function peFail(err){console.warn(err);const m=$('peMsg');m.textContent=T[lang].badPhoto;m.hidden=false}
+async function savePost(canvas,cap){
+ let q=.75,img=canvas.toDataURL('image/jpeg',q);while(img.length>180000&&q>.3)img=canvas.toDataURL('image/jpeg',q-=.15);
+ const post={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),img,liked:false,comments:[]};
+ if(cap)post.cap=cap;
+ await loadPosts();posts.unshift(post);persist(post);renderPosts();
+}
 $('addPost').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;postNote('');
- try{
-  const im=await createImageBitmap(f),k=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');
-  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  let q=.75,img=c.toDataURL('image/jpeg',q);while(img.length>180000&&q>.3)img=c.toDataURL('image/jpeg',q-=.15);
-  const post={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),img,liked:false,comments:[]};
-  await loadPosts();posts.unshift(post);persist(post);renderPosts();
- }catch(err){console.warn(err);postNote('badPhoto')}
+ try{peFree();PE.src=await createImageBitmap(f);$('peImg0').src=peRender(720,PE_PLAIN).toDataURL('image/jpeg',.9);peStep(0);show('pedit')}
+ catch(err){console.warn(err);postNote('badPhoto')}
 };
+$('peEditBtn').onclick=()=>{peSync();peStep(1)};
+$('peNowBtn').onclick=async()=>{if(!PE.src)return;try{await savePost(peRender(720,PE_PLAIN),'');peFree();show('home')}catch(err){peFail(err)}};
+$('peCancel0').onclick=()=>{peFree();show('home')};
+document.querySelectorAll('#peRatio [data-r]').forEach(b=>b.onclick=()=>{PE.ratio=Number(b.dataset.r);peSync()});
+document.querySelectorAll('#peFilt [data-f]').forEach(b=>b.onclick=()=>{PE.filter=PE.filter===b.dataset.f?'':b.dataset.f;peSync()});
+$('peRotL').onclick=()=>{PE.rot=(PE.rot+3)%4;peSync()};
+$('peRotR').onclick=()=>{PE.rot=(PE.rot+1)%4;peSync()};
+$('peReset').onclick=()=>{PE.rot=0;PE.ratio=0;PE.filter='';peSync()};
+$('peBack1').onclick=()=>peStep(0);
+$('peNext1').onclick=()=>{try{$('peImg2').src=peRender(720).toDataURL('image/jpeg',.9);peStep(2)}catch(err){peFail(err)}};
+$('peBack2').onclick=()=>{peSync();peStep(1)};
+$('peShare').onclick=async()=>{if(!PE.src)return;const b=$('peShare');b.disabled=true;
+ try{await savePost(peRender(720),$('peCap').value.trim());peFree();show('home')}catch(err){peFail(err)}finally{b.disabled=false}};
 greet();
 /* welcome: create a new account, or go back to the saved one */
 async function findAccount(){
