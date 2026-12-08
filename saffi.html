@@ -1256,17 +1256,26 @@ function jumpTo(id){
 }
 /* photos: resized in the browser to a JPEG data URL, stored in the message document */
 function shrinkImage(f){
+ // chat photos: compress until the real JPEG size is at most 300 KB (checked in bytes, not by dimensions)
+ const MAX_BYTES=300*1024,PREFIX='data:image/jpeg;base64,';
+ const bytesOf=d=>Math.floor((d.length-PREFIX.length)*3/4);
  return new Promise((res,rej)=>{
   const url=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{
    try{
-    const w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,900/Math.max(w,h));
-    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    let q=0.8,d=c.toDataURL('image/jpeg',q);
-    while(d.length>450000&&q>0.3){q-=0.1;d=c.toDataURL('image/jpeg',q)}
-    URL.revokeObjectURL(url);
-    d.length>450000?rej(new Error('too big')):res(d);
+    const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas'),x=c.getContext('2d');
+    let edge=Math.min(1024,Math.max(w,h));
+    while(edge>=480){
+     const k=Math.min(1,edge/Math.max(w,h));
+     c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+     x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+     for(const q of [0.8,0.7,0.6,0.5]){
+      const d=c.toDataURL('image/jpeg',q);
+      if(d.startsWith(PREFIX)&&bytesOf(d)<=MAX_BYTES){URL.revokeObjectURL(url);return res(d)}
+     }
+     edge=Math.round(edge*0.8);
+    }
+    URL.revokeObjectURL(url);rej(new Error('too big'));
    }catch(e){URL.revokeObjectURL(url);rej(e)}
   };
   im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('decode'))};
@@ -1281,7 +1290,7 @@ $('chatFile').onchange=async()=>{
  try{
   pendingImg=await shrinkImage(f);
   $('imgPrev').src=pendingImg;$('imgBar').hidden=false;
- }catch(err){clearImg();$('chatMsg').textContent=T[lang].imgErr||'';$('chatMsg').hidden=false}
+ }catch(err){clearImg();$('chatMsg').textContent=(err&&err.message==='too big'?T[lang].imgTooBig:T[lang].imgErr)||'';$('chatMsg').hidden=false}
 };
 $('imgX').onclick=clearImg;
 /* typing: written to typing/{me}_{other} while typing, removed after 3 s idle or on send/leave */
@@ -1376,6 +1385,10 @@ async function loadInbox(){
   }));
  }catch(err){list.replaceChildren()}
 }
+Object.assign(T.ar,{imgTooBig:'الصورة كبيرة حتى بعد الضغط. اختر صورة أصغر.'});Object.assign(T.en,{imgTooBig:'The photo is still too large after compression. Choose a smaller one.'});Object.assign(T.it,{imgTooBig:'La foto è ancora troppo grande dopo la compressione. Scegline una più piccola.'});
+Object.assign(T.ar,{sendDenied:'ما انرسلت الرسالة: قواعد Firebase على الخادم ما تسمح بهذا النوع من الرسائل بعد. لازم تنشر ملف القواعد المحدث.',imgSendErr:'ما قدرت أرسل الصورة. تأكد من الاتصال وجرب مرة ثانية.'});
+Object.assign(T.en,{sendDenied:'Not sent: the Firebase rules on the server do not allow this kind of message yet. The updated rules must be published.',imgSendErr:'Could not send the photo. Check your connection and try again.'});
+Object.assign(T.it,{sendDenied:'Non inviato: le regole Firebase sul server non permettono ancora questo tipo di messaggio. Bisogna pubblicare le regole aggiornate.',imgSendErr:'Impossibile inviare la foto. Controlla la connessione e riprova.'});
 async function sendChat(e){
  e.preventDefault();
  const text=$('chatIn').value.trim(),img=pendingImg;
@@ -1388,7 +1401,11 @@ async function sendChat(e){
   await F().doc('messages/'+id).set(data);
   $('chatIn').value='';clearReply();clearImg();stopTyping();
   await loadChat();
- }catch(err){$('chatMsg').textContent=(T[lang].err||'')+' ['+(err&&err.code||'error')+']';$('chatMsg').hidden=false}
+ }catch(err){
+  const code=err&&err.code||'error',key=code==='permission-denied'?'sendDenied':(img?'imgSendErr':'err');
+  $('chatMsg').textContent=(T[lang][key]||T[lang].err||'')+' ['+code+']';$('chatMsg').hidden=false;
+  console.warn('chat send failed',err);
+}
  btn.disabled=false;
 }
 $('chatIn').addEventListener('input',()=>{if($('chatIn').value.trim())noteTyping();else stopTyping()});
