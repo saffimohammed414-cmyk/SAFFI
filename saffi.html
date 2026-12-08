@@ -135,13 +135,10 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 /* profile and post viewer scroll: children keep their height, vertical drags stay inside the page */
 #pv{overscroll-behavior:contain}
 #pvView{overscroll-behavior:contain}
-#pvView>.pvpager{flex:1 1 0;min-height:0}
-.pvpager{display:flex;direction:ltr;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
-.pvpager::-webkit-scrollbar{display:none}
-.pvslide{flex:0 0 100%;width:100%;min-width:0;box-sizing:border-box;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-align:start;padding:0 0 24px;display:flex;flex-direction:column;gap:12px}
+#pvView>.pvlist{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px}
 #pvView>*{flex:none}
 /* version tag: shows which copy of the file the phone is running (remove when not needed) */
-body::after{content:"نسخة 6";position:fixed;bottom:2px;left:6px;font:10px sans-serif;color:#888;z-index:99;pointer-events:none}
+body::after{content:"نسخة 7";position:fixed;bottom:2px;left:6px;font:10px sans-serif;color:#888;z-index:99;pointer-events:none}
 .capform{display:flex;flex-direction:column;gap:6px;padding:4px 14px}
 .capform textarea{font:inherit;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:70px;resize:vertical;width:100%;box-sizing:border-box}
 .comment.hold{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;border-radius:12px;padding:4px}
@@ -1413,7 +1410,7 @@ function pubCard(x,uid,me0,s){
 }
 /* the owner's posts, in the same order as the profile grid, one horizontal swipe per post;
    opening a post shows the whole list and starts at the tapped one */
-function openPost(pid){
+function openPost(pid,keepTop){
  const s=pubState,uid=s.uid,me0=myUid(),v=document.getElementById('pvView');
  if(!v||!s.items.length)return;
  const idx=s.items.findIndex(i=>String(i.id)===String(pid));
@@ -1422,11 +1419,26 @@ function openPost(pid){
  v.replaceChildren();
  const head=mk('header','pvh'),bk=mk('button','pvback',lang==='ar'?'→':'←'),ttl=mk('b','',t.pTitle||t.posts||'');
  bk.type='button';bk.setAttribute('aria-label',t.back0||'');bk.onclick=()=>{v.hidden=true};head.append(bk,ttl);
- const pager=mk('div','pvpager'),dir=getComputedStyle(document.documentElement).direction;
- pager.append(...s.items.map(x=>{const sl=mk('div','pvslide');sl.dataset.pid=String(x.id);sl.style.direction=dir;sl.append(pubCard(x,uid,me0,s));return sl}));
- v.append(head,pager);
+ /* same list as the owner's profile: every post, one after another, scrolled down with a finger */
+ const list=mk('div','pvlist');
+ const cards=s.items.map(x=>{const c=pubCard(x,uid,me0,s);c.dataset.pid=String(x.id);return c});
+ list.append(...cards);
+ v.append(head,list);
  v.hidden=false;
- pager.scrollLeft=idx*pager.clientWidth;
+ if(typeof keepTop==='number')list.scrollTop=keepTop;
+ else list.scrollTop+=cards[idx].getBoundingClientRect().top-list.getBoundingClientRect().top;
+ /* swipe left/right moves to the next/previous post */
+ let sx=null,sy=null;
+ list.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ list.addEventListener('touchend',e=>{
+  if(sx===null)return;
+  const c=e.changedTouches[0],dx=c.clientX-sx,dy=c.clientY-sy;sx=null;
+  if(Math.abs(dx)<60||Math.abs(dx)<1.5*Math.abs(dy))return;
+  const cs=[...list.children],top=list.getBoundingClientRect().top;
+  let cur=0;cs.forEach((el,i)=>{if(Math.abs(el.getBoundingClientRect().top-top)<Math.abs(cs[cur].getBoundingClientRect().top-top))cur=i});
+  const next=cs[cur+(dx<0?1:-1)];
+  if(next)list.scrollTo({top:list.scrollTop+next.getBoundingClientRect().top-top,behavior:'smooth'});
+ },{passive:true});
 }
 /* the comments of a post, as a white page: everybody sees them and can write */
 function openComments(pid){
@@ -1459,8 +1471,9 @@ function openComments(pid){
  v.append(pg);
 }
 async function afterChange(uid,pid,comments){
+ const old=document.querySelector('#pvView .pvlist'),top=old?old.scrollTop:null;
  await renderPublic(uid);
- if(pid&&!document.getElementById('pvView').hidden)openPost(pid);
+ if(pid&&!document.getElementById('pvView').hidden)openPost(pid,top);
  if(comments&&pid)openComments(pid);
 }
 async function toggleLike(uid,pid,liked){
