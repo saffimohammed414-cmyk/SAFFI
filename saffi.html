@@ -354,6 +354,9 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 #home>.avatar.xl{grid-column:1;grid-row:1/span 2;width:108px;height:108px;align-self:center;justify-self:center}
 #home>.namerow{grid-column:2;grid-row:1;justify-content:flex-start;padding-left:0;min-width:0;align-self:end}
 #home>.idrow{grid-column:2;grid-row:2;justify-content:flex-start;margin:0;align-self:start}
+#home>#ctry{grid-column:2;grid-row:3;justify-self:start;margin:0;font:inherit;font-size:14px;color:inherit;background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.cfield{width:100%;max-width:400px;display:flex;flex-direction:column;gap:6px;font-size:14px;box-sizing:border-box}
+.cfield select{width:100%}
 #home .namerow #who{text-align:start;max-width:100%;font-size:22px}
 #home .stats{width:100%;padding:12px 6px}
 #pvBody{width:100%;box-sizing:border-box;display:grid;grid-template-columns:124px minmax(0,1fr);column-gap:16px;row-gap:12px;align-items:center;align-content:start;padding:18px 16px 24px}
@@ -459,6 +462,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <div class="mark">SAFFI</div><h2 data-t="edTitle"></h2>
   <label class="avatar xl"><svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="17"/><path d="M17 100V86c2-37 64-37 66 0v14z"/></svg><span class="clip"><img class="me" alt="" hidden></span><b>📷</b><input id="photo3" type="file" accept="image/*"></label>
   <input id="edName" class="field" maxlength="20" dir="auto" data-p="edName">
+  <label class="cfield"><span data-t="country"></span><select id="edCountry" class="field"></select></label>
   <p id="edMsg" aria-live="polite" hidden></p>
   <button class="next" id="edSave"><span data-t="save"></span></button>
   <button class="second" id="edColor"><span data-t="edColor"></span>: <b id="edColorName"></b></button>
@@ -499,6 +503,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <label class="avatar xl"><svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="17"/><path d="M17 100V86c2-37 64-37 66 0v14z"/></svg><span class="clip"><img class="me" alt="" hidden></span><b>📷</b><input id="photo2" type="file" accept="image/*"></label>
   <div class="namerow" dir="ltr"><input id="who" readonly maxlength="20" dir="auto"><button id="pen" data-a="editName"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M3 21l1-5L15 5l4 4L8 20zM16 4l2-2 4 4-2 2z"/></svg></button></div>
   <div class="idrow" dir="ltr"><span id="uid">ID: …</span><button id="copy" data-a="copyId" disabled><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M5 7H4v14h11v-1"/></svg></button><button id="openChats" type="button" data-a="chats"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div>
+  <button id="ctry" type="button" hidden></button>
   <p id="idMsg" aria-live="polite" hidden></p>
   <button id="retry" data-t="retry" hidden></button>
   <div class="stats">
@@ -638,7 +643,17 @@ function greet(){
  document.querySelector('#hello span').textContent=hi+(me.name?' '+me.name:'')+' 👋';
  const who=document.getElementById('who');who.value=me.name;who.size=Math.max(4,Math.min(20,me.name.length));
  document.querySelectorAll('img.me').forEach(i=>{i.hidden=!me.photo;if(me.photo)i.src=me.photo});
+ paintCountry();
 }
+/* country: chosen at sign-up, stored in the private profile, shown under the ID and editable in the edit screen */
+function cName(c){if(!c)return'';if(c==='PS')return{ar:'فلسطين',it:'Palestina'}[lang]||'Palestine';try{return new Intl.DisplayNames([lang==='ar'?'ar':lang==='it'?'it':'en'],{type:'region'}).of(c)}catch(e){return c}}
+function cFlag(c){return c?String.fromCodePoint(...[...c.toUpperCase()].map(x=>127397+x.charCodeAt())):''}
+function paintCountry(){const b=document.getElementById('ctry');if(!b)return;
+ b.textContent=me.country?cFlag(me.country)+' '+cName(me.country):(T[lang]&&T[lang].cPick||'');b.hidden=!me.done}
+function fillCountries(){const sel=document.getElementById('edCountry');sel.textContent='';
+ sel.append(new Option(T[lang].cPick||'','',false,!me.country));
+ [...document.querySelectorAll('#ob1 [data-c]')].map(b=>b.dataset.c.toUpperCase()).sort((a,b)=>cName(a).localeCompare(cName(b),lang)).forEach(c=>sel.append(new Option(cFlag(c)+' '+cName(c),c,false,c===me.country)));
+ sel.value=me.country||''}
 function setLang(l){
  if(!T[l])l='ar';
  lang=l;try{if(!me.done)localStorage.setItem('saffi-lang',l)}catch(e){}
@@ -662,9 +677,10 @@ let saved='en';try{saved=localStorage.getItem('saffi-lang')||'en'}catch(e){}
 /* edit profile: photo, name (once every 7 days), colour */
 const TH=['black','purple','red','yellow','green','blue'],TC={black:'#000000',purple:'#6d28d9',red:'#dc2626',yellow:'#ca8a04',green:'#16a34a',blue:'#2563eb'};
 function applyTheme(){const k=TC[me.theme]?me.theme:'black';document.documentElement.style.setProperty('--tint',TC[k]);document.getElementById('edColorName').textContent=T[lang]['c_'+k]||k}
-function openEdit(){document.getElementById('edName').value=me.name||'';document.getElementById('edMsg').hidden=true;applyTheme();show('ed')}
+function openEdit(){document.getElementById('edName').value=me.name||'';document.getElementById('edMsg').hidden=true;fillCountries();applyTheme();show('ed')}
 document.getElementById('edSave').onclick=()=>{
  const n=document.getElementById('edName').value.trim(),m=document.getElementById('edMsg');
+ const cv=document.getElementById('edCountry').value;if(cv&&cv!==me.country){me.country=cv;save()}
  if(!n){document.getElementById('edName').value=me.name||'';return}
  if(n!==me.name){
   const left=(me.nameAt||0)+7*864e5-Date.now();
@@ -742,6 +758,8 @@ $('photo2').onchange=$('photo').onchange=$('photo3').onchange=async e=>{const f=
 $('n3').onclick=()=>{me.name=$('name').value.trim();if(!me.name)return;me.done=true;greet();register();loadPosts();intro()};
 /* name editing with the pencil */
 $('pen').onclick=()=>openEdit();
+document.getElementById('ctry').onclick=()=>openEdit();
+Object.assign(T.ar,{country:'البلد',cPick:'اختر بلدك'});Object.assign(T.en,{country:'Country',cPick:'Choose your country'});Object.assign(T.it,{country:'Paese',cPick:'Scegli il tuo paese'});
 $('who').onblur=()=>{const w=$('who');me.name=w.value.trim()||me.name;w.readOnly=true;greet();saveName()};
 $('who').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 /* log out, after an in-page confirmation */
