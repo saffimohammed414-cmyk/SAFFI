@@ -361,9 +361,16 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .peImg{display:block;max-width:100%;max-height:52vh;object-fit:contain;border-radius:14px;margin:0 auto}
 .peGroup{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
 #pe0,#pe1,#pe2{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+#pe1{gap:8px}
 #peCap{min-height:90px;resize:vertical;width:100%;max-width:400px;box-sizing:border-box}
 #peMsg{color:#dc2626;text-align:center;margin:0}
-#peCv{display:block;max-width:100%;max-height:52vh;width:auto;height:auto;margin:0 auto;border-radius:14px;touch-action:none;cursor:crosshair}
+#pedit[data-step="1"] .mark,#pedit[data-step="1"] h2{display:none}
+#pedit[data-step="1"]{justify-content:flex-start;gap:8px;padding-top:max(10px,env(safe-area-inset-top,0px))}
+.peTop{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:440px;box-sizing:border-box}
+.peTop b{font-size:20px;letter-spacing:.5px}
+.peIcon{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0}
+#peNext1{width:auto;flex:none;padding:9px 20px;font-size:15px;border-radius:999px}
+#peCv{display:block;max-width:100%;max-height:60vh;width:auto;height:auto;margin:0 auto;border-radius:14px;touch-action:none;cursor:crosshair}
 .peTools{display:flex;gap:10px;overflow-x:auto;width:100%;box-sizing:border-box;padding:4px 16px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .peTools::-webkit-scrollbar{display:none}
 .peTool{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:16px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:12px;cursor:pointer;scroll-snap-align:start}
@@ -488,6 +495,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
    <button class="link" id="peCancel0" type="button" data-t="peCancel"></button>
   </section>
   <section id="pe1" hidden>
+   <div class="peTop"><button class="peIcon" id="peBack1" type="button" aria-label="←">←</button><b>SAFFI</b><button class="next" id="peNext1" type="button" data-t="peNext"></button></div>
    <canvas id="peCv" aria-hidden="true"></canvas>
    <div class="peTools" id="peTools" role="tablist">
     <button class="peTool" type="button" data-tool="crop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v14h14M2 6h14v14"/></svg><span data-t="peCrop"></span></button>
@@ -509,7 +517,6 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
     <button class="link" id="peUndo" type="button" data-t="peUndo" data-for="draw text sticker"></button>
     <button class="link" id="peReset" type="button" data-t="peReset"></button>
    </div>
-   <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%"><button class="next" id="peNext1" type="button" data-t="peNext"></button><button class="second" id="peBack1" type="button" data-t="back0"></button></div>
   </section>
   <section id="pe2" hidden>
    <img class="peImg" id="peImg2" alt="">
@@ -1085,7 +1092,7 @@ function peSync(){
  peView();
 }
 function peFree(){if(PE.src&&PE.src.close)PE.src.close();Object.assign(PE,{src:null,rot:0,ratio:0,filter:'',ops:[],tool:'crop',cache:null});$('peCap').value='';$('peTxt').value=''}
-function peStep(n){for(const i of[0,1,2])$('pe'+i).hidden=i!==n;$('peMsg').hidden=true}
+function peStep(n){for(const i of[0,1,2])$('pe'+i).hidden=i!==n;$('pedit').dataset.step=String(n);$('peMsg').hidden=true}
 function peFail(err){console.warn(err);const m=$('peMsg');m.textContent=T[lang].badPhoto;m.hidden=false}
 async function savePost(canvas,cap){
  let q=.75,img=canvas.toDataURL('image/jpeg',q);while(img.length>180000&&q>.3)img=canvas.toDataURL('image/jpeg',q-=.15);
