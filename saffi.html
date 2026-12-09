@@ -535,6 +535,15 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 #pe1 .peTools{padding:4px 4px 0;margin-top:auto}
 #pe1 .peTool{font-size:10px;gap:3px}
 #pe1 .peTool svg{width:44px;height:44px;padding:11px}
+
+/* ===== stacked layout: photo on top, undo/redo under it, panel under that, tools at the bottom ===== */
+#pe1 .peStage,#pe1[data-mode="draw"] .peStage,#pe1[data-mode="text"] .peStage{--stageH:max(240px,calc(100dvh - 400px));margin:4px auto 0}
+#pe1 .peHist{display:flex;justify-content:space-between;direction:ltr;width:100%;max-width:400px;margin:6px auto 0;box-sizing:border-box;padding:0 4px}
+#pe1 .pePanel{position:static;transform:none;left:auto;bottom:auto;width:100%;max-width:400px;margin:0 auto;max-height:none;overflow:visible}
+#pe1[data-mode="main"] .pePanel{min-height:170px;justify-content:center;background:rgba(20,20,22,.88);border:1px solid rgba(255,255,255,.1);border-radius:18px;box-sizing:border-box}
+#pe1 #peIdle{text-align:center;margin:0;font-size:13px}
+#pe1 .peHB{width:40px;height:40px}
+#pe1 .peTools{margin-top:auto;padding-top:8px}
 </style>
 <div id="hello" dir="rtl" hidden><span>مرحبا 👋</span></div>
 <div id="app" dir="rtl">
@@ -612,10 +621,10 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
    <div class="peTop" id="peMainTop"><button class="peIcon" id="peBack1" type="button" aria-label="✕">✕</button><b>SAFFI</b><button class="peHeadOk" id="peNext1" type="button" aria-label="✓">✓</button></div>
    <div class="peTop" id="peDrawTop" hidden><button class="peIcon" id="peDrawX" type="button" aria-label="✕">✕</button><b data-t="peDraw"></b><button class="peHeadOk" id="peDrawSave" type="button" aria-label="✓">✓</button></div>
    <div class="peTop" id="peTextTop" hidden><button class="peIcon" id="peTxtBack" type="button" aria-label="✕">✕</button><b data-t="peText"></b><button class="peHeadOk" id="peTxtOk" type="button" aria-label="✓">✓</button></div>
-   <div class="peHist"><button class="peHB" id="peUndoG" type="button" data-a="peUndo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="peHB" id="peRedoG" type="button" data-a="peRedo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
-   <div class="peWrap">
     <div class="peStage"><canvas id="peCv" aria-hidden="true"></canvas><div id="peBox" hidden><i id="peRotH"></i><i id="peScaleH"></i></div></div>
+   <div class="peHist"><button class="peHB" id="peUndoG" type="button" data-a="peUndo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="peHB" id="peRedoG" type="button" data-a="peRedo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
     <div class="pePanel">
+     <p id="peIdle" class="pelabel" data-t="peIdle"></p>
      <div class="peFocusHead" id="peFocusTop" hidden><button class="peIcon" id="peFocusOk" type="button" aria-label="⌄">⌄</button><b id="peFocusTitle" data-t="peAdjust"></b><button class="peIcon" id="peFocusX" type="button" aria-label="✕">✕</button></div>
      <div class="peAdj" data-for="adjust">
       <div class="peAdjRows">
@@ -635,7 +644,6 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
     <div class="peRow" id="peDelRow" data-for="text"><button class="peLink" id="peDel" type="button" data-t="peDel"></button></div>
     <div class="peRow" id="peResetRow"><button class="peLink" id="peReset" type="button" data-t="peReset"></button></div>
    </div>
-   </div>
    <div class="peTools" id="peTools" role="tablist">
     <button class="peTool" type="button" data-tool="adjust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-t="peAdjust"></span></button>
     <button class="peTool" type="button" data-tool="crop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v14h14M2 6h14v14"/></svg><span data-t="peCrop"></span></button>
@@ -645,8 +653,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
     <button class="peTool" type="button" data-tool="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span data-t="peText"></span></button>
     <button class="peTool" type="button" data-tool="sticker"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3M9 9.5h.01M15 9.5h.01"/></svg><span data-t="peSticker"></span></button>
    </div>
-  </section>
-  <section id="pe2" hidden>
+  </section><section id="pe2" hidden>
    <img class="peImg" id="peImg2" alt="">
    <textarea id="peCap" class="field" maxlength="300" dir="auto" data-p="peCapPh"></textarea>
    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%"><button class="next" id="peShare" type="button" data-t="peShare"></button><button class="second" id="peBack2" type="button" data-t="back0"></button></div>
@@ -908,6 +915,7 @@ Object.assign(T.en,{peAdjust:'Adjust',peBright:'Brightness',peContrast:'Contrast
 Object.assign(T.it,{peAdjust:'Regola',peBright:'Luminosità',peContrast:'Contrasto',peSat:'Saturazione',peAdjReset:'Ripristina'});
 Object.assign(T.ar,{peApply:'تطبيق'});Object.assign(T.en,{peApply:'Apply'});Object.assign(T.it,{peApply:'Applica'});
 Object.assign(T.ar,{peAdjReset:'إعادة تعيين'});
+Object.assign(T.ar,{peIdle:'اختر أداة للتعديل'});Object.assign(T.en,{peIdle:'Pick a tool to edit'});Object.assign(T.it,{peIdle:'Scegli uno strumento da modificare'});
 Object.assign(T.ar,{peRedo:'إعادة'});Object.assign(T.en,{peRedo:'Redo'});Object.assign(T.it,{peRedo:'Ripeti'});
 setLang(saved);
 
@@ -1263,6 +1271,7 @@ function peSync(){
  document.querySelectorAll('#pe1 [data-for]').forEach(p=>{const f=p.dataset.for.split(' ');
   p.hidden=!(mode==='main'?(PE.open&&f.includes(PE.tool)):f.includes(mode))});
  $('peResetRow').hidden=mode!=='main'||PE.open;
+ $('peIdle').hidden=mode!=='main'||PE.open;
  for(const k of['b','c','s']){$('peS_'+k).value=PE.adj[k];$('peV_'+k).textContent=sgn(PE.adj[k])}
  $('peTools').hidden=mode!=='main';
  document.querySelectorAll('#peTools [data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===PE.tool)));
