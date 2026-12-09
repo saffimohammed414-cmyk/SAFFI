@@ -412,7 +412,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .peSlider{-webkit-appearance:none;appearance:none;width:100%;height:6px;margin:16px 0 6px;border-radius:3px;background:var(--line);outline:none;direction:ltr;touch-action:pan-x;cursor:pointer}
 .peSlider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--tint);box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .peSlider::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--tint);box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.peAdjBtns{display:flex;align-items:center;justify-content:center;margin-top:6px}
+.peAdjBtns{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px}
 .pePanel{width:100%;max-width:400px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px}
 .pePanel .field{width:100%;box-sizing:border-box}
 .peSwatch{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;flex:none}
@@ -556,7 +556,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
      <div class="peAdjEd" id="peAdjEd" hidden>
       <div class="peAdjHead"><b id="peAdjName"></b><span class="peAdjNum" id="peAdjNum">0</span></div>
       <input id="peAdjSlider" class="peSlider" type="range" min="-100" max="100" step="1" value="0" dir="ltr">
-      <div class="peAdjBtns"><button class="peOk" id="peAdjOk" type="button" aria-label="✓">✓</button></div>
+      <div class="peAdjBtns"><button class="peLink" id="peAdjBack" type="button" data-t="back0"></button><button class="peOk" id="peAdjOk" type="button" aria-label="✓">✓</button></div>
      </div>
      <div class="peRow"><button class="peLink" id="peAdjReset" type="button" data-t="peAdjReset"></button></div>
     </div>
@@ -1138,7 +1138,7 @@ function peRecord(before){if(before===peState())return;PE_HIST.past.push(before)
 function peApply(json){const st=JSON.parse(json);Object.assign(PE,{rot:st.rot,ratio:st.ratio,filter:st.filter,adj:st.adj||{b:0,c:0,s:0},ops:st.ops,sel:null,txGroup:null,cache:null})}
 function peAct(fn){const before=peState();fn();peRecord(before);peSync()}
 /* the adjustment slider: one history step per session, committed by ✓ or when the user leaves the tool */
-let ADJ_BEFORE=null;
+let ADJ_BEFORE=null,ADJ_PRIOR=0;
 function peAdjDone(){if(!PE.adjKey)return;PE.adjKey=null;if(ADJ_BEFORE!==null){peRecord(ADJ_BEFORE);ADJ_BEFORE=null}}
 function peUndo(){peAdjDone();const prev=PE_HIST.past.pop();if(prev===undefined)return;PE_HIST.future.push(peState());peApply(prev);peSync()}
 function peRedo(){peAdjDone();const nx=PE_HIST.future.pop();if(nx===undefined)return;PE_HIST.past.push(peState());peApply(nx);peSync()}
@@ -1242,7 +1242,9 @@ function peTurn(d){PE.rot=(PE.rot+(d>0?1:3))%4;
 $('peRotR').onclick=()=>peAct(()=>peTurn(1));
 $('peRotL').onclick=()=>peAct(()=>peTurn(-1));
 /* adjustments: a circle opens its slider; the slider previews live; ✓ returns to the circles */
-document.querySelectorAll('[data-adj]').forEach(b=>b.onclick=()=>{peAdjDone();PE.adjKey=b.dataset.adj;ADJ_BEFORE=peState();peSync()});
+document.querySelectorAll('[data-adj]').forEach(b=>b.onclick=()=>{peAdjDone();PE.adjKey=b.dataset.adj;ADJ_PRIOR=PE.adj[PE.adjKey];ADJ_BEFORE=peState();peSync()});
+/* back: drop the slider's changes and return to the circles; the editor stays open */
+$('peAdjBack').onclick=()=>{const k=PE.adjKey;if(k)PE.adj[k]=ADJ_PRIOR;ADJ_BEFORE=null;PE.adjKey=null;peSync()};
 $('peAdjSlider').oninput=e=>{const k=PE.adjKey;if(!k)return;PE.adj[k]=Number(e.target.value);$('peAdjNum').textContent=sgn(PE.adj[k]);peView()};
 $('peAdjOk').onclick=()=>{peAdjDone();peSync()};
 $('peAdjReset').onclick=()=>{peAdjDone();if(!(PE.adj.b||PE.adj.c||PE.adj.s))return;peAct(()=>{PE.adj={b:0,c:0,s:0}})};
