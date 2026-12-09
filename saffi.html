@@ -412,6 +412,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .peSlider{-webkit-appearance:none;appearance:none;width:100%;height:6px;margin:16px 0 6px;border-radius:3px;background:var(--line);outline:none;direction:ltr;touch-action:pan-x;cursor:pointer}
 .peSlider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--tint);box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .peSlider::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--tint);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.peHeadOk{width:40px;height:40px;border-radius:50%;border:0;background:var(--tint);color:#fff;font-size:18px;line-height:1;padding:0;box-shadow:none;cursor:pointer}
 .peAdjBtns{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px}
 .pePanel{width:100%;max-width:400px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px}
 .pePanel .field{width:100%;box-sizing:border-box}
@@ -533,8 +534,9 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   </section>
   <section id="pe1" hidden data-mode="main">
    <div class="peTop" id="peMainTop"><button class="peIcon" id="peBack1" type="button" aria-label="←">←</button><b>SAFFI</b><button class="next" id="peNext1" type="button" data-t="peNext"></button></div>
-   <div class="peTop" id="peDrawTop" hidden><span class="peSpace"></span><b data-t="peDraw"></b><button class="peSmall peSave" id="peDrawSave" type="button" data-t="peSave"></button></div>
-   <div class="peTop" id="peTextTop" hidden><button class="peSmall" id="peTxtBack" type="button" data-t="back0"></button><b data-t="peText"></b><button class="peSmall peSave" id="peTxtOk" type="button" data-t="peConfirm"></button></div>
+   <div class="peTop" id="peFocusTop" hidden><button class="peHeadOk" id="peFocusOk" type="button" aria-label="✓">✓</button><b id="peFocusTitle" data-t="peAdjust"></b><button class="peIcon" id="peFocusX" type="button" aria-label="✕">✕</button></div>
+   <div class="peTop" id="peDrawTop" hidden><button class="peHeadOk" id="peDrawSave" type="button" aria-label="✓">✓</button><b data-t="peDraw"></b><button class="peIcon" id="peDrawX" type="button" aria-label="✕">✕</button></div>
+   <div class="peTop" id="peTextTop" hidden><button class="peHeadOk" id="peTxtOk" type="button" aria-label="✓">✓</button><b data-t="peText"></b><button class="peIcon" id="peTxtBack" type="button" aria-label="✕">✕</button></div>
    <div class="peHist"><button class="peHB" id="peUndoG" type="button" data-a="peUndo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="peHB" id="peRedoG" type="button" data-a="peRedo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
    <div class="peStage"><canvas id="peCv" aria-hidden="true"></canvas><div id="peBox" hidden><i id="peRotH"></i><i id="peScaleH"></i></div></div>
    <div class="peTools" id="peTools" role="tablist">
@@ -556,9 +558,9 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
      <div class="peAdjEd" id="peAdjEd" hidden>
       <div class="peAdjHead"><b id="peAdjName"></b><span class="peAdjNum" id="peAdjNum">0</span></div>
       <input id="peAdjSlider" class="peSlider" type="range" min="-100" max="100" step="1" value="0" dir="ltr">
-      <div class="peAdjBtns"><button class="peLink" id="peAdjBack" type="button" data-t="back0"></button><button class="peOk" id="peAdjOk" type="button" aria-label="✓">✓</button></div>
+      
      </div>
-     <div class="peRow"><button class="peLink" id="peAdjReset" type="button" data-t="peAdjReset"></button></div>
+     <div class="peRow" id="peAdjResetRow"><button class="peLink" id="peAdjReset" type="button" data-t="peAdjReset"></button></div>
     </div>
     <div class="pechips" id="peRatio" data-for="crop"><button class="pechip" type="button" data-r="0" data-t="peOrig"></button><button class="pechip" type="button" data-r="1">1:1</button><button class="pechip" type="button" data-r="0.8">4:5</button><button class="pechip" type="button" data-r="1.777778">16:9</button></div>
     <div class="pechips" data-for="rotate"><button class="pechip" id="peRotL" type="button" aria-label="↺">↺</button><button class="pechip" id="peRotR" type="button" aria-label="↻">↻</button></div>
@@ -1087,7 +1089,7 @@ $('grip').onpointerup=$('grip').onpointercancel=()=>{if(!drag)return;drag=null;i
 /* photo flow: pick -> preview (publish now | edit) -> edit -> caption -> publish.
    The picked file is never written to. Edits are kept as data and drawn onto a canvas; the published image is rendered from that data.
    Drawings, text and stickers are stored in full-frame coordinates, so changing the crop never moves them. */
-const PE={src:null,rot:0,ratio:0,filter:'',adj:{b:0,c:0,s:0},adjKey:null,ops:[],tool:'adjust',color:'#dc2626',sizeVal:40,sticker:'',cache:null};
+const PE={src:null,rot:0,ratio:0,filter:'',adj:{b:0,c:0,s:0},adjKey:null,open:false,ops:[],tool:'adjust',color:'#dc2626',sizeVal:40,sticker:'',cache:null};
 const ADJ_KEY={b:'peBright',c:'peContrast',s:'peSat'};
 const sgn=v=>(v>0?'+':'')+v;
 const PE_PLAIN={rot:0,ratio:0,filter:''};
@@ -1180,15 +1182,16 @@ function peView(){if(!PE.src)return;const b=peBase(),cv=$('peCv'),v=peVG(b);
  x.drawImage(b.canvas,v.tx,v.ty,b.W*(v.sx/(b.W/b.geo.cw)),b.H*(v.sx/(b.W/b.geo.cw)));
  peDrawOps(x,b.geo,v.sx,v.tx,v.ty);placeBox()}
 function peSync(){
- if(PE.adjKey&&(PE.tool!=='adjust'||(PE.mode||'main')!=='main'))peAdjDone();
+ if(PE.adjKey&&(PE.tool!=='adjust'||(PE.mode||'main')!=='main'||!PE.open))peAdjDone();
  const mode=PE.mode||'main';$('pe1').dataset.mode=mode;
- $('peMainTop').hidden=mode!=='main';$('peDrawTop').hidden=mode!=='draw';$('peTextTop').hidden=mode!=='text';
+ $('peMainTop').hidden=mode!=='main'||PE.open;$('peFocusTop').hidden=mode!=='main'||!PE.open;$('peDrawTop').hidden=mode!=='draw';$('peTextTop').hidden=mode!=='text';
+ if(mode==='main'&&PE.open){let tk={adjust:'peAdjust',crop:'peCrop',rotate:'peRot',filter:'peFilter',sticker:'peSticker'}[PE.tool];if(PE.tool==='adjust'&&PE.adjKey)tk=ADJ_KEY[PE.adjKey];$('peFocusTitle').dataset.t=tk;$('peFocusTitle').textContent=T[lang][tk]||''}
  document.querySelectorAll('#pe1 [data-for]').forEach(p=>{const f=p.dataset.for.split(' ');
-  p.hidden=!(mode==='main'?f.includes(PE.tool):f.includes(mode))});
- $('peResetRow').hidden=mode!=='main';
- $('peAdjRow').hidden=!!PE.adjKey;$('peAdjEd').hidden=!PE.adjKey;
+  p.hidden=!(mode==='main'?(PE.open&&f.includes(PE.tool)):f.includes(mode))});
+ $('peResetRow').hidden=mode!=='main'||PE.open;
+ $('peAdjRow').hidden=!!PE.adjKey;$('peAdjEd').hidden=!PE.adjKey;$('peAdjResetRow').hidden=!!PE.adjKey;
  if(PE.adjKey){const k=PE.adjKey,sl=$('peAdjSlider'),nm=T[lang][ADJ_KEY[k]]||'';sl.value=PE.adj[k];sl.setAttribute('aria-label',nm);$('peAdjName').textContent=nm;$('peAdjNum').textContent=sgn(PE.adj[k])}
- $('peTools').hidden=mode!=='main';
+ $('peTools').hidden=mode!=='main'||PE.open;
  document.querySelectorAll('#peTools [data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===PE.tool)));
  document.querySelectorAll('#peRatio [data-r]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.r)===PE.ratio)));
  document.querySelectorAll('#peFilt [data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===PE.filter)));
@@ -1197,11 +1200,11 @@ function peSync(){
  $('peUndoG').disabled=!PE_HIST.past.length;$('peRedoG').disabled=!PE_HIST.future.length;
  $('peDel').disabled=!PE.sel;peRulPaint();
  const inp=$('peTxt'),want=PE.sel?PE.sel.v:'';if(inp.value!==want)inp.value=want;
- const hk=mode==='main'?{draw:'peHintDraw',text:'peHintText',sticker:'peHintSticker'}[PE.tool]:'';
+ const hk=mode==='main'&&PE.open?{draw:'peHintDraw',text:'peHintText',sticker:'peHintSticker'}[PE.tool]:'';
  $('peHint').textContent=hk?T[lang][hk]:'';$('peHint').hidden=!hk;
  peView();
 }
-function peFree(){if(PE.src&&PE.src.close)PE.src.close();PE_HIST.past=[];PE_HIST.future=[];Object.assign(PE,{src:null,rot:0,ratio:0,filter:'',adj:{b:0,c:0,s:0},adjKey:null,ops:[],sel:null,txGroup:null,tool:'adjust',mode:'main',snap:null,cache:null});ADJ_BEFORE=null;$('peCap').value='';$('peTxt').value=''}
+function peFree(){if(PE.src&&PE.src.close)PE.src.close();PE_HIST.past=[];PE_HIST.future=[];Object.assign(PE,{src:null,rot:0,ratio:0,filter:'',adj:{b:0,c:0,s:0},adjKey:null,open:false,ops:[],sel:null,txGroup:null,tool:'adjust',mode:'main',snap:null,cache:null});ADJ_BEFORE=null;$('peCap').value='';$('peTxt').value=''}
 function peStep(n){for(const i of[0,1,2])$('pe'+i).hidden=i!==n;$('pedit').dataset.step=String(n);$('peMsg').hidden=true}
 function peFail(err){console.warn(err);const m=$('peMsg');m.textContent=T[lang].badPhoto;m.hidden=false}
 async function savePost(canvas,cap){
@@ -1225,16 +1228,17 @@ $('peRuler').onpointerup=$('peRuler').onpointercancel=()=>{if(peRulDrag){peRecor
 /* tools: draw and text open their own screens; the rest stay in the main editor */
 document.querySelectorAll('#peTools [data-tool]').forEach(b=>b.onclick=()=>{
  const t=b.dataset.tool;PE.tool=t;PE.sel=null;PE.txGroup=null;
- if(t==='text'){PE.mode='text';PE.snap=PE.ops.map(o=>({...o,p:o.p?o.p.map(q=>q.slice()):undefined}))}
- else PE.mode=t==='draw'?'draw':'main';
+ if(t==='text'){PE.mode='text';PE.open=false;PE.snap=PE.ops.map(o=>({...o,p:o.p?o.p.map(q=>q.slice()):undefined}))}
+ else{PE.mode=t==='draw'?'draw':'main';PE.open=t!=='draw'}
  peSync()});
 document.querySelectorAll('#peRatio [data-r]').forEach(b=>b.onclick=()=>peAct(()=>{PE.ratio=Number(b.dataset.r)}));
 document.querySelectorAll('#peFilt [data-f]').forEach(b=>b.onclick=()=>peAct(()=>{PE.filter=PE.filter===b.dataset.f?'':b.dataset.f}));
 /* draw screen: undo takes back the last stroke; save returns to the editor */
-$('peDrawSave').onclick=()=>{PE.mode='main';PE.tool='crop';peSync()};
+$('peDrawSave').onclick=()=>{PE.mode='main';PE.tool='crop';PE.open=false;peSync()};
+$('peDrawX').onclick=()=>$('peDrawSave').click();
 /* text screen: back restores the items as they were before; confirm keeps them */
-$('peTxtBack').onclick=()=>peAct(()=>{PE.ops=PE.snap||[];PE.sel=null;PE.txGroup=null;PE.mode='main';PE.tool='crop'});
-$('peTxtOk').onclick=()=>{PE.sel=null;PE.txGroup=null;PE.mode='main';PE.tool='crop';peSync()};
+$('peTxtBack').onclick=()=>peAct(()=>{PE.ops=PE.snap||[];PE.sel=null;PE.txGroup=null;PE.mode='main';PE.tool='crop';PE.open=false});
+$('peTxtOk').onclick=()=>{PE.sel=null;PE.txGroup=null;PE.mode='main';PE.tool='crop';PE.open=false;peSync()};
 /* turning maps the items too, so they stay on the same part of the photo; text turns with the photo */
 function peTurn(d){PE.rot=(PE.rot+(d>0?1:3))%4;
  const m=d>0?([x,y])=>[1-y,x]:([x,y])=>[y,1-x];
@@ -1243,10 +1247,11 @@ $('peRotR').onclick=()=>peAct(()=>peTurn(1));
 $('peRotL').onclick=()=>peAct(()=>peTurn(-1));
 /* adjustments: a circle opens its slider; the slider previews live; ✓ returns to the circles */
 document.querySelectorAll('[data-adj]').forEach(b=>b.onclick=()=>{peAdjDone();PE.adjKey=b.dataset.adj;ADJ_PRIOR=PE.adj[PE.adjKey];ADJ_BEFORE=peState();peSync()});
-/* back: drop the slider's changes and return to the circles; the editor stays open */
-$('peAdjBack').onclick=()=>{const k=PE.adjKey;if(k)PE.adj[k]=ADJ_PRIOR;ADJ_BEFORE=null;PE.adjKey=null;peSync()};
+
 $('peAdjSlider').oninput=e=>{const k=PE.adjKey;if(!k)return;PE.adj[k]=Number(e.target.value);$('peAdjNum').textContent=sgn(PE.adj[k]);peView()};
-$('peAdjOk').onclick=()=>{peAdjDone();peSync()};
+/* header: ✕ leaves the slider back to the three icons (discarding its change), or leaves the tool; ✓ keeps and does the same */
+$('peFocusX').onclick=()=>{if(PE.adjKey){const k=PE.adjKey;PE.adj[k]=ADJ_PRIOR;ADJ_BEFORE=null;PE.adjKey=null;peSync();return}peAdjDone();PE.open=false;peSync()};
+$('peFocusOk').onclick=()=>{if(PE.adjKey){peAdjDone();peSync();return}peAdjDone();PE.open=false;peSync()};
 $('peAdjReset').onclick=()=>{peAdjDone();if(!(PE.adj.b||PE.adj.c||PE.adj.s))return;peAct(()=>{PE.adj={b:0,c:0,s:0}})};
 $('peUndoG').onclick=peUndo;
 $('peRedoG').onclick=peRedo;
@@ -1296,7 +1301,7 @@ $('addPost').onchange=async e=>{
  try{peFree();PE.src=await createImageBitmap(f);$('peImg0').src=peRender(720,true).toDataURL('image/jpeg',.9);peStep(0);show('pedit')}
  catch(err){console.warn(err);postNote('badPhoto')}
 };
-$('peEditBtn').onclick=()=>{PE.tool='adjust';PE.mode='main';peStep(1);peSync()};
+$('peEditBtn').onclick=()=>{PE.tool='adjust';PE.mode='main';PE.open=true;peStep(1);peSync()};
 $('peNowBtn').onclick=async()=>{if(!PE.src)return;try{await savePost(peRender(720,true),'');peFree();show('home')}catch(err){peFail(err)}};
 $('peCancel0').onclick=()=>{peFree();show('home')};
 $('peBack1').onclick=()=>{peAdjDone();peStep(0)};
