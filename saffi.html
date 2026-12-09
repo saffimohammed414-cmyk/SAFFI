@@ -376,6 +376,9 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .peSave{background:var(--tint);border-color:var(--tint);color:#fff}
 .peStyle{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
 .peSpace{width:64px;flex:none}
+.peRuler{position:relative;width:100%;max-width:300px;height:40px;border-radius:20px;background:var(--soft);border:1px solid var(--line);box-sizing:border-box;overflow:hidden;touch-action:none;cursor:ew-resize}
+.peRulFill{position:absolute;top:0;bottom:0;left:0;width:40%;background:var(--tint);opacity:.28}
+.peRulVal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;pointer-events:none}
 .peHist{display:flex;gap:10px;justify-content:center;align-items:center;width:100%}
 .peHB{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--line);background:none;color:inherit;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .peHB svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -401,7 +404,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .peTool[aria-pressed="true"]{background:var(--tint);border-color:var(--tint);color:#fff}
 .pePanel{width:100%;max-width:400px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px}
 .pePanel .field{width:100%;box-sizing:border-box}
-.peSwatch{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;flex:none}
+.peSwatch{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;flex:none}
 .peSwatch[aria-pressed="true"]{outline:3px solid var(--tint);outline-offset:2px}
 .peEmoji{font-size:24px;width:44px;height:44px;background:none;border:1px solid var(--line);border-radius:12px;cursor:pointer;flex:none;padding:0}
 .peEmoji[aria-pressed="true"]{border-color:var(--tint);box-shadow:0 0 0 2px var(--tint)}
@@ -538,7 +541,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
     <input id="peTxt" class="field" maxlength="30" dir="auto" data-p="peTxtPh" data-for="text">
     <div class="pechips" id="peStickers" data-for="sticker"></div>
     <p id="peHint" class="pelabel" data-for="draw text sticker"></p>
-    <div class="peStyle" data-for="draw text sticker"><div class="pechips" id="peColors"></div><div class="pechips" id="peSizes"><button class="pechip" type="button" data-sz="s">S</button><button class="pechip" type="button" data-sz="m">M</button><button class="pechip" type="button" data-sz="l">L</button></div></div>
+    <div class="peStyle" data-for="draw text sticker"><div class="pechips" id="peColors"></div><div class="peRuler" id="peRuler" role="slider" aria-label="Size" aria-valuemin="1" aria-valuemax="100"><span class="peRulFill" id="peRulFill"></span><span class="peRulVal" id="peRulVal"></span></div></div>
     <div class="peRow" id="peDelRow" data-for="text"><button class="peLink" id="peDel" type="button" data-t="peDel"></button></div>
     <div class="peRow" id="peResetRow"><button class="peLink" id="peReset" type="button" data-t="peReset"></button></div>
    </div>
@@ -1056,9 +1059,10 @@ $('grip').onpointerup=$('grip').onpointercancel=()=>{if(!drag)return;drag=null;i
 /* photo flow: pick -> preview (publish now | edit) -> edit -> caption -> publish.
    The picked file is never written to. Edits are kept as data and drawn onto a canvas; the published image is rendered from that data.
    Drawings, text and stickers are stored in full-frame coordinates, so changing the crop never moves them. */
-const PE={src:null,rot:0,ratio:0,filter:'',ops:[],tool:'crop',color:'#dc2626',size:'m',sticker:'',cache:null};
+const PE={src:null,rot:0,ratio:0,filter:'',ops:[],tool:'crop',color:'#dc2626',sizeVal:40,sticker:'',cache:null};
 const PE_PLAIN={rot:0,ratio:0,filter:''};
-const PE_SIZES={draw:{s:.004,m:.008,l:.016},text:{s:.03,m:.05,l:.08},sticker:{s:.07,m:.12,l:.2}};
+/* one size scale (1-100) for the pen, the text and the stickers */
+function peSz(t){const v=PE.sizeVal/100;return{draw:.002+v*.03,text:.012+v*.12,sticker:.03+v*.3}[t]}
 const PE_COLORS=['#000000','#ffffff','#dc2626','#f59e0b','#16a34a','#2563eb'];
 const PE_STICKERS=['⭐','❤️','😂','🔥','😍','👍','🎉','💯','📍','🌙'];
 const peClamp=v=>v<0?0:v>255?255:Math.round(v);
@@ -1144,10 +1148,9 @@ function peSync(){
  document.querySelectorAll('#peRatio [data-r]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.r)===PE.ratio)));
  document.querySelectorAll('#peFilt [data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===PE.filter)));
  document.querySelectorAll('#peColors [data-col]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.col===PE.color)));
- document.querySelectorAll('#peSizes [data-sz]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sz===PE.size)));
  document.querySelectorAll('#peStickers [data-st]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.st===PE.sticker)));
  $('peUndoG').disabled=!PE_HIST.past.length;$('peRedoG').disabled=!PE_HIST.future.length;
- $('peDel').disabled=!PE.sel;
+ $('peDel').disabled=!PE.sel;peRulPaint();
  const inp=$('peTxt'),want=PE.sel?PE.sel.v:'';if(inp.value!==want)inp.value=want;
  const hk=mode==='main'?{draw:'peHintDraw',text:'peHintText',sticker:'peHintSticker'}[PE.tool]:'';
  $('peHint').textContent=hk?T[lang][hk]:'';$('peHint').hidden=!hk;
@@ -1166,7 +1169,14 @@ async function savePost(canvas,cap){
 (()=>{const c=$('peColors');PE_COLORS.forEach(col=>{const b=mk('button','peSwatch');b.type='button';b.dataset.col=col;b.style.background=col;b.setAttribute('aria-label',col);b.onclick=()=>{PE.color=col;if(PE.sel)peAct(()=>{PE.sel.c=col});else peSync()};c.append(b)});
  const z=$('peStickers');PE_STICKERS.forEach(e=>{const b=mk('button','peEmoji',e);b.type='button';b.dataset.st=e;b.onclick=()=>{PE.sticker=e;peSync()};z.append(b)});
 })();
-document.querySelectorAll('#peSizes [data-sz]').forEach(b=>b.onclick=()=>{PE.size=b.dataset.sz;if(PE.sel)peAct(()=>{PE.sel.s=PE_SIZES.text[PE.size]});else peSync()});
+/* size ruler: drag left or right; the selected text follows, one step per drag */
+function peRulPaint(){$('peRulFill').style.width=PE.sizeVal+'%';$('peRulVal').textContent=Math.round(PE.sizeVal)}
+function peRulSet(e){const r=$('peRuler').getBoundingClientRect();PE.sizeVal=Math.max(1,Math.min(100,(e.clientX-r.left)/r.width*100));
+ if(PE.sel&&PE.sel.t==='text')PE.sel.s=peSz('text');peRulPaint();peView()}
+let peRulDrag=null;
+$('peRuler').onpointerdown=e=>{$('peRuler').setPointerCapture(e.pointerId);peRulDrag={before:peState()};peRulSet(e)};
+$('peRuler').onpointermove=e=>{if(peRulDrag)peRulSet(e)};
+$('peRuler').onpointerup=$('peRuler').onpointercancel=()=>{if(peRulDrag){peRecord(peRulDrag.before);peRulDrag=null;peSync()}};;
 /* tools: draw and text open their own screens; the rest stay in the main editor */
 document.querySelectorAll('#peTools [data-tool]').forEach(b=>b.onclick=()=>{
  const t=b.dataset.tool;PE.tool=t;PE.sel=null;PE.txGroup=null;
@@ -1193,7 +1203,7 @@ $('peReset').onclick=()=>peAct(()=>{Object.assign(PE,{rot:0,ratio:0,filter:'',op
 /* text: typing creates the item in the centre of the visible photo; the box moves, resizes and turns it */
 $('peTxt').oninput=()=>{
  const v=$('peTxt').value,g=peBase().geo,before=peState();
- if(!PE.sel){if(!v)return;const op={t:'text',c:PE.color,s:PE_SIZES.text[PE.size],v,x:(g.ox+g.cw/2)/g.fw,y:(g.oy+g.ch/2)/g.fh,r:0};PE.ops.push(op);PE.sel=op;PE.txGroup=op;peRecord(before)}
+ if(!PE.sel){if(!v)return;const op={t:'text',c:PE.color,s:peSz('text'),v,x:(g.ox+g.cw/2)/g.fw,y:(g.oy+g.ch/2)/g.fh,r:0};PE.ops.push(op);PE.sel=op;PE.txGroup=op;peRecord(before)}
  else if(!v){PE.ops=PE.ops.filter(o=>o!==PE.sel);PE.sel=null;PE.txGroup=null;peRecord(before)}
  else{PE.sel.v=v;if(PE.txGroup!==PE.sel){PE.txGroup=PE.sel;peRecord(before)}}
  peSync()};
@@ -1222,9 +1232,9 @@ function peHitText(e){const r=peCvEl.getBoundingClientRect(),px=e.clientX-r.left
 let peStroke=null,peStrokeBefore='';
 peCvEl.onpointerdown=e=>{
  if(!PE.src)return;const t=PE.tool;
- if(t==='text'){PE.sel=peHitText(e);PE.txGroup=null;peSync();return}
- if(t==='draw'){peCvEl.setPointerCapture(e.pointerId);peStroke={t:'draw',c:PE.color,s:PE_SIZES.draw[PE.size],p:[peFull(e)]};peStrokeBefore=peState();PE.ops.push(peStroke);peSync()}
- else if(t==='sticker'){if(!PE.sticker)return;const [x,y]=peFull(e);peAct(()=>{PE.ops.push({t:'sticker',c:PE.color,s:PE_SIZES.sticker[PE.size],v:PE.sticker,x,y})})}
+ if(t==='text'){PE.sel=peHitText(e);PE.txGroup=null;if(PE.sel)PE.sizeVal=Math.max(1,Math.min(100,(PE.sel.s-.012)/.12*100));peSync();return}
+ if(t==='draw'){peCvEl.setPointerCapture(e.pointerId);peStroke={t:'draw',c:PE.color,s:peSz('draw'),p:[peFull(e)]};peStrokeBefore=peState();PE.ops.push(peStroke);peSync()}
+ else if(t==='sticker'){if(!PE.sticker)return;const [x,y]=peFull(e);peAct(()=>{PE.ops.push({t:'sticker',c:PE.color,s:peSz('sticker'),v:PE.sticker,x,y})})}
 };
 peCvEl.onpointermove=e=>{if(peStroke){peStroke.p.push(peFull(e));peView()}};
 peCvEl.onpointerup=peCvEl.onpointercancel=()=>{if(peStroke){peRecord(peStrokeBefore);peStroke=null;peSync()}};
