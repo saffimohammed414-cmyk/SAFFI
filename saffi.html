@@ -370,7 +370,11 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .peTop b{font-size:20px;letter-spacing:.5px}
 .peIcon{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0}
 #peNext1{width:auto;flex:none;padding:9px 20px;font-size:15px;border-radius:999px}
-.peStage{position:relative;width:fit-content;max-width:100%;margin:0 auto}
+.peStage{--stageH:60vh;position:relative;width:min(100%,calc(var(--stageH)*.8));aspect-ratio:4/5;margin:0 auto;transition:width .2s}
+#pe1[data-mode="draw"] .peStage,#pe1[data-mode="text"] .peStage{--stageH:70vh}
+.peSmall{font:inherit;font-size:14px;color:inherit;background:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-width:64px;cursor:pointer}
+.peSave{background:var(--tint);border-color:var(--tint);color:#fff}
+.peStyle{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
 #peBox{position:absolute;box-sizing:border-box;border:1.5px dashed var(--tint);border-radius:8px;touch-action:none;cursor:move}
 #peBox[hidden]{display:none}
 #peBox i{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--tint);border:2px solid #fff;box-sizing:border-box;touch-action:none}
@@ -381,9 +385,10 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .peLink{font:inherit;font-size:13px;color:inherit;background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
 .peLink:disabled{opacity:.35;cursor:default}
 #peTxt{width:100%;max-width:300px;height:44px;padding:0 16px;font-size:16px;border-radius:22px;box-sizing:border-box}
-#pe1{gap:6px}
+#pe1{gap:6px;width:100%}
+#pe1 .peTop{max-width:440px}
 #pedit[data-step="1"]{padding-block:6px}
-#peCv{display:block;max-width:100%;max-height:60vh;width:auto;height:auto;margin:0 auto;border-radius:14px;touch-action:none;cursor:crosshair}
+#peCv{display:block;width:100%;height:100%;border-radius:14px;touch-action:none;cursor:crosshair;background:#fff}
 .peTools{display:flex;gap:10px;overflow-x:auto;width:100%;box-sizing:border-box;padding:4px 16px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .peTools::-webkit-scrollbar{display:none}
 .peTool{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:16px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:12px;cursor:pointer;scroll-snap-align:start}
@@ -507,8 +512,10 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
    <div class="peBtns" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%"><button class="next" id="peEditBtn" type="button" data-t="peEdit"></button><button class="second" id="peNowBtn" type="button" data-t="peNow"></button></div>
    <button class="link" id="peCancel0" type="button" data-t="peCancel"></button>
   </section>
-  <section id="pe1" hidden>
-   <div class="peTop"><button class="peIcon" id="peBack1" type="button" aria-label="←">←</button><b>SAFFI</b><button class="next" id="peNext1" type="button" data-t="peNext"></button></div>
+  <section id="pe1" hidden data-mode="main">
+   <div class="peTop" id="peMainTop"><button class="peIcon" id="peBack1" type="button" aria-label="←">←</button><b>SAFFI</b><button class="next" id="peNext1" type="button" data-t="peNext"></button></div>
+   <div class="peTop" id="peDrawTop" hidden><button class="peSmall" id="peDrawUndo" type="button" data-t="peUndo"></button><b data-t="peDraw"></b><button class="peSmall peSave" id="peDrawSave" type="button" data-t="peSave"></button></div>
+   <div class="peTop" id="peTextTop" hidden><button class="peSmall" id="peTxtBack" type="button" data-t="back0"></button><b data-t="peText"></b><button class="peSmall peSave" id="peTxtOk" type="button" data-t="peConfirm"></button></div>
    <div class="peStage"><canvas id="peCv" aria-hidden="true"></canvas><div id="peBox" hidden><i id="peRotH"></i><i id="peScaleH"></i></div></div>
    <div class="peTools" id="peTools" role="tablist">
     <button class="peTool" type="button" data-tool="crop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v14h14M2 6h14v14"/></svg><span data-t="peCrop"></span></button>
@@ -525,10 +532,10 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
     <input id="peTxt" class="field" maxlength="30" dir="auto" data-p="peTxtPh" data-for="text">
     <div class="pechips" id="peStickers" data-for="sticker"></div>
     <p id="peHint" class="pelabel" data-for="draw text sticker"></p>
-    <div class="pechips" id="peColors" data-for="draw text sticker"></div>
-    <div class="pechips" id="peSizes" data-for="draw text sticker"><button class="pechip" type="button" data-sz="s">S</button><button class="pechip" type="button" data-sz="m">M</button><button class="pechip" type="button" data-sz="l">L</button></div>
-    <div class="peRow" data-for="draw text sticker"><button class="peLink" id="peUndo" type="button" data-t="peUndo"></button><button class="peLink" id="peDel" type="button" data-t="peDel" data-for="text"></button></div>
-    <div class="peRow"><button class="peLink" id="peReset" type="button" data-t="peReset"></button></div>
+    <div class="peStyle" data-for="draw text sticker"><div class="pechips" id="peColors"></div><div class="pechips" id="peSizes"><button class="pechip" type="button" data-sz="s">S</button><button class="pechip" type="button" data-sz="m">M</button><button class="pechip" type="button" data-sz="l">L</button></div></div>
+    <div class="peRow" id="peUndoRow" data-for="sticker"><button class="peLink" id="peUndo" type="button" data-t="peUndo"></button></div>
+    <div class="peRow" id="peDelRow" data-for="text"><button class="peLink" id="peDel" type="button" data-t="peDel"></button></div>
+    <div class="peRow" id="peResetRow"><button class="peLink" id="peReset" type="button" data-t="peReset"></button></div>
    </div>
   </section>
   <section id="pe2" hidden>
@@ -787,6 +794,7 @@ Object.assign(T.it,{peDraw:'Disegna',peText:'Testo',peSticker:'Adesivi',peUndo:'
 Object.assign(T.ar,{peDel:'حذف',peHintText:'اكتب النص ثم اسحبه وغيّر حجمه وزاويته'});
 Object.assign(T.en,{peDel:'Delete',peHintText:'Type, then drag, resize or turn the text'});
 Object.assign(T.it,{peDel:'Elimina',peHintText:'Scrivi, poi trascina, ridimensiona o ruota il testo'});
+Object.assign(T.ar,{peSave:'حفظ',peConfirm:'تأكيد'});Object.assign(T.en,{peSave:'Save',peConfirm:'Confirm'});Object.assign(T.it,{peSave:'Salva',peConfirm:'Conferma'});
 setLang(saved);
 
 /* short soft tick on every button */
@@ -1074,8 +1082,13 @@ function peBuild(st,max){
 /* the cached base used for the editor preview */
 function peBase(){const key=[PE.rot,PE.ratio,PE.filter,PE.src.width].join('|');
  if(!PE.cache||PE.cache.key!==key)PE.cache={key,...peBuild(PE,720)};return PE.cache}
-function peDrawOps(o,g,W,H){const U=Math.max(g.fw,g.fh),sx=W/g.cw;
- const X=x=>(x*g.fw-g.ox)*sx,Y=y=>(y*g.fh-g.oy)*sx;
+/* preview geometry: the canvas is always the same size; the cropped photo is fitted inside it, so a new crop never resizes the screen */
+const PE_VIEW={W:720,H:900};
+function peVG(b){const sc=Math.min(PE_VIEW.W/b.W,PE_VIEW.H/b.H),w=b.W*sc,h=b.H*sc;
+ return{sx:(b.W/b.geo.cw)*sc,tx:(PE_VIEW.W-w)/2,ty:(PE_VIEW.H-h)/2}}
+/* draws the items; sx = canvas px per full-frame px, (tx,ty) = offset of the photo inside the canvas */
+function peDrawOps(o,g,sx,tx,ty){const U=Math.max(g.fw,g.fh);
+ const X=x=>(x*g.fw-g.ox)*sx+tx,Y=y=>(y*g.fh-g.oy)*sx+ty;
  o.lineCap='round';o.lineJoin='round';
  for(const op of PE.ops){
   if(op.t==='draw'){o.strokeStyle=op.c;o.lineWidth=Math.max(1,op.s*U*sx);o.beginPath();
@@ -1088,24 +1101,31 @@ function peDrawOps(o,g,W,H){const U=Math.max(g.fw,g.fh),sx=W/g.cw;
    o.font=fs+'px "Apple Color Emoji","Segoe UI Emoji",sans-serif';o.fillText(op.v,X(op.x),Y(op.y))}
  }
 }
-/* what gets published */
+/* what gets published: the cropped, turned and filtered photo at full size with the items on it */
 function peRender(max,plain){
  if(plain)return peBuild(PE_PLAIN,max).canvas;
- const b=peBuild(PE,max);peDrawOps(b.canvas.getContext('2d'),b.geo,b.W,b.H);return b.canvas;
+ const b=peBuild(PE,max);peDrawOps(b.canvas.getContext('2d'),b.geo,b.W/b.geo.cw,0,0);return b.canvas;
 }
 const peM=document.createElement('canvas').getContext('2d');
-/* size and centre of a text item in display pixels of the preview */
-function peBoxOf(op){const b=peBase(),g=b.geo,U=Math.max(g.fw,g.fh),sx=b.W/g.cw,fs=Math.max(4,op.s*U*sx);
+/* centre and size of a text item in display pixels */
+function peBoxOf(op){const b=peBase(),g=b.geo,v=peVG(b),U=Math.max(g.fw,g.fh),fs=Math.max(4,op.s*U*v.sx);
  peM.font='bold '+fs+'px system-ui,sans-serif';const w=peM.measureText(op.v).width+fs*.4,h=fs*1.3;
- const k=$('peCv').getBoundingClientRect().width/b.W;
- return{cx:(op.x*g.fw-g.ox)*sx*k,cy:(op.y*g.fh-g.oy)*sx*k,w:w*k,h:h*k}}
+ const k=$('peCv').getBoundingClientRect().width/PE_VIEW.W;
+ return{cx:((op.x*g.fw-g.ox)*v.sx+v.tx)*k,cy:((op.y*g.fh-g.oy)*v.sx+v.ty)*k,w:w*k,h:h*k}}
 function placeBox(){const box=$('peBox'),on=PE.tool==='text'&&PE.sel&&PE.src;box.hidden=!on;if(!on)return;
  const d=peBoxOf(PE.sel);box.style.width=d.w+'px';box.style.height=d.h+'px';box.style.left=(d.cx-d.w/2)+'px';box.style.top=(d.cy-d.h/2)+'px';box.style.transform='rotate('+(PE.sel.r||0)+'rad)'}
-function peView(){if(!PE.src)return;const b=peBase(),cv=$('peCv');
- if(cv.width!==b.W)cv.width=b.W;if(cv.height!==b.H)cv.height=b.H;
- const x=cv.getContext('2d');x.clearRect(0,0,b.W,b.H);x.drawImage(b.canvas,0,0);peDrawOps(x,b.geo,b.W,b.H);placeBox()}
+function peView(){if(!PE.src)return;const b=peBase(),cv=$('peCv'),v=peVG(b);
+ if(cv.width!==PE_VIEW.W)cv.width=PE_VIEW.W;if(cv.height!==PE_VIEW.H)cv.height=PE_VIEW.H;
+ const x=cv.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,PE_VIEW.W,PE_VIEW.H);
+ x.drawImage(b.canvas,v.tx,v.ty,b.W*(v.sx/(b.W/b.geo.cw)),b.H*(v.sx/(b.W/b.geo.cw)));
+ peDrawOps(x,b.geo,v.sx,v.tx,v.ty);placeBox()}
 function peSync(){
- document.querySelectorAll('#pe1 [data-for]').forEach(p=>{p.hidden=!p.dataset.for.split(' ').includes(PE.tool)});
+ const mode=PE.mode||'main';$('pe1').dataset.mode=mode;
+ $('peMainTop').hidden=mode!=='main';$('peDrawTop').hidden=mode!=='draw';$('peTextTop').hidden=mode!=='text';
+ document.querySelectorAll('#pe1 [data-for]').forEach(p=>{const f=p.dataset.for.split(' ');
+  p.hidden=!(mode==='main'?f.includes(PE.tool):f.includes(mode))});
+ $('peResetRow').hidden=mode!=='main';
+ $('peTools').hidden=mode!=='main';
  document.querySelectorAll('#peTools [data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===PE.tool)));
  document.querySelectorAll('#peRatio [data-r]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.r)===PE.ratio)));
  document.querySelectorAll('#peFilt [data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===PE.filter)));
@@ -1113,13 +1133,14 @@ function peSync(){
  document.querySelectorAll('#peSizes [data-sz]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sz===PE.size)));
  document.querySelectorAll('#peStickers [data-st]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.st===PE.sticker)));
  $('peUndo').disabled=!PE.ops.length;
+ $('peDrawUndo').disabled=!PE.ops.some(o=>o.t==='draw');
  $('peDel').disabled=!PE.sel;
  const inp=$('peTxt'),want=PE.sel?PE.sel.v:'';if(inp.value!==want)inp.value=want;
- const hk={draw:'peHintDraw',text:'peHintText',sticker:'peHintSticker'}[PE.tool];
- $('peHint').textContent=hk?T[lang][hk]:'';
+ const hk=mode==='main'?{draw:'peHintDraw',text:'peHintText',sticker:'peHintSticker'}[PE.tool]:'';
+ $('peHint').textContent=hk?T[lang][hk]:'';$('peHint').hidden=!hk;
  peView();
 }
-function peFree(){if(PE.src&&PE.src.close)PE.src.close();Object.assign(PE,{src:null,rot:0,ratio:0,filter:'',ops:[],sel:null,tool:'crop',cache:null});$('peCap').value='';$('peTxt').value=''}
+function peFree(){if(PE.src&&PE.src.close)PE.src.close();Object.assign(PE,{src:null,rot:0,ratio:0,filter:'',ops:[],sel:null,tool:'crop',mode:'main',snap:null,cache:null});$('peCap').value='';$('peTxt').value=''}
 function peStep(n){for(const i of[0,1,2])$('pe'+i).hidden=i!==n;$('pedit').dataset.step=String(n);$('peMsg').hidden=true}
 function peFail(err){console.warn(err);const m=$('peMsg');m.textContent=T[lang].badPhoto;m.hidden=false}
 async function savePost(canvas,cap){
@@ -1133,9 +1154,20 @@ async function savePost(canvas,cap){
  const z=$('peStickers');PE_STICKERS.forEach(e=>{const b=mk('button','peEmoji',e);b.type='button';b.dataset.st=e;b.onclick=()=>{PE.sticker=e;peSync()};z.append(b)});
 })();
 document.querySelectorAll('#peSizes [data-sz]').forEach(b=>b.onclick=()=>{PE.size=b.dataset.sz;if(PE.sel)PE.sel.s=PE_SIZES.text[PE.size];peSync()});
-document.querySelectorAll('#peTools [data-tool]').forEach(b=>b.onclick=()=>{PE.tool=b.dataset.tool;if(PE.tool!=='text')PE.sel=null;peSync()});
+/* tools: draw and text open their own screens; the rest stay in the main editor */
+document.querySelectorAll('#peTools [data-tool]').forEach(b=>b.onclick=()=>{
+ const t=b.dataset.tool;PE.tool=t;PE.sel=null;
+ if(t==='text'){PE.mode='text';PE.snap=PE.ops.map(o=>({...o,p:o.p?o.p.map(q=>q.slice()):undefined}))}
+ else PE.mode=t==='draw'?'draw':'main';
+ peSync()});
 document.querySelectorAll('#peRatio [data-r]').forEach(b=>b.onclick=()=>{PE.ratio=Number(b.dataset.r);peSync()});
 document.querySelectorAll('#peFilt [data-f]').forEach(b=>b.onclick=()=>{PE.filter=PE.filter===b.dataset.f?'':b.dataset.f;peSync()});
+/* draw screen: undo takes back the last stroke; save returns to the editor */
+$('peDrawUndo').onclick=()=>{const i=PE.ops.map(o=>o.t).lastIndexOf('draw');if(i>=0)PE.ops.splice(i,1);peSync()};
+$('peDrawSave').onclick=()=>{PE.mode='main';PE.tool='crop';peSync()};
+/* text screen: back restores the items as they were before; confirm keeps them */
+$('peTxtBack').onclick=()=>{PE.ops=PE.snap||[];PE.sel=null;PE.mode='main';PE.tool='crop';peSync()};
+$('peTxtOk').onclick=()=>{PE.sel=null;PE.mode='main';PE.tool='crop';peSync()};
 /* turning maps the items too, so they stay on the same part of the photo; text turns with the photo */
 function peTurn(d){PE.rot=(PE.rot+(d>0?1:3))%4;
  const m=d>0?([x,y])=>[1-y,x]:([x,y])=>[y,1-x];
@@ -1160,16 +1192,16 @@ peBox.onpointerdown=e=>{if(!PE.sel)return;peBox.setPointerCapture(e.pointerId);c
  else if(h==='peRotH')peDrag={m:'rot',c,a0:Math.atan2(e.clientY-c.y,e.clientX-c.x),r0:PE.sel.r||0};
  else peDrag={m:'move',x0:e.clientX,y0:e.clientY,ox:PE.sel.x,oy:PE.sel.y};
  e.preventDefault()};
-peBox.onpointermove=e=>{if(!peDrag||!PE.sel)return;const g=peBase().geo,r=peCvEl.getBoundingClientRect();
+peBox.onpointermove=e=>{if(!peDrag||!PE.sel)return;const b=peBase(),g=b.geo,v=peVG(b),r=peCvEl.getBoundingClientRect(),kv=PE_VIEW.W/r.width;
  if(peDrag.m==='scale'){const d=Math.hypot(e.clientX-peDrag.c.x,e.clientY-peDrag.c.y);PE.sel.s=Math.min(.3,Math.max(.01,peDrag.s0*Math.max(d,4)/Math.max(peDrag.d0,4)))}
  else if(peDrag.m==='rot'){PE.sel.r=peDrag.r0+Math.atan2(e.clientY-peDrag.c.y,e.clientX-peDrag.c.x)-peDrag.a0}
- else{PE.sel.x=peDrag.ox+(e.clientX-peDrag.x0)/r.width*(g.cw/g.fw);PE.sel.y=peDrag.oy+(e.clientY-peDrag.y0)/r.height*(g.ch/g.fh)}
+ else{PE.sel.x=peDrag.ox+(e.clientX-peDrag.x0)*kv/v.sx/g.fw;PE.sel.y=peDrag.oy+(e.clientY-peDrag.y0)*kv/v.sx/g.fh}
  peView()};
 peBox.onpointerup=peBox.onpointercancel=()=>{peDrag=null};
 /* canvas: drag to draw, tap to place a sticker, tap to select or clear a text */
-function peFull(e){const cv=peCvEl,r=cv.getBoundingClientRect(),g=peBase().geo;
- const nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;
- return[(g.ox+nx*g.cw)/g.fw,(g.oy+ny*g.ch)/g.fh]}
+function peFull(e){const b=peBase(),g=b.geo,v=peVG(b),r=peCvEl.getBoundingClientRect();
+ const px=(e.clientX-r.left)*PE_VIEW.W/r.width,py=(e.clientY-r.top)*PE_VIEW.H/r.height;
+ return[((px-v.tx)/v.sx+g.ox)/g.fw,((py-v.ty)/v.sx+g.oy)/g.fh]}
 function peHitText(e){const r=peCvEl.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
  for(const op of [...PE.ops].reverse()){if(op.t!=='text')continue;const d=peBoxOf(op);
   if(Math.abs(px-d.cx)<=d.w/2&&Math.abs(py-d.cy)<=d.h/2)return op}
@@ -1189,7 +1221,7 @@ $('addPost').onchange=async e=>{
  try{peFree();PE.src=await createImageBitmap(f);$('peImg0').src=peRender(720,true).toDataURL('image/jpeg',.9);peStep(0);show('pedit')}
  catch(err){console.warn(err);postNote('badPhoto')}
 };
-$('peEditBtn').onclick=()=>{PE.tool='crop';peStep(1);peSync()};
+$('peEditBtn').onclick=()=>{PE.tool='crop';PE.mode='main';peStep(1);peSync()};
 $('peNowBtn').onclick=async()=>{if(!PE.src)return;try{await savePost(peRender(720,true),'');peFree();show('home')}catch(err){peFail(err)}};
 $('peCancel0').onclick=()=>{peFree();show('home')};
 $('peBack1').onclick=()=>peStep(0);
