@@ -1,5 +1,31 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}</style></head><body>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}
+/* profile tabs, saved posts, shared posts, four-button post bar */
+#savedGrid{width:min(420px,100%);display:grid;grid-template-columns:repeat(3,1fr);gap:2px;direction:ltr;margin:0 auto}
+#savedGrid .pcell{aspect-ratio:1/1;border-radius:0}
+#savedMsg{color:var(--dim);text-align:center}
+.post .pbar4{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:6px 8px}
+.post .pbar4 button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0;margin:0;width:auto;background:none;border:0;box-shadow:none;color:var(--fg);font:inherit;font-size:14px;font-weight:600;cursor:pointer;border-radius:12px}
+.post .pbar4 button svg.ln{width:22px;height:22px;stroke-width:1.9}
+.post .pbar4 button.on{color:var(--tint)}
+.post .pbar4 button.on svg.ln{fill:currentColor}
+.post .pbar4 button:active{background:var(--soft)}
+#view .post .pbar4 button,#pvView .post .pbar4 button{font-size:14px;padding:0}
+#shareV{position:fixed;inset:0;z-index:80;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+#shareV[hidden]{display:none}
+.shPanel{width:min(480px,100%);max-height:80dvh;background:var(--bg);color:var(--fg);border-radius:22px 22px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom,0px));box-sizing:border-box;display:flex;flex-direction:column;gap:10px}
+.shHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#shList{overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0}
+#shList button{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--soft);color:var(--fg);border:0;border-radius:14px;padding:10px;box-shadow:none}
+#shList .face{flex:none}
+#shList small{color:var(--dim)}
+#shConfirm{display:flex;flex-direction:column;gap:8px}
+.shBtns{display:flex;gap:8px}
+.shBtns button{flex:1}
+.scard{display:flex;flex-direction:column;gap:6px;width:100%;background:var(--soft);color:var(--fg);border:0;border-radius:12px;padding:6px;text-align:start;cursor:pointer;margin-bottom:6px;box-shadow:none}
+.scimg{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;display:block}
+.scname{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+</style></head><body>
 <title>SAFFI</title>
 <style>
 /* layout: one centred column; menu = two large tiles; settings = grouped cards */
@@ -798,6 +824,13 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
  <form id="chatForm" class="chatform"><button id="chatImg" class="psx" type="button" aria-label="photo">📷</button><input id="chatIn" maxlength="500" dir="auto" autocomplete="off"><button id="chatClr" class="psx" type="button" aria-label="clear">✕</button><button id="chatSend" class="pcsend" type="submit" data-t="send"></button></form>
 </section>
 <div id="mmenu" hidden><div class="mbox"><button id="mReply" type="button"></button><button id="mHide" type="button"></button><button id="mAll" type="button"></button><button id="mCancel" type="button"></button></div></div>
+<div id="shareV" hidden role="dialog" aria-modal="true"><div class="shPanel">
+ <div class="shHead"><b id="shTitle"></b><button id="shX" class="link" type="button" aria-label="✕">✕</button></div>
+ <input id="shQ" class="field" type="search" dir="auto" autocomplete="off" maxlength="30">
+ <p id="shMsg" aria-live="polite" hidden></p>
+ <div id="shList"></div>
+ <div id="shConfirm" hidden><p id="shAsk" dir="auto"></p><div class="shBtns"><button id="shCancel" class="ghost" type="button"></button><button id="shSend" type="button"></button></div></div>
+</div></div>
 <div id="pv" hidden>
   <div class="vhead"><button id="pvClose" class="link" aria-label="←">←</button><b id="pvTitle" dir="auto"></b></div>
   <div id="pvBody">
@@ -825,9 +858,11 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
    <div class="flbtn" data-fl="from" role="button" tabindex="0"><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/></svg><em data-t="following"></em></span><b id="myFollowing">0</b></div><div><span><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><em data-t="postsN"></em></span><b id="myPosts">0</b></div>
   </div>
   <hr class="cut">
-  <label class="plus wide"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-8 8"/></svg><span data-t="postPhoto"></span><b aria-hidden="true">›</b><input id="addPost" type="file" accept="image/*" data-a="addPost"></label>
+  <nav class="stabs ptabs" role="tablist"><button id="ptPosts" class="stab on" role="tab" aria-selected="true" type="button" data-t="pTabPosts"></button><button id="ptSaved" class="stab" role="tab" aria-selected="false" type="button" data-t="pTabSaved"></button></nav>
+  <section id="pPosts"><label class="plus wide"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-8 8"/></svg><span data-t="postPhoto"></span><b aria-hidden="true">›</b><input id="addPost" type="file" accept="image/*" data-a="addPost"></label>
   <p id="postMsg" aria-live="polite" hidden></p>
-  <div id="feed"></div>
+  <div id="feed"></div></section>
+  <section id="pSaved" hidden><p id="savedMsg" hidden></p><div id="savedGrid"></div></section>
  </main>
  <main id="set" hidden>
   <button class="item" id="notif" aria-expanded="false"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 2a7 7 0 00-7 7v5l-2 4h18l-2-4V9a7 7 0 00-7-7zM10 20a2 2 0 004 0z"/></svg><span data-t="notif"></span><svg class="ln chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -1223,9 +1258,11 @@ function card(p){
  del.setAttribute('aria-label',t.del);
  c.head.replaceChildren(faceEl(),mk('b','',me.name),del);
  const bar=mk('div','pbar');
- const like=btn('like',(p.liked?'❤️ ':'🤍 ')+(p.liked?1:0),()=>{p.liked=!p.liked;persist(p);renderPosts()});like.setAttribute('aria-pressed',!!p.liked);
+ const like=pbtn('like','heart',String(p.liked?1:0),()=>{p.liked=!p.liked;persist(p);renderPosts()},!!p.liked);
  const open=()=>{sheetId=p.id;$('sheet').style.height='60%';renderView()};
- bar.append(like,btn('com','💬 '+ccount(p),open));
+ const skey=savedKey(curUid(),p.id),sv=pbtn('save','save','',()=>toggleSave({owner:curUid(),pid:p.id,img:p.img,name:me.name,cap:p.cap}),savedMap.has(skey));sv.dataset.k=skey;
+ bar.classList.add('pbar4');
+ bar.append(like,pbtn('com','comment',String(ccount(p)),open),sv,pbtn('share','share','',()=>openShare({owner:curUid(),pid:p.id,img:p.img,name:me.name,cap:p.cap})));
  const parts=[bar];
  if(editId===p.id){
   const f=mk('form','capform'),a=mk('textarea'),ok=mk('button','',t.saveCap);
@@ -2152,6 +2189,7 @@ async function loadChat(){
       q.dir='auto';q.onclick=e=>{e.stopPropagation();jumpTo(r.replyTo.id)};bu.append(q);
      }
      if(r.img){const im=mk('img','cimg');im.src=String(r.img);im.alt=T[lang].photo||'';bu.append(im)}
+     if(r.share)bu.append(shareCard(r.share));
      if(r.text)bu.append(mk('span','cbtxt',String(r.text)));
      bu.onclick=()=>openMenu(r);
     }
@@ -2407,6 +2445,7 @@ async function visit(uid,p){
 }
 /* posts on someone else's page: small grid, tap a photo to open it with likes and comments */
 let pubState={uid:null,p:null,items:[],L:[],C:[]};
+window.__nav={visit,openPost,closeChat,say,get open(){return open},get pubState(){return pubState}};
 async function renderPublic(uid){
  const me0=myUid();
  const[likes,comms,posts]=await Promise.all([F().collection('plikes').where('owner','==',uid).get(),F().collection('pcomments').where('owner','==',uid).get(),F().collection('users/'+uid+'/posts').get()]);
@@ -2428,9 +2467,10 @@ function pubCard(x,uid,me0,s){
  const card=mk('article','post'),phead=mk('div','phead'),face=mk('i','face');paint(face,s.p?.photo);
  const who=mk('b','',String(s.p?.name||''));who.dir='auto';phead.append(face,who);
  const img=goodImg(x);img.onclick=()=>{const fs=mk('div','pvfull'),xb=mk('button','pvfx','✕'),im=mk('img','pvfimg');im.src=x.img;im.alt='';xb.type='button';xb.setAttribute('aria-label','close');fs.onclick=e=>{if(e.target!==im)fs.remove()};xb.onclick=()=>fs.remove();fs.append(xb,im);document.body.append(fs)};
- const bar=mk('div','pbar'),like=mk('button','like',(liked?'❤️ ':'🤍 ')+n);
- like.type='button';like.setAttribute('aria-pressed',String(liked));like.onclick=()=>toggleLike(uid,pid,liked);
- const com=mk('button','com','💬 '+k);com.type='button';com.onclick=()=>openComments(pid);bar.append(like,com);
+ const bar=mk('div','pbar pbar4'),like=pbtn('like','heart',String(n),()=>toggleLike(uid,pid,liked),liked);
+ const com=pbtn('com','comment',String(k),()=>openComments(pid));
+ const skey=savedKey(uid,pid),sv=pbtn('save','save','',()=>toggleSave({owner:uid,pid,img:x.img,name:String(s.p?.name||''),cap:x.cap}),savedMap.has(skey));sv.dataset.k=skey;
+ bar.append(like,com,sv,pbtn('share','share','',()=>openShare({owner:uid,pid,img:x.img,name:String(s.p?.name||''),cap:x.cap})));
  const parts=[bar];
  if(x.cap){const d=mk('div','pcap'),c=mk('span','',String(x.cap));c.dir='auto';d.append(mk('b','',String(s.p?.name||'')),' ',c);parts.push(d)}
  if(k){const a=mk('button','editcap',t.seeC+' ('+k+')');a.type='button';a.onclick=()=>openComments(pid);parts.push(a)}
@@ -2601,5 +2641,98 @@ document.querySelectorAll('.flbtn').forEach(el=>{
 });
 $('openChats').onclick=()=>{gTab='chats';show('game')};
 })();
+
+const curUid=()=>SAFFI.au.currentUser?.uid,FS=()=>SAFFI.fs;
+/* ---- post actions: icons, saved posts (private), sharing a post into a chat ---- */
+Object.assign(T.ar,{pTabPosts:'المنشورات',pTabSaved:'المحفوظات',savedEmpty:'ما حفظت أي منشور بعد.',shTitle:'مشاركة المنشور',shPh:'ابحث بالاسم أو ID',shNone:'ما عندك أشخاص تتابعهم بعد.',shNoMatch:'ما لقينا أحد.',shAsk:'إرسال المنشور إلى',shSend:'إرسال',shCancel:'إلغاء',shSent:'تم إرسال المنشور',shFail:'تعذر إرسال المنشور',shGone:'هذا المنشور لم يعد متاحًا',shFrom:'منشور من'});
+Object.assign(T.en,{pTabPosts:'Posts',pTabSaved:'Saved',savedEmpty:'You have not saved any post yet.',shTitle:'Share post',shPh:'Name or ID',shNone:'You are not following anyone yet.',shNoMatch:'Nobody found.',shAsk:'Send the post to',shSend:'Send',shCancel:'Cancel',shSent:'Post sent',shFail:'Could not send the post',shGone:'This post is no longer available',shFrom:'Post by'});
+Object.assign(T.it,{pTabPosts:'Post',pTabSaved:'Salvati',savedEmpty:'Non hai ancora salvato nessun post.',shTitle:'Condividi post',shPh:'Nome o ID',shNone:'Non segui ancora nessuno.',shNoMatch:'Nessun risultato.',shAsk:'Invia il post a',shSend:'Invia',shCancel:'Annulla',shSent:'Post inviato',shFail:'Impossibile inviare il post',shGone:'Questo post non è più disponibile',shFrom:'Post di'});
+setLang(lang);
+function pbtn(cls,icon,label,fn,on){
+ const PI={heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',comment:'<path d="M4 5h16v11H9l-5 4z"/>',save:'<path d="M6 3h12v18l-6-4-6 4z"/>',share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6"/>'};
+ const b=mk('button',cls);b.type='button';b.innerHTML='<svg class="ln" viewBox="0 0 24 24" aria-hidden="true">'+(PI[icon]||'')+'</svg>';
+ if(label)b.append(mk('span','',label));
+ b.onclick=fn;if(on!==undefined){b.setAttribute('aria-pressed',String(!!on));b.classList.toggle('on',!!on)}
+ return b}
+function paintFace(el,photo){const ok=String(photo||'').startsWith('data:image/');el.textContent=ok?'':'👤';el.style.backgroundImage=ok?'url('+JSON.stringify(photo)+')':''}
+let savedMap=new Map();
+function savedKey(owner,pid){return String(owner)+'_'+String(pid)}
+function refreshSaves(){document.querySelectorAll('.pbar4 .save').forEach(b=>{const on=savedMap.has(b.dataset.k);b.setAttribute('aria-pressed',String(on));b.classList.toggle('on',on)})}
+async function loadSaved(){const uid=curUid();if(!uid)return;
+ try{const r=await FS().collection('data/users/'+uid+'/saved/items').get();if(uid!==curUid())return;savedMap.clear();r.docs.forEach(d=>savedMap.set(d.id,{id:d.id,...d.data()}));renderSaved();refreshSaves()}
+ catch(e){console.warn(e);__nav.say('savedMsg','loadFail')}}
+function renderSaved(){const g=$('savedGrid'),items=[...savedMap.values()].sort((a,b)=>(b.at||0)-(a.at||0));
+ g.replaceChildren(...items.map(it=>{const b=mk('button','pcell'),i=mk('img');b.type='button';i.alt='';if(String(it.img).startsWith('data:image/'))i.src=it.img;b.append(i);b.onclick=()=>openSaved(it);return b}));
+ __nav.say('savedMsg',items.length?'':'savedEmpty')}
+async function toggleSave(item){const uid=curUid();if(!uid)return;const k=savedKey(item.owner,item.pid),ref=FS().doc('data/users/'+uid+'/saved/items/'+k);
+ try{
+  if(savedMap.has(k)){await ref.delete();savedMap.delete(k)}
+  else{const d={owner:String(item.owner),pid:String(item.pid),img:String(item.img||''),name:String(item.name||'').slice(0,40),cap:String(item.cap||'').slice(0,300),at:Date.now()};await ref.set(d);savedMap.set(k,{id:k,...d})}
+  refreshSaves();renderSaved();
+ }catch(e){console.warn(e);postNote('saveFail')}}
+function setPTab(t){const sv=t==='saved';
+ $('ptPosts').classList.toggle('on',!sv);$('ptPosts').setAttribute('aria-selected',String(!sv));
+ $('ptSaved').classList.toggle('on',sv);$('ptSaved').setAttribute('aria-selected',String(sv));
+ $('pPosts').hidden=sv;$('pSaved').hidden=!sv;if(sv)loadSaved()}
+$('ptPosts').onclick=()=>setPTab('posts');$('ptSaved').onclick=()=>setPTab('saved');
+async function openSaved(it){
+ if(it.owner===curUid()){const own=posts.find(p=>String(p.id)===String(it.pid));if(own){setPTab('posts');openPosts(own.id);return}}
+ await openSharedPost(it.owner,it.pid)}
+/* opens the original post: its owner's page, then the post (same view as tapping it there) */
+async function openSharedPost(owner,pid){
+ if(!$('chat').hidden)__nav.closeChat();
+ try{
+  const s=await FS().doc('profiles/'+owner).get();
+  if(!s.exists){show('home');postNote('shGone');return}
+  await __nav.visit(owner,s.data());
+  if(__nav.open!==owner)return;
+  if(!__nav.pubState.items.some(i=>String(i.id)===String(pid))){__nav.say('pvMsg','shGone');return}
+  __nav.openPost(String(pid));
+ }catch(e){console.warn(e);show('home');postNote('loadFail')}}
+/* a shared post inside a chat bubble: tap opens the original */
+function shareCard(s){
+ const c=mk('button','scard');c.type='button';
+ if(String(s.img||'').startsWith('data:image/')){const im=mk('img','scimg');im.src=s.img;im.alt='';c.append(im)}
+ const t=mk('span','scname',T[lang].shFrom+' '+String(s.name||''));t.dir='auto';c.append(t);
+ c.onclick=e=>{e.stopPropagation();openSharedPost(s.owner,s.pid)};
+ return c}
+/* share sheet: only people I follow (chat rules allow messages between a follower and the account followed) */
+let shSel=null,shItem=null,shRows=null;
+const normQ=v=>String(v||'').trim().toLowerCase().replace(/[٠-٩]/g,d=>d.charCodeAt()-1632);
+async function openShare(item){
+ shItem=item;shSel=null;shRows=null;
+ $('shTitle').textContent=T[lang].shTitle;$('shQ').value='';$('shQ').placeholder=T[lang].shPh;
+ $('shCancel').textContent=T[lang].shCancel;$('shSend').textContent=T[lang].shSend;
+ $('shConfirm').hidden=true;__nav.say('shMsg','');$('shList').replaceChildren();$('shareV').hidden=false;
+ const uid=curUid();
+ try{
+  const snap=await FS().collection('follows').where('from','==',uid).get();
+  const rows=await Promise.all(snap.docs.map(d=>{const to=d.data().to;return FS().doc('profiles/'+to).get().then(x=>({id:to,p:x.data()}))}));
+  if(!$('shareV').hidden){shRows=rows.filter(r=>r.p);renderShare()}
+ }catch(e){console.warn(e);__nav.say('shMsg','shFail')}}
+function renderShare(){
+ if(!shRows)return;
+ const q=normQ($('shQ').value),hit=shRows.filter(r=>!q||String(r.p.name||'').toLowerCase().includes(q)||String(r.p.userId||'').includes(q));
+ $('shList').replaceChildren(...hit.map(({id,p})=>{const b=mk('button'),f=mk('i','face'),w=mk('span'),n=mk('b','',String(p.name||'')),i=mk('small','',' ID: '+String(p.userId||''));
+  b.type='button';n.dir='auto';paintFace(f,p.photo);w.append(n,mk('br'),i);b.append(f,w);b.onclick=()=>pickShare(id,p);return b}));
+ __nav.say('shMsg',shRows.length?(hit.length?'':'shNoMatch'):'shNone')}
+function pickShare(id,p){shSel={id,p};$('shAsk').textContent=T[lang].shAsk+' '+String(p.name||'')+'?';$('shConfirm').hidden=false;__nav.say('shMsg','')}
+function closeShare(){$('shareV').hidden=true;shSel=null;shItem=null}
+async function sendShare(){
+ if(!shSel||!shItem)return;const b=$('shSend');b.disabled=true;
+ const id=Date.now()+'_'+Math.random().toString(36).slice(2,8);
+ const data={from:curUid(),to:shSel.id,text:'',at:Date.now(),share:{owner:String(shItem.owner),pid:String(shItem.pid),name:String(shItem.name||'').slice(0,40),img:String(shItem.img||'')}};
+ try{
+  if(!data.share.img.startsWith('data:image/'))throw new Error('no image');
+  await FS().doc('messages/'+id).set(data);__nav.say('shMsg','shSent');setTimeout(closeShare,800);
+ }catch(e){console.warn(e);__nav.say('shMsg','shFail')}
+ b.disabled=false}
+$('shSend').onclick=sendShare;
+$('shCancel').onclick=()=>{shSel=null;$('shConfirm').hidden=true};
+$('shX').onclick=closeShare;
+$('shQ').oninput=renderShare;
+/* the profile's saved list loads whenever the profile opens */
+const showBase2=show;
+show=id=>{showBase2(id);if(id==='home')loadSaved()};
 </script>
 </body></html>
