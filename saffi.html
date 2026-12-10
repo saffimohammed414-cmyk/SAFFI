@@ -587,8 +587,10 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 #pe1 .peTabB{flex:1;height:30px;border-radius:999px;background:none;color:rgba(255,255,255,.7);font:inherit;font-size:13px;font-weight:700;padding:0;cursor:pointer}
 #pe1 .peTabB[aria-pressed="true"]{background:#fff;color:#000}
 #pe1 .peMoodPane{width:100%;display:flex;flex-direction:column;gap:8px;align-items:stretch}
-#pe1 .peMoods{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 4px;width:100%;direction:ltr}
-#pe1 .peMood{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;padding:2px 0;min-width:0;color:#fff;font-size:9px;font-weight:600;cursor:pointer}
+#pe1 .peMoods{display:flex;gap:8px;width:100%;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 4px;box-sizing:border-box;direction:ltr;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#pe1 .peMoods::-webkit-scrollbar{display:none}
+#pe1 .peMood span{white-space:normal;overflow:visible;text-overflow:clip;text-align:center;max-width:100%;overflow-wrap:anywhere}
+#pe1 .peMood{flex:0 0 auto;width:74px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;padding:2px 0;min-width:0;color:#fff;font-size:9px;font-weight:600;line-height:1.2;cursor:pointer;scroll-snap-align:start}
 #pe1 .peMoodThumb{width:36px;height:36px;border-radius:50%;background:#222;border:2px solid transparent;box-sizing:border-box;display:block}
 #pe1 .peMood[aria-pressed="true"]{background:none;color:#fff}
 #pe1 .peMood[aria-pressed="true"] .peMoodThumb{border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.45)}
@@ -600,8 +602,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 #pe1 .peMoodAmt output{text-align:end;font-variant-numeric:tabular-nums;font-weight:700}
 #pe1 .peMoodCmp{height:30px;padding:0 12px;border-radius:999px;font:inherit;font-size:12px;font-weight:700;color:#fff;background:rgba(255,255,255,.14);cursor:pointer;touch-action:none;user-select:none}
 
-#pe1:has(.peMoodPane:not([hidden])) .peStage,#pe1:has(#peFilt:not([hidden])) .peStage{--stageH:max(170px,calc(100dvh - 575px))}
-#pe1:has(#peFxCtl:not([hidden])) .peStage{--stageH:max(170px,calc(100dvh - 592px))}
+#pe1:has(.peMoodPane:not([hidden])) .peStage,#pe1:has(#peFilt:not([hidden])) .peStage{--stageH:max(170px,calc(100dvh - 592px))}
 /* atmosphere tab: handles may sit outside the stage, so the whole editor must not start a browser pan */
 #pe1:has(.peMoodPane:not([hidden])){touch-action:none}
 #pe1 .peFRow{display:flex;gap:8px;width:100%;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 4px;box-sizing:border-box;direction:ltr;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -726,6 +727,12 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
       <button class="peMood" type="button" data-mood="glow"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Glow</span></button>
       <button class="peMood" type="button" data-mood="bokeh"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Bokeh</span></button>
       <button class="peMood" type="button" data-mood="leak"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Leak</span></button>
+      <button class="peMood" type="button" data-mood="rfog"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Realistic Fog</span></button>
+      <button class="peMood" type="button" data-mood="rrain"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Realistic Rain</span></button>
+      <button class="peMood" type="button" data-mood="rcloud"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Realistic Clouds</span></button>
+      <button class="peMood" type="button" data-mood="cnight"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Cinematic Night</span></button>
+      <button class="peMood" type="button" data-mood="nsun"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Natural Sunlight</span></button>
+      <button class="peMood" type="button" data-mood="clight"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Cinematic Light</span></button>
      </div>
      <div class="peAmtBox"><div class="peMoodAmt" id="peMoodAmtRow"><span data-t="peStrength"></span><input type="range" class="peSlider" id="peMoodAmt" min="0" max="100" step="1" value="100" aria-label="Strength"><output id="peMoodAmtV">100%</output><button class="peMoodCmp" id="peMoodCmp" type="button" data-t="peCompare"></button></div>
      <div class="peFxCtl" id="peFxCtl" hidden>
@@ -1443,10 +1450,68 @@ function peMood(o,W,H,m){
  o.restore()}
 /* movable effects: each is drawn into its own transparent patch (kind, seed, intensity). Rain and Bokeh cover the whole photo by default;
    the others are placed in a sensible spot. Intensity is the density / brightness; opacity is applied when the patch is drawn. */
-const FX_KINDS={rain:{a:1,full:1,i:.7},sunset:{a:1,i:.5,x:.72,y:.28,s:.9},fog:{a:.5,i:.42,x:.5,y:.72,s:.8},glow:{a:1,i:.6,x:.5,y:.5,s:.7},bokeh:{a:1,full:1,i:.6},leak:{a:.6,i:.7,x:.14,y:.12,s:1.2}};
-const FX_NOMASK={rain:1,bokeh:1};
-const FX_FULL={rain:1,bokeh:1};
+const FX_KINDS={rain:{a:1,full:1,i:.7},sunset:{a:1,i:.5,x:.72,y:.28,s:.9},fog:{a:.5,i:.42,x:.5,y:.72,s:.8},glow:{a:1,i:.6,x:.5,y:.5,s:.7},bokeh:{a:1,full:1,i:.6},leak:{a:.6,i:.7,x:.14,y:.12,s:1.2},
+ rfog:{a:.6,i:.5,x:.5,y:.7,s:1},rrain:{a:1,full:1,i:.6},rcloud:{a:.6,i:.6,x:.5,y:.3,s:1},cnight:{a:1,full:1,i:.6},nsun:{a:1,i:.6,x:.82,y:.14,s:1},clight:{a:1,i:.7,x:.5,y:.4,s:.8}};
+const FX_NOMASK={rain:1,bokeh:1,rrain:1,cnight:1};
+const FX_FULL={rain:1,bokeh:1,rrain:1,cnight:1};
 const FX_CACHE=new Map();
+/* realistic atmosphere: a seeded smooth noise field (fractal value noise), used for the fog and the clouds.
+   It is computed at a quarter of the size and scaled up smoothly, so it stays soft and cheap. */
+function fxNoise(w,h,seed,oct,f0){const R=mulberry32(seed),p=new Uint8Array(256);for(let j=0;j<256;j++)p[j]=j;for(let j=255;j>0;j--){const k=Math.floor(R()*(j+1)),t=p[j];p[j]=p[k];p[k]=t}
+ const lat=(ix,iy)=>p[(p[ix&255]+(iy&255))&255]/255,out=new Float32Array(w*h),asp=w/h;let mn=1,mx=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let sum=0,amp=1,nrm=0,fx=x/w*f0*asp,fy=y/h*f0;
+  for(let o=0;o<oct;o++){const ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),a=lat(ix,iy),b=lat(ix+1,iy),c=lat(ix,iy+1),d=lat(ix+1,iy+1),top=a+(b-a)*sx,bot=c+(d-c)*sx;
+   sum+=amp*(top+(bot-top)*sy);nrm+=amp;amp*=.5;fx*=2;fy*=2}
+  const v=sum/nrm;out[y*w+x]=v;if(v<mn)mn=v;if(v>mx)mx=v}
+ for(let j=0;j<out.length;j++)out[j]=(out[j]-mn)/((mx-mn)||1);
+ return out}
+/* builds a small RGBA field with fn(w,h,data) and scales it up smoothly to the patch size */
+function fxField(pw,ph,fn){const w=Math.max(24,Math.round(pw/4)),h=Math.max(24,Math.round(ph/4)),s=peCv(w,h),g=s.getContext('2d'),im=g.createImageData(w,h);fn(w,h,im.data);g.putImageData(im,0,0);
+ const out=peCv(pw,ph),o=out.getContext('2d');o.imageSmoothingQuality='high';o.drawImage(s,0,0,pw,ph);return out}
+/* fog: soft layered banks, thicker towards the ground and in the middle, cool neutral colour */
+function fxRFog(pw,ph,seed,i){return fxField(pw,ph,(w,h,d)=>{const n=fxNoise(w,h,seed,3,1.6),n2=fxNoise(w,h,seed+1,2,3);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const j=y*w+x,v=n[j]*.8+n2[j]*.2,depth=.25+.75*(y/h),mid=.6+.4*(1-Math.abs(x/w-.5)*2),a=Math.max(0,Math.min(1,(v-.35)/.5))*depth*mid*.7*i;
+  d[j*4]=212;d[j*4+1]=219;d[j*4+2]=227;d[j*4+3]=Math.round(a*255)}})}
+/* rain: slanted drops with a dark edge in three depth layers (far = thin, soft, faint; near = longer, sharper), a cool veil and small splashes */
+function fxRRain(pw,ph,seed,i){const R=mulberry32(seed),U=Math.max(pw,ph)/900,out=peCv(pw,ph),o=out.getContext('2d'),ang=.14;
+ const layer=(per,wLo,wHi,lLo,lHi,al0,blur)=>{const c=peCv(pw,ph),g=c.getContext('2d');g.lineCap='round';
+  for(let j=0,m=Math.round(pw*ph*(.35+1.3*i)/per);j<m;j++){const px=R()*pw,py=R()*ph,len=(lLo+R()*(lHi-lLo))*ph,al=(.25+R()*.75)*al0*i,dx=Math.sin(ang)*len,dy=Math.cos(ang)*len,lw=(wLo+R()*(wHi-wLo))*U;
+   g.strokeStyle='rgba(20,32,44,'+(al*.35).toFixed(3)+')';g.lineWidth=lw*.6;g.beginPath();g.moveTo(px+lw,py);g.lineTo(px+dx+lw,py+dy);g.stroke();
+   g.strokeStyle='rgba(228,238,248,'+al.toFixed(3)+')';g.lineWidth=lw;g.beginPath();g.moveTo(px,py);g.lineTo(px+dx,py+dy);g.stroke()}
+  return blur?peBlur(c,pw,ph,blur):c};
+ o.drawImage(layer(1400,.5,.9,.04,.08,.32,2),0,0);
+ o.drawImage(layer(3000,.9,1.4,.05,.1,.5,0),0,0);
+ o.drawImage(layer(9000,1.6,2.4,.08,.14,.7,0),0,0);
+ o.fillStyle='rgba(190,205,222,'+(.1*i).toFixed(3)+')';o.fillRect(0,0,pw,ph);
+ for(let j=0,m=Math.round(pw*ph*i/9000);j<m;j++){const px=R()*pw,py=ph*(.7+.3*R()),r=(1+R()*2.2)*U;o.strokeStyle='rgba(235,242,250,'+(.4*i).toFixed(3)+')';o.lineWidth=Math.max(.6,U*.8);o.beginPath();o.ellipse(px,py,r*1.8,r*.6,0,0,Math.PI*2);o.stroke()}
+ return out}
+/* clouds: a noise density, lit from the top right (a cloud is bright where the denser cloud lies away from the light), darker towards the bottom */
+function fxRCloud(pw,ph,seed,i){return fxField(pw,ph,(w,h,d)=>{const n=fxNoise(w,h,seed,6,2.5),dens=j=>Math.max(0,Math.min(1,(n[j]-.46)/.34));
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const j=y*w+x,dv=dens(j),jl=Math.max(0,y-2)*w+Math.min(w-1,x+2),lit=Math.max(0,Math.min(1,.55+2.2*(dv-dens(jl))))*(.72+.28*(1-y/h)),a=dv*.9*i;
+  d[j*4]=Math.round(90+lit*165);d[j*4+1]=Math.round(100+lit*150);d[j*4+2]=Math.round(125+lit*120);d[j*4+3]=Math.round(a*255)}})}
+/* cinematic night: a cool blue wash that keeps the photo's shapes, a soft moon glow, a few warm lamps with bloom and a vignette */
+function fxCNight(pw,ph,seed,i){const c=peCv(pw,ph),g=c.getContext('2d'),R=mulberry32(seed),U=Math.max(pw,ph)/900;
+ const v=g.createLinearGradient(0,0,0,ph);v.addColorStop(0,'rgba(14,30,62,'+(.55*i).toFixed(3)+')');v.addColorStop(1,'rgba(6,12,28,'+(.4*i).toFixed(3)+')');g.fillStyle=v;g.fillRect(0,0,pw,ph);
+ const m=g.createRadialGradient(pw*.85,ph*.08,0,pw*.85,ph*.08,Math.max(pw,ph)*.6);m.addColorStop(0,'rgba(170,200,255,'+(.22*i).toFixed(3)+')');m.addColorStop(1,'rgba(170,200,255,0)');g.fillStyle=m;g.fillRect(0,0,pw,ph);
+ for(let j=0;j<7;j++){const px=R()*pw,py=ph*(.1+.8*R()),r=(10+R()*26)*U,b=g.createRadialGradient(px,py,0,px,py,r*2.6);b.addColorStop(0,'rgba(255,226,170,'+(.45*i).toFixed(3)+')');b.addColorStop(.35,'rgba(255,200,130,'+(.12*i).toFixed(3)+')');b.addColorStop(1,'rgba(255,200,130,0)');g.fillStyle=b;g.beginPath();g.arc(px,py,r*2.6,0,Math.PI*2);g.fill()}
+ const vg=g.createRadialGradient(pw/2,ph/2,Math.min(pw,ph)*.35,pw/2,ph/2,Math.max(pw,ph)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+(.55*i).toFixed(3)+')');g.fillStyle=vg;g.fillRect(0,0,pw,ph);
+ return c}
+/* natural sunlight: a soft warm light with a few broad, faint rays, blurred together */
+function fxNSun(pw,ph,seed,i){const c=peCv(pw,ph),g=c.getContext('2d'),cx=pw/2,cy=ph/2,sr=Math.hypot(pw,ph)/2,R=mulberry32(seed);
+ const h=g.createRadialGradient(cx,cy,0,cx,cy,sr*.75);h.addColorStop(0,'rgba(255,240,205,'+(.55*i).toFixed(3)+')');h.addColorStop(.25,'rgba(255,226,170,'+(.25*i).toFixed(3)+')');h.addColorStop(1,'rgba(255,220,160,0)');g.fillStyle=h;g.fillRect(0,0,pw,ph);
+ const rays=peCv(pw,ph),ry=rays.getContext('2d');ry.globalCompositeOperation='lighter';
+ for(let j=0;j<18;j++){const a=R()*Math.PI*2,len=sr*(.6+R()*.7),w=.012+R()*.03,al=(.08+R()*.14)*i,gr=ry.createLinearGradient(cx,cy,cx+Math.cos(a)*len,cy+Math.sin(a)*len);gr.addColorStop(0,'rgba(255,238,195,'+al.toFixed(3)+')');gr.addColorStop(1,'rgba(255,220,160,0)');ry.fillStyle=gr;ry.beginPath();ry.moveTo(cx,cy);ry.lineTo(cx+Math.cos(a-w)*len,cy+Math.sin(a-w)*len);ry.lineTo(cx+Math.cos(a+w)*len,cy+Math.sin(a+w)*len);ry.closePath();ry.fill()}
+ g.drawImage(peBlur(rays,pw,ph,4),0,0);
+ return c}
+/* cinematic light: a bloom core, a blue-white anamorphic streak and a few soft lens ghosts along a line */
+function fxCLight(pw,ph,seed,i){const c=peCv(pw,ph),g=c.getContext('2d'),cx=pw/2,cy=ph/2,U=Math.max(pw,ph)/900,R=mulberry32(seed);
+ const st=peCv(pw,ph),sg=st.getContext('2d'),sw=Math.max(2,ph*.012),sgr=sg.createLinearGradient(0,0,pw,0);
+ sgr.addColorStop(0,'rgba(120,170,255,0)');sgr.addColorStop(.5,'rgba(170,205,255,'+(.8*i).toFixed(3)+')');sgr.addColorStop(1,'rgba(120,170,255,0)');sg.fillStyle=sgr;sg.fillRect(0,cy-sw/2,pw,sw);
+ g.globalCompositeOperation='lighter';g.drawImage(peBlur(st,pw,ph,3),0,0);
+ const b=g.createRadialGradient(cx,cy,0,cx,cy,Math.min(pw,ph)*.22);b.addColorStop(0,'rgba(255,250,240,'+(.85*i).toFixed(3)+')');b.addColorStop(.12,'rgba(255,240,215,'+(.35*i).toFixed(3)+')');b.addColorStop(1,'rgba(255,240,215,0)');g.fillStyle=b;g.fillRect(0,0,pw,ph);
+ for(const t of [-.62,-.34,.3,.58]){const gx=cx+pw*.5*t,gy=cy+ph*.3*t,r=(.04+R()*.05)*Math.min(pw,ph),gr=g.createRadialGradient(gx,gy,r*.6,gx,gy,r);gr.addColorStop(0,'rgba(190,220,255,0)');gr.addColorStop(.8,'rgba(190,220,255,'+(.1*i).toFixed(3)+')');gr.addColorStop(1,'rgba(190,220,255,0)');g.fillStyle=gr;g.beginPath();g.arc(gx,gy,r,0,Math.PI*2);g.fill()}
+ g.globalCompositeOperation='source-over';
+ return c}
 function peFxCv(op,pw,ph){
  const i=Math.max(0,Math.min(1,op.i==null?.7:op.i)),key=[op.k,op.seed,pw,ph,Math.round(i*20)].join('|');
  let c=FX_CACHE.get(key);if(c)return c;
@@ -1492,6 +1557,12 @@ function peFxCv(op,pw,ph){
    const g=x.createLinearGradient(0,0,pw,0);g.addColorStop(0,'rgba(255,150,60,'+f(.85*i)+')');g.addColorStop(.35,'rgba(255,70,120,'+f(.35*i)+')');g.addColorStop(.75,'rgba(255,190,90,'+f(.08*i)+')');g.addColorStop(1,'rgba(255,190,90,0)');x.fillStyle=g;x.fillRect(0,0,pw,ph);
    x.globalCompositeOperation='lighter';const h=x.createRadialGradient(0,ph*.5,0,0,ph*.5,pw*.9);h.addColorStop(0,'rgba(255,200,120,'+f(.5*i)+')');h.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=h;x.fillRect(0,0,pw,ph);x.globalCompositeOperation='source-over';
    break}
+  case 'rfog':x.drawImage(fxRFog(pw,ph,op.seed,i),0,0);break;
+  case 'rrain':x.drawImage(fxRRain(pw,ph,op.seed,i),0,0);break;
+  case 'rcloud':x.drawImage(fxRCloud(pw,ph,op.seed,i),0,0);break;
+  case 'cnight':x.drawImage(fxCNight(pw,ph,op.seed,i),0,0);break;
+  case 'nsun':x.drawImage(fxNSun(pw,ph,op.seed,i),0,0);break;
+  case 'clight':x.drawImage(fxCLight(pw,ph,op.seed,i),0,0);break;
   default:break
  }
  /* fade the patch out towards its edges so it never shows a hard border (rain and bokeh cover the photo and are not faded) */
@@ -1546,7 +1617,7 @@ function peDrawOps(o,g,sx,tx,ty){const U=Math.max(g.fw,g.fh);
   else if(op.t==='text'){const fs=Math.max(4,op.s*U*sx);o.save();o.translate(X(op.x),Y(op.y));o.rotate(op.r||0);
    o.textAlign='center';o.textBaseline='middle';o.font='bold '+fs+'px system-ui,sans-serif';o.fillStyle=op.c;
    o.shadowColor='rgba(0,0,0,.45)';o.shadowBlur=fs*.12;o.fillText(op.v,0,0);o.restore()}
-  else if(op.t==='fx'){const w=op.s*U*sx,h=w*op.a,L=Math.max(256,Math.min(1024,Math.round(Math.max(w,h)/64)*64)),bw=op.a<=1?L:Math.round(L/op.a),bh=op.a<=1?Math.round(L*op.a):L,cv=peFxCv(op,Math.max(2,bw),Math.max(2,bh));o.save();o.translate(X(op.x),Y(op.y));o.rotate(op.r||0);o.globalAlpha=op.o==null?1:op.o;o.drawImage(cv,-w/2,-h/2,w,h);o.restore()}
+  else if(op.t==='fx'){const w=op.s*U*sx,h=w*op.a,L=Math.max(256,Math.min(1024,Math.round(Math.max(w,h)/64)*64)),bw=op.a<=1?L:Math.round(L/op.a),bh=op.a<=1?Math.round(L*op.a):L,cv=peFxCv(op,Math.max(2,bw),Math.max(2,bh));o.save();o.beginPath();o.rect(tx,ty,g.cw*sx,g.ch*sx);o.clip();o.translate(X(op.x),Y(op.y));o.rotate(op.r||0);o.globalAlpha=op.o==null?1:op.o;o.drawImage(cv,-w/2,-h/2,w,h);o.restore()}
   else{const fs=Math.max(4,op.s*U*sx);o.textAlign='center';o.textBaseline='middle';
    o.font=fs+'px "Apple Color Emoji","Segoe UI Emoji",sans-serif';o.fillText(op.v,X(op.x),Y(op.y))}
  }
