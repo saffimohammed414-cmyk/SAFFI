@@ -660,12 +660,12 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
     <div class="peTabs" id="peFiltTabs" hidden><button class="peTabB" id="peFtF" type="button" data-t="peFiltTab"></button><button class="peTabB" id="peFtM" type="button" data-t="peAtmos"></button></div>
     <div class="peMoodPane" id="peMoodPane" hidden>
      <div class="peMoods">
-      <button class="peMood" type="button" data-mood="cinematic"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Cinematic</span></button>
+      <button class="peMood" type="button" data-mood="rain"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Rain</span></button>
       <button class="peMood" type="button" data-mood="night"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Night</span></button>
       <button class="peMood" type="button" data-mood="dreamy"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Dreamy</span></button>
-      <button class="peMood" type="button" data-mood="warm"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Warm</span></button>
-      <button class="peMood" type="button" data-mood="moody"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Moody</span></button>
-      <button class="peMood" type="button" data-mood="vintage"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Vintage</span></button>
+      <button class="peMood" type="button" data-mood="sunset"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Sunset</span></button>
+      <button class="peMood" type="button" data-mood="fog"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Fog</span></button>
+      <button class="peMood" type="button" data-mood="glow"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Glow</span></button>
      </div>
      <div class="peMoodAmt"><span data-t="peStrength"></span><input type="range" class="peSlider" id="peMoodAmt" min="0" max="100" step="1" value="100" aria-label="Strength"><output id="peMoodAmtV">100%</output><button class="peMoodCmp" id="peMoodCmp" type="button" data-t="peCompare"></button></div>
      <div class="peAdjBtns"><button class="peAdjBtn" id="peMoodCancel" type="button" data-t="peCancel"></button><button class="peAdjBtn" id="peMoodReset" type="button" data-t="peAdjReset"></button><button class="peAdjBtn peAdjOk" id="peMoodApply" type="button" data-t="peApply"></button></div>
@@ -1233,29 +1233,114 @@ function peAdjust(o,W,H,a){if(!a.b&&!a.c&&!a.s)return;const id=o.getImageData(0,
   const l=.299*r+.587*g+.114*b;r=l+(r-l)*sf;g=l+(g-l)*sf;b=l+(b-l)*sf;
   d[i]=peClamp(r);d[i+1]=peClamp(g);d[i+2]=peClamp(b)}
  o.putImageData(id,0,0)}
-/* atmospheres (local, no AI): one atmosphere at a time, always computed from the filtered photo, so they never stack; strength blends with the plain photo */
-const PE_MOODS=['cinematic','night','dreamy','warm','moody','vintage'];
+/* atmospheres (local, no AI): real layered effects drawn over the filtered photo. Each mood is built once per photo size
+   and cached; the strength slider only changes how strongly the layers are blended in (linear). Every light, drop, streak
+   or fog patch is a drawn layer; the photo's own pixels stay the base. */
+const PE_MOODS=['rain','night','dreamy','sunset','fog','glow'];
+const PE_MOOD_CACHE=new Map();
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const peClamp255=v=>v<0?0:v>255?255:v;
+function peCv(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;return c}
+function peFill(W,H,col){const c=peCv(W,H),x=c.getContext('2d');x.fillStyle=col;x.fillRect(0,0,W,H);return c}
+/* soft blur by down- then up-scaling (no CSS filter) */
+function peBlur(src,W,H,r){const s=peCv(Math.max(1,Math.round(W/r)),Math.max(1,Math.round(H/r))),sx=s.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(src,0,0,s.width,s.height);const u=peCv(W,H),ux=u.getContext('2d');ux.imageSmoothingQuality='high';ux.drawImage(s,0,0,W,H);return u}
+/* brightness at a percentile of the photo, so glows follow the photo's own light instead of a fixed number */
+function peLumP(d,q){const h=new Uint32Array(256);let n=0;for(let i=0;i<d.length;i+=16){h[(.299*d[i]+.587*d[i+1]+.114*d[i+2])|0]++;n++}let acc=0;for(let v=0;v<256;v++){acc+=h[v];if(acc>=n*q)return v}return 255}
+/* only the bright parts, kept in their colour: the source of every glow */
+function peBright(d,W,H,T,K){const c=peCv(W,H),x=c.getContext('2d'),id=x.createImageData(W,H),o=id.data;
+ for(let i=0;i<d.length;i+=4){const L=.299*d[i]+.587*d[i+1]+.114*d[i+2];const t=L<=T?0:Math.min(1,(L-T)/(255-T))*K;o[i]=d[i]*t;o[i+1]=d[i+1]*t;o[i+2]=d[i+2]*t;o[i+3]=255}
+ x.putImageData(id,0,0);return c}
+/* a per-pixel colour grade of the photo */
+function peTonal(d,W,H,fn){const c=peCv(W,H),x=c.getContext('2d'),id=x.createImageData(W,H),o=id.data;
+ for(let i=0;i<d.length;i+=4){const p=fn(d[i],d[i+1],d[i+2]);o[i]=p[0];o[i+1]=p[1];o[i+2]=p[2];o[i+3]=255}
+ x.putImageData(id,0,0);return c}
+function peVig(W,H,k){const c=peCv(W,H),x=c.getContext('2d'),g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)/2);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,'+k+')');x.fillStyle=g;x.fillRect(0,0,W,H);return c}
+function peBlob(x,px,py,r,rgb,al){const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba('+rgb+','+al+')');g.addColorStop(1,'rgba('+rgb+',0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill()}
+/* a cheap fingerprint of the pre-atmosphere pixels, so the cache follows the filter, crop and turn */
+function peSig(d,W,H){let h=2166136261;for(let j=0;j<32;j++)for(let i=0;i<32;i++){const p=(((j*H)/32|0)*W+((i*W)/32|0))*4;h=Math.imul(h^d[p]^(d[p+1]<<8)^(d[p+2]<<16),16777619)}return h>>>0}
+function peMoodLayers(d,W,H,id){
+ const U=Math.max(W,H)/900,R=mulberry32(id.length*977+W*31+H),src=peCv(W,H),pb=q=>peLumP(d,q);
+ src.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d),W,H),0,0);
+ const L=[],add=(c,op,al)=>L.push({c,op,al});
+ let base=null;
+ switch(id){
+  case 'rain':{
+   /* cool, slightly washed photo with a humid haze, then streaks and water drops */
+   base=peTonal(d,W,H,(r,g,b)=>{const l=.299*r+.587*g+.114*b;const R_=l+(r-l)*.55,G_=l+(g-l)*.55,B_=l+(b-l)*.55;return[peClamp255((R_-128)*.9+128)*.95,peClamp255((G_-128)*.9+128)*.98,peClamp255((B_-128)*.9+128)*1.03]});
+   add(peFill(W,H,'rgb(190,200,212)'),'source-over',.16);
+   add(peVig(W,H,.35),'source-over',1);
+   const s=peCv(W,H),x=s.getContext('2d');x.lineCap='round';
+   const n=Math.round(W*H/900);
+   for(let i=0;i<n;i++){const px=R()*W,py=R()*H,len=(.03+R()*.06)*H,al=.1+R()*.22;x.strokeStyle='rgba(225,235,245,'+al.toFixed(3)+')';x.lineWidth=(.5+R()*.8)*U;x.beginPath();x.moveTo(px,py);x.lineTo(px+len*.12,py+len);x.stroke()}
+   add(s,'source-over',1);
+   const dr=peCv(W,H),y=dr.getContext('2d'),nd=Math.round(W*H/11000);
+   for(let i=0;i<nd;i++){const px=R()*W,py=R()*H,r=(1.2+R()*2.2)*U;const g=y.createRadialGradient(px-r*.35,py-r*.35,r*.1,px,py,r);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.45,'rgba(225,238,250,.22)');g.addColorStop(1,'rgba(10,20,30,.4)');y.fillStyle=g;y.beginPath();y.arc(px,py,r,0,Math.PI*2);y.fill()}
+   add(dr,'source-over',1);
+   break}
+  case 'night':{
+   /* darker, bluer exposure, shadows pushed down, lights bloom, vignette and fine grain */
+   base=peTonal(d,W,H,(r,g,b)=>{let R_=r*.5,G_=g*.66,B_=b*.95+30;const l=.299*R_+.587*G_+.114*B_;R_=l+(R_-l)*.9;G_=l+(G_-l)*.9;B_=l+(B_-l)*.9;const f=v=>peClamp255(255*Math.pow(peClamp255(v)/255,1.3));return[f(R_),f(G_),f(B_)]});
+   const bp=peBright(d,W,H,pb(.9),1);
+   add(peBlur(bp,W,H,5),'screen',.85);
+   add(peBlur(bp,W,H,22),'screen',.55);
+   add(peVig(W,H,.7),'source-over',1);
+   const nz=peCv(W,H),x=nz.getContext('2d'),ni=x.createImageData(W,H),o=ni.data;
+   for(let i=0;i<o.length;i+=4){const v=R()*255;o[i]=v;o[i+1]=v;o[i+2]=v;o[i+3]=255}
+   x.putImageData(ni,0,0);add(nz,'overlay',.12);
+   break}
+  case 'dreamy':{
+   /* soft diffusion over the whole photo, a gentle bloom, and a little drifting mist */
+   base=peTonal(d,W,H,(r,g,b)=>{const l=.299*r+.587*g+.114*b;return[peClamp255((l+(r-l)*.85)*.94+14),peClamp255((l+(g-l)*.85)*.94+14),peClamp255((l+(b-l)*.85)*.96+20)]});
+   add(peBlur(src,W,H,6),'source-over',.45);
+   add(peBlur(peBright(d,W,H,pb(.85),.9),W,H,10),'screen',.5);
+   const f=peCv(W,H),y=f.getContext('2d');
+   for(let i=0;i<16;i++)peBlob(y,R()*W,H*(.1+R()*.9),W*(.22+R()*.3),'255,255,255',.55);
+   add(f,'source-over',.3);
+   break}
+  case 'sunset':{
+   /* warm grade, a sky gradient, a low sun with light rays and a warm bloom off the bright parts */
+   base=peTonal(d,W,H,(r,g,b)=>[peClamp255(r*1.06+8),peClamp255(g*.98+2),peClamp255(b*.84)]);
+   const sk=peCv(W,H),k=sk.getContext('2d'),gr=k.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgb(255,190,110)');gr.addColorStop(.55,'rgb(255,120,80)');gr.addColorStop(1,'rgb(200,60,100)');k.fillStyle=gr;k.fillRect(0,0,W,H);
+   add(sk,'overlay',.4);
+   const sx=W*.68,sy=H*.36,sr=Math.min(W,H)*.55;
+   const sn=peCv(W,H),q=sn.getContext('2d'),sg=q.createRadialGradient(sx,sy,0,sx,sy,sr);sg.addColorStop(0,'rgba(255,242,200,1)');sg.addColorStop(.18,'rgba(255,200,120,.7)');sg.addColorStop(1,'rgba(255,120,60,0)');q.fillStyle=sg;q.fillRect(0,0,W,H);
+   add(sn,'screen',.6);
+   const rays=peCv(W,H),ry=rays.getContext('2d'),len=Math.hypot(W,H)*1.1,a0=R()*Math.PI*2;
+   for(let i=0;i<18;i++){const a=a0+i/18*Math.PI*2+(R()-.5)*.08,w=.035+R()*.06;const rg=ry.createLinearGradient(sx,sy,sx+Math.cos(a)*len*.6,sy+Math.sin(a)*len*.6);rg.addColorStop(0,'rgba(255,230,170,.75)');rg.addColorStop(1,'rgba(255,200,120,0)');ry.fillStyle=rg;ry.beginPath();ry.moveTo(sx,sy);ry.lineTo(sx+Math.cos(a-w)*len,sy+Math.sin(a-w)*len);ry.lineTo(sx+Math.cos(a+w)*len,sy+Math.sin(a+w)*len);ry.closePath();ry.fill()}
+   add(rays,'screen',.22);
+   add(peBlur(peBright(d,W,H,pb(.85),.6),W,H,14),'screen',.35);
+   break}
+  case 'fog':{
+   /* lower contrast, a grey-white veil, soft cloud banks and a ground fog near the bottom */
+   base=peTonal(d,W,H,(r,g,b)=>{const l=.299*r+.587*g+.114*b;return[peClamp255((l+(r-l)*.6-128)*.6+124),peClamp255((l+(g-l)*.6-128)*.6+124),peClamp255((l+(b-l)*.6-128)*.6+127)]});
+   add(peFill(W,H,'rgb(206,212,220)'),'source-over',.12);
+   const f=peCv(W,H),y=f.getContext('2d');
+   for(let i=0;i<12;i++)peBlob(y,R()*W,H*(.3+R()*.8),W*(.25+R()*.3),'255,255,255',.22);
+   add(f,'source-over',.4);
+   const gb=peCv(W,H),z=gb.getContext('2d'),gg=z.createLinearGradient(0,H*.5,0,H);gg.addColorStop(0,'rgba(255,255,255,0)');gg.addColorStop(1,'rgba(240,244,248,1)');z.fillStyle=gg;z.fillRect(0,0,W,H);
+   add(gb,'source-over',.2);
+   break}
+  case 'glow':{
+   /* only the bright areas bloom: three halos of different reach; the dark parts are left as they are */
+   const bp=peBright(d,W,H,pb(.72),1.1);
+   add(peBlur(bp,W,H,4),'screen',.9);
+   add(peBlur(bp,W,H,14),'screen',.7);
+   add(peBlur(bp,W,H,40),'screen',.5);
+   break}
+  default:break
+ }
+ return{base,L}
+}
 function peMood(o,W,H,m){
  if(!m||!m.id||!(m.amt>0))return;
- const a=Math.min(1,m.amt/100),id=o.getImageData(0,0,W,H),d=id.data,src=new Uint8ClampedArray(d);
- let bl=null;
- if(m.id==='dreamy'){const sm=document.createElement('canvas');sm.width=Math.max(1,W>>3);sm.height=Math.max(1,H>>3);sm.getContext('2d').drawImage(o.canvas,0,0,sm.width,sm.height);
-  const up=document.createElement('canvas');up.width=W;up.height=H;const u=up.getContext('2d');u.imageSmoothingQuality='high';u.drawImage(sm,0,0,W,H);bl=u.getImageData(0,0,W,H).data}
- const lum=(r,g,b)=>.299*r+.587*g+.114*b;
- for(let i=0;i<d.length;i+=4){
-  const r=src[i],g=src[i+1],b=src[i+2];let R,G,B,f=1;
-  const p=i>>2,px=p%W,py=(p-px)/W,dist=((px-W/2)/(W/2))**2+((py-H/2)/(H/2))**2,vig=Math.min(1,dist/2);
-  switch(m.id){
-   case 'cinematic':{const t=lum(r,g,b)/255;R=r+14*t-10*(1-t);G=g+2;B=b-14*t+12*(1-t);R=(R-128)*1.12+128;G=(G-128)*1.12+128;B=(B-128)*1.12+128;break}
-   case 'night':{R=r*.72-4;G=g*.76;B=b*.95+18;const L=lum(R,G,B);R=L+(R-L)*.7;G=L+(G-L)*.7;B=L+(B-L)*.7;break}
-   case 'dreamy':{R=bl?r+(bl[i]-r)*.35+12:r+12;G=bl?g+(bl[i+1]-g)*.35+12:g+12;B=bl?b+(bl[i+2]-b)*.35+12:b+12;const L=lum(R,G,B);R=L+(R-L)*.92;G=L+(G-L)*.92;B=L+(B-L)*.92;break}
-   case 'warm':{R=r+20;G=g+8;B=b-16;const L=lum(R,G,B);R=L+(R-L)*1.08;G=L+(G-L)*1.08;B=L+(B-L)*1.08;break}
-   case 'moody':{const L=lum(r,g,b);R=L+(r-L)*.5;G=L+(g-L)*.5;B=L+(b-L)*.5;R=(R-118)*1.22+118;G=(G-118)*1.22+118;B=(B-118)*1.22+118;f=(1-.3*vig)*.92;break}
-   default:{const sR=.393*r+.769*g+.189*b,sG=.349*r+.686*g+.168*b,sB=.272*r+.534*g+.131*b;R=r+(sR-r)*.55+14;G=g+(sG-g)*.55+14;B=b+(sB-b)*.55+14;const L=lum(R,G,B);R=L+(R-L)*.85;G=L+(G-L)*.85;B=L+(B-L)*.85;f=1-.2*vig}
-  }
-  d[i]=peClamp(r*(1-a)+R*f*a);d[i+1]=peClamp(g*(1-a)+G*f*a);d[i+2]=peClamp(b*(1-a)+B*f*a);
- }
- o.putImageData(id,0,0)}
+ const a=Math.min(1,m.amt/100),d=o.getImageData(0,0,W,H).data;
+ const key=[W,H,m.id,peSig(d,W,H)].join('|');
+ let E=PE_MOOD_CACHE.get(key);
+ if(!E){E=peMoodLayers(d,W,H,m.id);if(PE_MOOD_CACHE.size>=12)PE_MOOD_CACHE.delete(PE_MOOD_CACHE.keys().next().value);PE_MOOD_CACHE.set(key,E)}
+ o.save();
+ if(E.base){o.globalCompositeOperation='source-over';o.globalAlpha=a;o.drawImage(E.base,0,0)}
+ for(const l of E.L){o.globalCompositeOperation=l.op;o.globalAlpha=Math.min(1,l.al*a);o.drawImage(l.c,0,0)}
+ o.restore()}
 /* crop, turn and filter only (no drawings) */
 function peBuild(st,max){
  const s=PE.src,g=peGeo(st);
