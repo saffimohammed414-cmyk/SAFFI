@@ -600,7 +600,10 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 #pe1 .peMoodAmt output{text-align:end;font-variant-numeric:tabular-nums;font-weight:700}
 #pe1 .peMoodCmp{height:30px;padding:0 12px;border-radius:999px;font:inherit;font-size:12px;font-weight:700;color:#fff;background:rgba(255,255,255,.14);cursor:pointer;touch-action:none;user-select:none}
 
-#pe1:has(.peMoodPane:not([hidden])) .peStage,#pe1:has(#peFilt:not([hidden])) .peStage{--stageH:max(170px,calc(100dvh - 560px))}
+#pe1:has(.peMoodPane:not([hidden])) .peStage,#pe1:has(#peFilt:not([hidden])) .peStage{--stageH:max(170px,calc(100dvh - 575px))}
+#pe1:has(#peFxCtl:not([hidden])) .peStage{--stageH:max(170px,calc(100dvh - 592px))}
+/* atmosphere tab: handles may sit outside the stage, so the whole editor must not start a browser pan */
+#pe1:has(.peMoodPane:not([hidden])){touch-action:none}
 #pe1 .peFRow{display:flex;gap:8px;width:100%;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 4px;box-sizing:border-box;direction:ltr;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #pe1 .peFRow::-webkit-scrollbar{display:none}
 #pe1 .peFBtn{flex:0 0 auto;width:60px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;color:#fff;font:inherit;font-size:10px;font-weight:600;cursor:pointer;scroll-snap-align:start}
@@ -610,6 +613,11 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 #pe1 .peAmtBox{display:grid;min-height:72px;align-content:center;width:100%}
 #pe1 .peAmtBox>[hidden]{display:none!important}
 #pe1 .peFxCtl{display:grid;gap:6px;width:100%}
+#pe1 .peFxPad{display:flex;justify-content:center;align-items:center;gap:3px;direction:ltr;width:100%}
+#pe1 .peFxB{width:32px;height:32px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 15px/1 system-ui,sans-serif;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#pe1 .peFxB:active{background:rgba(255,255,255,.32)}
+#pe1 .peFxB.peFxSep{margin-inline-start:6px}
+.peStage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .peStage{touch-action:none;overscroll-behavior:contain}
 #peBox i{width:30px;height:30px}
 #peBox i::before{content:"";position:absolute;inset:-12px;border-radius:50%}
@@ -721,6 +729,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
      </div>
      <div class="peAmtBox"><div class="peMoodAmt" id="peMoodAmtRow"><span data-t="peStrength"></span><input type="range" class="peSlider" id="peMoodAmt" min="0" max="100" step="1" value="100" aria-label="Strength"><output id="peMoodAmtV">100%</output><button class="peMoodCmp" id="peMoodCmp" type="button" data-t="peCompare"></button></div>
      <div class="peFxCtl" id="peFxCtl" hidden>
+      <div class="peFxPad" role="group" aria-label="Effect"><button class="peFxB" type="button" data-fx="left" aria-label="Left">←</button><button class="peFxB" type="button" data-fx="up" aria-label="Up">↑</button><button class="peFxB" type="button" data-fx="down" aria-label="Down">↓</button><button class="peFxB" type="button" data-fx="right" aria-label="Right">→</button><button class="peFxB peFxSep" type="button" data-fx="grow" aria-label="Bigger">＋</button><button class="peFxB" type="button" data-fx="shrink" aria-label="Smaller">－</button><button class="peFxB peFxSep" type="button" data-fx="rotL" aria-label="Turn left">↺</button><button class="peFxB" type="button" data-fx="rotR" aria-label="Turn right">↻</button><button class="peFxB peFxSep" type="button" data-fx="reset" aria-label="Reset">⟲</button></div>
       <div class="peMoodAmt"><span data-t="peFxIntensity"></span><input type="range" class="peSlider" id="peFxI" min="0" max="100" step="1" value="70" aria-label="Intensity"><output id="peFxIV">70%</output></div>
       <div class="peMoodAmt"><span data-t="peFxOpacity"></span><input type="range" class="peSlider" id="peFxO" min="0" max="100" step="1" value="100" aria-label="Opacity"><output id="peFxOV">100%</output><button class="peMoodCmp" id="peFxDel" type="button" data-t="peDel"></button></div>
      </div></div>
@@ -1537,7 +1546,7 @@ function peDrawOps(o,g,sx,tx,ty){const U=Math.max(g.fw,g.fh);
   else if(op.t==='text'){const fs=Math.max(4,op.s*U*sx);o.save();o.translate(X(op.x),Y(op.y));o.rotate(op.r||0);
    o.textAlign='center';o.textBaseline='middle';o.font='bold '+fs+'px system-ui,sans-serif';o.fillStyle=op.c;
    o.shadowColor='rgba(0,0,0,.45)';o.shadowBlur=fs*.12;o.fillText(op.v,0,0);o.restore()}
-  else if(op.t==='fx'){const w=op.s*U*sx,h=w*op.a,cv=peFxCv(op,Math.max(2,Math.round(w)),Math.max(2,Math.round(h)));o.save();o.translate(X(op.x),Y(op.y));o.rotate(op.r||0);o.globalAlpha=op.o==null?1:op.o;o.drawImage(cv,-w/2,-h/2,w,h);o.restore()}
+  else if(op.t==='fx'){const w=op.s*U*sx,h=w*op.a,L=Math.max(256,Math.min(1024,Math.round(Math.max(w,h)/64)*64)),bw=op.a<=1?L:Math.round(L/op.a),bh=op.a<=1?Math.round(L*op.a):L,cv=peFxCv(op,Math.max(2,bw),Math.max(2,bh));o.save();o.translate(X(op.x),Y(op.y));o.rotate(op.r||0);o.globalAlpha=op.o==null?1:op.o;o.drawImage(cv,-w/2,-h/2,w,h);o.restore()}
   else{const fs=Math.max(4,op.s*U*sx);o.textAlign='center';o.textBaseline='middle';
    o.font=fs+'px "Apple Color Emoji","Segoe UI Emoji",sans-serif';o.fillText(op.v,X(op.x),Y(op.y))}
  }
@@ -1555,7 +1564,7 @@ function peBoxOf(op){const b=peBase(),g=b.geo,v=peVG(b),U=Math.max(g.fw,g.fh);
  peM.font='bold '+fs+'px system-ui,sans-serif';const w=peM.measureText(op.v).width+fs*.4,h=fs*1.3;
  const k=$('peCv').getBoundingClientRect().width/PE_VIEW.W;
  return{cx:((op.x*g.fw-g.ox)*v.sx+v.tx)*k,cy:((op.y*g.fh-g.oy)*v.sx+v.ty)*k,w:w*k,h:h*k}}
-function placeBox(){const box=$('peBox'),on=PE.src&&PE.sel&&(PE.sel.t==='fx'?(PE.tool==='filter'&&PE.open&&PE.ftab==='mood'):(PE.tool==='text'&&PE.sel.t==='text'));box.hidden=!on;if(!on)return;
+function placeBox(){const box=$('peBox');box.style.pointerEvents=PE.sel&&PE.sel.t==='fx'?'none':'auto';const on=PE.src&&PE.sel&&(PE.sel.t==='fx'?(PE.tool==='filter'&&PE.open&&PE.ftab==='mood'):(PE.tool==='text'&&PE.sel.t==='text'));box.hidden=!on;if(!on)return;
  const d=peBoxOf(PE.sel);box.style.width=d.w+'px';box.style.height=d.h+'px';box.style.left=(d.cx-d.w/2)+'px';box.style.top=(d.cy-d.h/2)+'px';box.style.transform='rotate('+(PE.sel.r||0)+'rad)'}
 function peView(){if(!PE.src)return;const b=peBase(),cv=$('peCv'),v=peVG(b);
  if(cv.width!==PE_VIEW.W)cv.width=PE_VIEW.W;if(cv.height!==PE_VIEW.H)cv.height=PE_VIEW.H;
@@ -1602,7 +1611,7 @@ function peSync(){
  {const pl=document.querySelector('#peColors .peSwPlus');if(pl){pl.setAttribute('aria-pressed',String(!PE_COLORS.includes(PE.color)));pl.style.setProperty('--cur',PE.color);pl.style.background=$('pe1').dataset.mode==='draw'?'':PE.color}}
  document.querySelectorAll('#peStickers [data-st]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.st===PE.sticker)));
  $('peUndoG').disabled=!PE_HIST.past.length;$('peRedoG').disabled=!PE_HIST.future.length;
- $('peDel').disabled=!PE.sel;peRulPaint();
+ $('peDel').disabled=!PE.sel;peRulPaint();placeBox();
  const inp=$('peTxt'),want=PE.sel?PE.sel.v:'';if(inp.value!==want)inp.value=want;
  const hk=mode==='main'&&PE.open?{draw:'peHintDraw',text:'peHintText',sticker:'peHintSticker',filter:PE.ftab==='mood'?'peHintFx':''}[PE.tool]:'';
  $('peHint').textContent=hk?T[lang][hk]:'';$('peHint').hidden=!hk;
@@ -1728,6 +1737,15 @@ $('peTxt').oninput=()=>{
 function fxBegin(){moodDone()}
 function fxEnd(){if(PE.ftab==='mood'&&PE.open)MOOD_BEFORE=peState()}
 /* movable effects: a tap adds one over the visible photo, selected; its sliders set intensity and opacity, one history step each */
+function fxDefault(k){const g=peBase().geo,U=Math.max(g.fw,g.fh),d=FX_KINDS[k],cw=g.cw,ch=g.ch;
+ return{x:(g.ox+cw*(d.x==null?.5:d.x))/g.fw,y:(g.oy+ch*(d.y==null?.5:d.y))/g.fh,s:(d.full?cw:Math.max(cw,ch)*(d.s||.6))/U,r:0}}
+/* small button controls for the selected effect: move, size, turn and reset (each press is one undo step) */
+function fxAct(k){if(!PE.sel||PE.sel.t!=='fx')return;
+ peAct(()=>{const o=PE.sel,st=PE.sel.s;
+  if(k==='left')o.x-=.02;else if(k==='right')o.x+=.02;else if(k==='up')o.y-=.02;else if(k==='down')o.y+=.02;
+  else if(k==='grow')o.s=Math.min(2,st*1.15);else if(k==='shrink')o.s=Math.max(.01,st/1.15);
+  else if(k==='rotL')o.r=(o.r||0)-Math.PI/12;else if(k==='rotR')o.r=(o.r||0)+Math.PI/12;
+  else if(k==='reset'){const f=fxDefault(o.k);o.x=f.x;o.y=f.y;o.s=f.s;o.r=0}})}
 function peFxAdd(k){const g=peBase().geo,U=Math.max(g.fw,g.fh),d=FX_KINDS[k],cw=g.cw,ch=g.ch;
  /* rain and bokeh fit the photo exactly; the others start at a sensible size and place */
  const op={t:'fx',k,a:d.full?ch/cw:d.a,x:(g.ox+cw*(d.x==null?.5:d.x))/g.fw,y:(g.oy+ch*(d.y==null?.5:d.y))/g.fh,s:(d.full?cw:Math.max(cw,ch)*(d.s||.6))/U,r:0,o:1,i:d.i,seed:1+Math.floor(Math.random()*1e6)};
@@ -1740,6 +1758,7 @@ for(const [id,key,out] of[['peFxI','i','peFxIV'],['peFxO','o','peFxOV']]){const 
  sl.addEventListener('input',e=>{fxTouch();if(!PE.sel||PE.sel.t!=='fx')return;PE.sel[key]=Number(e.target.value)/100;$(out).textContent=e.target.value+'%';peView()});
  sl.addEventListener('change',fxDone)}
 $('peFxDel').onclick=()=>$('peDel').click();
+document.querySelectorAll('.peFxB').forEach(b=>b.onclick=()=>fxAct(b.dataset.fx));
 const peBox=$('peBox');let peDrag=null;
 const peCvEl=$('peCv');
 const peCenter=()=>{const r=peCvEl.getBoundingClientRect(),d=peBoxOf(PE.sel);return{x:r.left+d.cx,y:r.top+d.cy}};
@@ -1748,12 +1767,13 @@ peBox.onpointerdown=e=>{if(!PE.sel)return;peBox.setPointerCapture(e.pointerId);c
  else if(h==='peRotH')peDrag={m:'rot',c,a0:Math.atan2(e.clientY-c.y,e.clientX-c.x),r0:PE.sel.r||0};
  else peDrag={m:'move',x0:e.clientX,y0:e.clientY,ox:PE.sel.x,oy:PE.sel.y};
  peDrag.before=before;e.preventDefault()};
+let peRaf=0;const peSchedule=()=>{if(!peRaf)peRaf=requestAnimationFrame(()=>{peRaf=0;peView()})};
 function peDragMove(e){if(!peDrag||!PE.sel)return;const b=peBase(),g=b.geo,v=peVG(b),r=peCvEl.getBoundingClientRect(),kv=PE_VIEW.W/r.width;
  if(peDrag.m==='scale'){const d=Math.hypot(e.clientX-peDrag.c.x,e.clientY-peDrag.c.y),cap=PE.sel.t==='fx'?2:.3;PE.sel.s=Math.min(cap,Math.max(.01,peDrag.s0*Math.max(d,4)/Math.max(peDrag.d0,4)))}
  else if(peDrag.m==='rot'){const d=Math.atan2(Math.sin(Math.atan2(e.clientY-peDrag.c.y,e.clientX-peDrag.c.x)-peDrag.a0),Math.cos(Math.atan2(e.clientY-peDrag.c.y,e.clientX-peDrag.c.x)-peDrag.a0));PE.sel.r=peDrag.r0+d}
  else{PE.sel.x=peDrag.ox+(e.clientX-peDrag.x0)*kv/v.sx/g.fw;PE.sel.y=peDrag.oy+(e.clientY-peDrag.y0)*kv/v.sx/g.fh}
- peView()}
-function peDragEnd(){if(peDrag){peRecord(peDrag.before);fxEnd()}peDrag=null;peSync()}
+ peSchedule()}
+function peDragEnd(){if(peRaf){cancelAnimationFrame(peRaf);peRaf=0}if(peDrag){peRecord(peDrag.before);fxEnd()}peDrag=null;peView();peSync()}
 peBox.onpointermove=peDragMove;peBox.onpointerup=peBox.onpointercancel=peDragEnd;
 /* canvas: drag to draw, tap to place a sticker, tap to select or clear a text */
 function peFull(e){const b=peBase(),g=b.geo,v=peVG(b),r=peCvEl.getBoundingClientRect();
@@ -1770,6 +1790,12 @@ function peHitFx(e){const b=peBase(),g=b.geo,v=peVG(b),r=peCvEl.getBoundingClien
   const dx=px-cx,dy=py-cy,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);
   return Math.abs(lx)<=w/2&&Math.abs(ly)<=h/2};
  return list.find(o=>!FX_FULL[o.k]&&hit(o))||list.find(o=>FX_FULL[o.k]&&hit(o))||null}
+function fxHandle(e){if(!PE.sel||PE.sel.t!=='fx')return null;const d=peBoxOf(PE.sel),r=peCvEl.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,
+ c=Math.cos(PE.sel.r||0),sn=Math.sin(PE.sel.r||0),pt=(lx,ly)=>({x:d.cx+lx*c-ly*sn,y:d.cy+lx*sn+ly*c}),near=p=>Math.hypot(px-p.x,py-p.y)<=26;
+ const cxC=r.left+d.cx,cyC=r.top+d.cy;
+ if(near(pt(d.w/2,d.h/2)))return{m:'scale',c:{x:cxC,y:cyC},d0:Math.hypot(e.clientX-cxC,e.clientY-cyC),s0:PE.sel.s};
+ if(near(pt(-d.w/2,d.h/2)))return{m:'rot',c:{x:cxC,y:cyC},a0:Math.atan2(e.clientY-cyC,e.clientX-cxC),r0:PE.sel.r||0};
+ return null}
 let peStroke=null,peStrokeBefore='';
 peCvEl.onpointerdown=e=>{
  if(!PE.src)return;const t=PE.tool;
@@ -1780,6 +1806,16 @@ peCvEl.onpointerdown=e=>{
 };
 peCvEl.onpointermove=e=>{if(peDrag){peDragMove(e);return}if(peStroke){peStroke.p.push(peFull(e));peView()}};
 peCvEl.onpointerup=peCvEl.onpointercancel=()=>{if(peDrag){peDragEnd();return}if(peStroke){peRecord(peStrokeBefore);peStroke=null;peSync()}};
+peCvEl.onlostpointercapture=()=>{if(peDrag)peDragEnd()};
+/* the handles of the selected effect can sit outside the photo (even outside the editor's box), so the press is caught
+   first on the document and the rest of the gesture is captured by the editor screen */
+const peCapEl=$('pedit');
+document.addEventListener('pointerdown',e=>{if(!PE.src||PE.tool!=='filter'||!PE.open||PE.ftab!=='mood')return;const hd=fxHandle(e);if(!hd)return;
+ e.stopPropagation();e.preventDefault();fxBegin();peCapEl.setPointerCapture(e.pointerId);peDrag=Object.assign(hd,{stage:true,before:peState()});peSync()},true);
+peCapEl.addEventListener('pointermove',e=>{if(peDrag&&peDrag.stage)peDragMove(e)});
+peCapEl.addEventListener('pointerup',()=>{if(peDrag&&peDrag.stage)peDragEnd()});
+peCapEl.addEventListener('pointercancel',()=>{if(peDrag&&peDrag.stage)peDragEnd()});
+peCapEl.addEventListener('lostpointercapture',()=>{if(peDrag&&peDrag.stage)peDragEnd()});
 /* steps */
 $('addPost').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;postNote('');
