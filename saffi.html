@@ -540,6 +540,26 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 #pe1 .peStage,#pe1[data-mode="draw"] .peStage,#pe1[data-mode="text"] .peStage{--stageH:max(240px,calc(100dvh - 400px));margin:4px auto 0}
 #pe1 .peHist{display:flex;justify-content:space-between;direction:ltr;width:100%;max-width:400px;margin:6px auto 0;box-sizing:border-box;padding:0 4px}
 #pe1 .pePanel{position:static;transform:none;left:auto;bottom:auto;width:100%;max-width:400px;margin:0 auto;max-height:none;overflow:visible}
+#pe1[data-mode="draw"] .pePanel,#pe1[data-mode="text"] .pePanel{position:relative}
+/* colour picker: a small sheet over the lower panel, quick colours stay in their row */
+.peSwPlus{color:#fff;font:600 20px/1 system-ui,sans-serif;text-shadow:0 0 3px rgba(0,0,0,.8);border:2px solid #fff!important}
+.peSwPlus[aria-pressed="true"]{outline:3px solid #fff;outline-offset:2px}
+.peCP{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:400px;box-sizing:border-box;z-index:40;background:#141416;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:10px 14px 12px;display:grid;gap:8px;justify-items:center;box-shadow:0 12px 30px rgba(0,0,0,.6);touch-action:none}
+.peCP[hidden]{display:none!important}
+.peCPTop{display:flex;align-items:center;gap:10px;width:100%;direction:ltr}
+.peCPChip{width:30px;height:30px;border-radius:50%;border:2px solid #fff;flex:none;box-sizing:border-box}
+.peCPHex{flex:1;min-width:0;background:#222;color:#fff;border:1px solid #333;border-radius:10px;padding:7px 10px;font:600 14px/1.2 ui-monospace,monospace;text-align:center;letter-spacing:.06em;text-transform:uppercase;box-sizing:border-box}
+.peCPDone{width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:#000;font:700 16px/1 system-ui,sans-serif;flex:none;cursor:pointer}
+.peCPWheel{position:relative;width:150px;height:150px;cursor:crosshair;touch-action:none}
+.peCPRing{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);-webkit-mask:radial-gradient(farthest-side,transparent 80%,#000 82%);mask:radial-gradient(farthest-side,transparent 80%,#000 82%)}
+.peCPSq{position:absolute;left:50%;top:50%;width:92px;height:92px;transform:translate(-50%,-50%);border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.peCPDot{position:absolute;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000;transform:translate(-50%,-50%);pointer-events:none}
+.peCPHue{position:absolute;left:50%;top:50%;width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #000;transform:translate(-50%,-50%);pointer-events:none}
+.peCPRow{display:grid;gap:2px;width:100%}
+.peCPLbl{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.6)}
+.peCPRange{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:6px;margin:0;touch-action:none}
+.peCPRange::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #000;box-shadow:0 0 0 1px #fff}
+.peCPRange::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #000}
 #pe1[data-mode="main"] .pePanel{min-height:170px;justify-content:center;background:rgba(20,20,22,.88);border:1px solid rgba(255,255,255,.1);border-radius:18px;box-sizing:border-box}
 #pe1 #peIdle{text-align:center;margin:0;font-size:13px}
 #pe1 .peHB{width:40px;height:40px}
@@ -686,6 +706,12 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
     <div class="pechips" id="peStickers" data-for="sticker"></div>
     <p id="peHint" class="pelabel" data-for="draw text sticker"></p>
     <div class="peStyle" data-for="draw text sticker"><div class="pechips" id="peColors"></div><div class="peRuler" id="peRuler" role="slider" aria-label="Size" aria-valuemin="1" aria-valuemax="100"><span class="peRulFill" id="peRulFill"></span><span class="peRulVal" id="peRulVal"></span></div></div>
+    <div class="peCP" id="peCP" hidden role="dialog" aria-label="Color">
+     <div class="peCPTop"><span class="peCPChip" id="peCPChip"></span><input class="peCPHex" id="peCPHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX"><button class="peCPDone" id="peCPDone" type="button" aria-label="OK">&#10003;</button></div>
+     <div class="peCPWheel" id="peCPWheel"><div class="peCPRing"></div><div class="peCPSq" id="peCPSq"><span class="peCPDot" id="peCPDot"></span></div><span class="peCPHue" id="peCPHue"></span></div>
+     <label class="peCPRow"><span class="peCPLbl"><span data-t="peCPDark"></span><span data-t="peCPBright"></span><span data-t="peCPLight"></span></span><input type="range" class="peCPRange" id="peCPV" min="0" max="100" step="1" aria-label="Brightness"></label>
+     <label class="peCPRow"><span class="peCPLbl"><span data-t="peCPAlpha"></span></span><input type="range" class="peCPRange" id="peCPA" min="0" max="100" step="1" aria-label="Opacity"></label>
+    </div>
     <div class="peRow" id="peDelRow" data-for="text"><button class="peLink" id="peDel" type="button" data-t="peDel"></button></div>
     <div class="peRow" id="peResetRow"><button class="peLink" id="peReset" type="button" data-t="peReset"></button></div>
    </div>
@@ -960,6 +986,7 @@ Object.assign(T.en,{peAdjust:'Adjust',peBright:'Brightness',peContrast:'Contrast
 Object.assign(T.it,{peAdjust:'Regola',peBright:'Luminosità',peContrast:'Contrasto',peSat:'Saturazione',peAdjReset:'Ripristina'});
 Object.assign(T.ar,{peApply:'تطبيق'});Object.assign(T.en,{peApply:'Apply'});Object.assign(T.it,{peApply:'Applica'});
 Object.assign(T.ar,{peAdjReset:'إعادة تعيين'});
+Object.assign(T.ar,{peCPDark:'غامق',peCPBright:'السطوع',peCPLight:'فاتح',peCPAlpha:'الشفافية'});Object.assign(T.en,{peCPDark:'Dark',peCPBright:'Brightness',peCPLight:'Light',peCPAlpha:'Opacity'});
 Object.assign(T.ar,{peFiltTab:'الفلاتر',peAtmos:'الأجواء',peStrength:'القوة',peCompare:'قبل',peFxIntensity:'الشدة',peFxOpacity:'الشفافية',peHintFx:'اضغط تأثيرًا لإضافته، ثم اسحبه'});Object.assign(T.en,{peFxIntensity:'Intensity',peFxOpacity:'Opacity',peHintFx:'Tap an effect to add it, then drag it',peFiltTab:'Filters',peAtmos:'Atmospheres',peStrength:'Strength',peCompare:'Before'});Object.assign(T.it,{peFiltTab:'Filtri',peAtmos:'Atmosfere',peStrength:'Intensità',peCompare:'Prima'});Object.assign(T.ar,{peCancel:'إلغاء'});
 Object.assign(T.ar,{peIdle:'اختر أداة للتعديل'});Object.assign(T.en,{peIdle:'Pick a tool to edit'});Object.assign(T.it,{peIdle:'Scegli uno strumento da modificare'});
 Object.assign(T.ar,{peRedo:'إعادة'});Object.assign(T.en,{peRedo:'Redo'});Object.assign(T.it,{peRedo:'Ripeti'});
@@ -1444,6 +1471,7 @@ function peMoodThumbs(){if(!PE.src)return;const key=[PE.rot,PE.ratio,PE.filter,P
  document.querySelectorAll('.peMood').forEach(btn=>{const cv=btn.querySelector('canvas'),S=cv.width,t=document.createElement('canvas');t.width=S;t.height=S;const tc=t.getContext('2d');
   tc.drawImage(src,(w-sq)/2,(h-sq)/2,sq,sq,0,0,S,S);if(FX_KINDS[btn.dataset.mood])tc.drawImage(peFxCv({k:btn.dataset.mood,seed:7,i:.8},S,S),0,0);else peMood(tc,S,S,{id:btn.dataset.mood,amt:100});const x=cv.getContext('2d');x.clearRect(0,0,S,S);x.drawImage(t,0,0)})}
 function peSync(){
+ if(!$('peCP').hidden&&(!PE.open||!['draw','text','sticker'].includes(PE.tool))){pcClose();return}
  if(ADJ_BEFORE!==null&&(PE.tool!=='adjust'||(PE.mode||'main')!=='main'||!PE.open))peAdjDone();
  if(MOOD_BEFORE!==null&&(PE.tool!=='filter'||(PE.mode||'main')!=='main'||!PE.open||PE.ftab!=='mood'))moodDone();
  const mode=PE.mode||'main';$('pe1').dataset.mode=mode;
@@ -1465,6 +1493,7 @@ function peSync(){
  document.querySelectorAll('#peRatio [data-r]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.r)===PE.ratio)));
  document.querySelectorAll('#peFilt [data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===PE.filter)));
  document.querySelectorAll('#peColors [data-col]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.col===PE.color)));
+ {const pl=document.querySelector('#peColors .peSwPlus');if(pl){pl.setAttribute('aria-pressed',String(!PE_COLORS.includes(PE.color)));pl.style.background=PE.color}}
  document.querySelectorAll('#peStickers [data-st]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.st===PE.sticker)));
  $('peUndoG').disabled=!PE_HIST.past.length;$('peRedoG').disabled=!PE_HIST.future.length;
  $('peDel').disabled=!PE.sel;peRulPaint();
@@ -1483,9 +1512,45 @@ async function savePost(canvas,cap){
  await loadPosts();posts.unshift(post);persist(post);renderPosts();
 }
 /* editor controls */
-(()=>{const c=$('peColors');PE_COLORS.forEach(col=>{const b=mk('button','peSwatch');b.type='button';b.dataset.col=col;b.style.background=col;b.setAttribute('aria-label',col);b.onclick=()=>{PE.color=col;if(PE.sel)peAct(()=>{PE.sel.c=col});else peSync()};c.append(b)});
+(()=>{const c=$('peColors');PE_COLORS.forEach(col=>{const b=mk('button','peSwatch');b.type='button';b.dataset.col=col;b.style.background=col;b.setAttribute('aria-label',col);b.onclick=()=>{pcSetFrom(col);PE.color=col;if(PE.sel)peAct(()=>{PE.sel.c=col});else peSync()};c.append(b)});
+ const pl=mk('button','peSwatch peSwPlus');pl.type='button';pl.textContent='+';pl.setAttribute('aria-label','Colour picker');pl.onclick=()=>pcOpen();c.append(pl);
  const z=$('peStickers');PE_STICKERS.forEach(e=>{const b=mk('button','peEmoji',e);b.type='button';b.dataset.st=e;b.onclick=()=>{PE.sticker=e;peSync()};z.append(b)});
 })();
+/* colour picker: hue ring and saturation/brightness square, brightness and opacity sliders, HEX. Quick colours stay in their row.
+   Changes show at once on the selected item; one undo step is recorded when the picker closes. */
+let C={h:0,s:1,v:.86,a:1},pcDrag=null,PC_BEFORE=null;
+function hsvToRgb(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return[f(5)*255,f(3)*255,f(1)*255].map(x=>Math.round(x))}
+function rgbToHsv(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;if(d){if(M===r)h=((g-b)/d)%6;else if(M===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return{h,s:M?d/M:0,v:M}}
+function pcParse(col){let m=/^#([0-9a-f]{6})$/i.exec(col);if(m){const n=parseInt(m[1],16);return[n>>16&255,n>>8&255,n&255,1]}m=/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)$/i.exec(col);if(m)return[+m[1],+m[2],+m[3],m[4]==null?1:+m[4]];return null}
+function pcSetFrom(col){const p=pcParse(col);if(!p)return;const q=rgbToHsv(p[0],p[1],p[2]);C={h:q.s?q.s&&q.h:C.h,s:q.s,v:q.v,a:p[3]}}
+const pcHex=(r,g,b)=>'#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
+function pcColor(){const[r,g,b]=hsvToRgb(C.h,C.s,C.v);return C.a>=.999?pcHex(r,g,b):'rgba('+r+','+g+','+b+','+(Math.round(C.a*100)/100)+')'}
+function pcPaint(){const hx=pcColor(),[r,g,b]=hsvToRgb(C.h,C.s,C.v),hue='hsl('+C.h+',100%,50%)';
+ const rad=C.h*Math.PI/180,hd=$('peCPHue');hd.style.left=(50+44.5*Math.sin(rad))+'%';hd.style.top=(50-44.5*Math.cos(rad))+'%';
+ $('peCPSq').style.background='linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#fff,'+hue+')';
+ const dt=$('peCPDot');dt.style.left=(C.s*100)+'%';dt.style.top=((1-C.v)*100)+'%';
+ const sv=$('peCPV');sv.value=Math.round(C.v*100);sv.style.background='linear-gradient(to right,#000,'+hue+')';
+ const sa=$('peCPA');sa.value=Math.round(C.a*100);sa.style.background='linear-gradient(to right,rgba('+r+','+g+','+b+',0),rgb('+r+','+g+','+b+'))';
+ $('peCPChip').style.background=hx;
+ const hi=$('peCPHex');if(document.activeElement!==hi)hi.value=pcHex(r,g,b).toUpperCase();
+ PE.color=hx;
+ if(PE.sel&&(PE.sel.t==='draw'||PE.sel.t==='text'||PE.sel.t==='sticker'))PE.sel.c=hx;
+ const pl=document.querySelector('#peColors .peSwPlus');if(pl)pl.style.background=hx;
+ peView()}
+function pcPick(e){const sq=$('peCPSq').getBoundingClientRect();
+ if(pcDrag==='sv'||(!pcDrag&&e.clientX>=sq.left&&e.clientX<=sq.right&&e.clientY>=sq.top&&e.clientY<=sq.bottom))pcDrag='sv';else pcDrag='hue';
+ if(pcDrag==='sv'){C.s=Math.max(0,Math.min(1,(e.clientX-sq.left)/sq.width));C.v=Math.max(0,Math.min(1,1-(e.clientY-sq.top)/sq.height))}
+ else{const w=$('peCPWheel').getBoundingClientRect(),dx=e.clientX-(w.left+w.width/2),dy=e.clientY-(w.top+w.height/2);C.h=(Math.atan2(dx,-dy)*180/Math.PI+360)%360}
+ pcPaint()}
+function pcOpen(){if(!PE.src)return;fxBegin();PC_BEFORE=peState();pcSetFrom(PE.color);$('peCP').hidden=false;pcPaint()}
+function pcClose(){if($('peCP').hidden)return;$('peCP').hidden=true;if(PC_BEFORE!==null){const b=PC_BEFORE;PC_BEFORE=null;peRecord(b)}fxEnd();peSync()}
+{const w=$('peCPWheel');w.addEventListener('pointerdown',e=>{pcDrag=null;w.setPointerCapture(e.pointerId);pcPick(e)});
+ w.addEventListener('pointermove',e=>{if(pcDrag)pcPick(e)});
+ const end=()=>{pcDrag=null};w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
+ $('peCPV').addEventListener('input',e=>{C.v=e.target.value/100;pcPaint()});
+ $('peCPA').addEventListener('input',e=>{C.a=e.target.value/100;pcPaint()});
+ $('peCPHex').addEventListener('input',e=>{const v=e.target.value.trim();if(!/^#?[0-9a-f]{6}$/i.test(v))return;const a=C.a;pcSetFrom('#'+v.replace('#',''));C.a=a;pcPaint()});
+ $('peCPDone').onclick=pcClose}
 /* size ruler: drag left or right; the selected text follows, one step per drag */
 function peRulPaint(){$('peRulFill').style.width=PE.sizeVal+'%';$('peRulVal').textContent=Math.round(PE.sizeVal)}
 function peRulSet(e){const r=$('peRuler').getBoundingClientRect();PE.sizeVal=Math.max(1,Math.min(100,(e.clientX-r.left)/r.width*100));
