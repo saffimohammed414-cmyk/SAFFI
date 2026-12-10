@@ -583,7 +583,13 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 #pe1 .peMoodAmt output{text-align:end;font-variant-numeric:tabular-nums;font-weight:700}
 #pe1 .peMoodCmp{height:30px;padding:0 12px;border-radius:999px;font:inherit;font-size:12px;font-weight:700;color:#fff;background:rgba(255,255,255,.14);cursor:pointer;touch-action:none;user-select:none}
 
-#pe1:has(.peMoodPane:not([hidden])) .peStage{--stageH:max(170px,calc(100dvh - 560px))}
+#pe1:has(.peMoodPane:not([hidden])) .peStage,#pe1:has(#peFilt:not([hidden])) .peStage{--stageH:max(170px,calc(100dvh - 560px))}
+#pe1 .peFRow{display:flex;gap:8px;width:100%;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 4px;box-sizing:border-box;direction:ltr;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#pe1 .peFRow::-webkit-scrollbar{display:none}
+#pe1 .peFBtn{flex:0 0 auto;width:60px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;color:#fff;font:inherit;font-size:10px;font-weight:600;cursor:pointer;scroll-snap-align:start}
+#pe1 .peFThumb{width:56px;height:56px;border-radius:10px;border:2px solid transparent;box-sizing:border-box;display:block;background:#222}
+#pe1 .peFBtn[aria-pressed="true"] .peFThumb{border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.45)}
+#pe1 .peFBtn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pe1 .peAmtBox{display:grid;min-height:72px;align-content:center;width:100%}
 #pe1 .peAmtBox>[hidden]{display:none!important}
 #pe1 .peFxCtl{display:grid;gap:6px;width:100%}
@@ -682,7 +688,8 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
      </div>
     <div class="pechips" id="peRatio" data-for="crop"><button class="pechip" type="button" data-r="0" data-t="peOrig"></button><button class="pechip" type="button" data-r="1">1:1</button><button class="pechip" type="button" data-r="0.8">4:5</button><button class="pechip" type="button" data-r="1.777778">16:9</button></div>
     <div class="pechips" data-for="rotate"><button class="pechip" id="peRotL" type="button" aria-label="↺">↺</button><button class="pechip" id="peRotR" type="button" aria-label="↻">↻</button></div>
-    <div class="pechips" id="peFilt" data-for="filter"><button class="pechip" type="button" data-f="natural">Natural</button><button class="pechip" type="button" data-f="warm">Warm</button><button class="pechip" type="button" data-f="bw">Black &amp; White</button></div>
+    <div class="peFRow" id="peFilt" data-for="filter"></div>
+    <div class="peMoodAmt" id="peFStrRow" hidden><span data-t="peStrength"></span><input type="range" class="peSlider" id="peFS" min="0" max="100" step="1" value="100" aria-label="Strength"><output id="peFSV">100%</output></div>
     <div class="peTabs" id="peFiltTabs" hidden><button class="peTabB" id="peFtF" type="button" data-t="peFiltTab"></button><button class="peTabB" id="peFtM" type="button" data-t="peAtmos"></button></div>
     <div class="peMoodPane" id="peMoodPane" hidden>
      <div class="peMoods">
@@ -1245,7 +1252,7 @@ $('grip').onpointerup=$('grip').onpointercancel=()=>{if(!drag)return;drag=null;i
 /* photo flow: pick -> preview (publish now | edit) -> edit -> caption -> publish.
    The picked file is never written to. Edits are kept as data and drawn onto a canvas; the published image is rendered from that data.
    Drawings, text and stickers are stored in full-frame coordinates, so changing the crop never moves them. */
-const PE={src:null,rot:0,ratio:0,filter:'',adj:{b:0,c:0,s:0},mood:{id:'',amt:100},ftab:'filters',peek:false,open:false,ops:[],tool:'adjust',color:'#dc2626',sizeVal:40,sticker:'',cache:null};
+const PE={src:null,rot:0,ratio:0,filter:'',fs:100,adj:{b:0,c:0,s:0},mood:{id:'',amt:100},ftab:'filters',peek:false,open:false,ops:[],tool:'adjust',color:'#dc2626',sizeVal:40,sticker:'',cache:null};
 const sgn=v=>(v>0?'+':'')+v;
 const PE_PLAIN={rot:0,ratio:0,filter:''};
 /* one size scale (1-100) for the pen, the text and the stickers */
@@ -1257,13 +1264,64 @@ function peGeo(st){const s=PE.src,turn=st.rot%2===1,sc=Math.min(1,1400/Math.max(
  const fw=Math.round((turn?s.height:s.width)*sc),fh=Math.round((turn?s.width:s.height)*sc);
  let cw=fw,ch=fh;if(st.ratio){if(fw/fh>st.ratio)cw=Math.round(fh*st.ratio);else ch=Math.round(fw/st.ratio)}
  return{sc,fw,fh,cw,ch,ox:Math.round((fw-cw)/2),oy:Math.round((fh-ch)/2)}}
-function peFilter(o,W,H,kind){const id=o.getImageData(0,0,W,H),d=id.data;
+/* the 20 cinematic filters: each is a real colour grade computed per pixel (saturation, gamma, contrast, split tone,
+   faded blacks), with optional bloom, vignette and film grain. Nothing is an overlay pretending to be a grade. */
+const PE_FILTERS={
+ cinema:{sat:.85,con:1.12,sh:[0,10,18],hi:[18,8,-8],vig:.25},
+ horror:{sat:.4,gam:1.14,con:1.3,sh:[-2,16,10],vig:.6,grain:.07,seed:3},
+ thriller:{sat:.6,con:1.3,gam:1.05,sh:[0,8,24],hi:[-6,4,12],vig:.35},
+ vintage:{sat:.7,con:1.05,sh:[18,10,0],hi:[14,6,-12],fade:.14,fc:[60,48,36],grain:.06,vig:.3,seed:5},
+ retro90s:{sat:1.25,con:1.1,sh:[22,0,30],hi:[24,14,-8]},
+ noir:{bw:1,con:1.32,gam:1.0,vig:.5,grain:.05,seed:9},
+ romantic:{sat:.9,sh:[14,0,8],hi:[24,10,6],fade:.1,fc:[30,12,18],bloom:.18},
+ cyberpunk:{sat:1.35,con:1.25,sh:[34,0,70],hi:[0,22,32],bloom:.25},
+ apocalypse:{sat:.25,con:.9,sh:[6,8,2],hi:[20,16,8],fade:.3,fc:[120,110,90],grain:.08,vig:.55,seed:11},
+ western:{sat:.55,con:1.2,gam:.9,sh:[40,22,6],hi:[26,14,-10],grain:.05,vig:.4,seed:13},
+ dreamcinema:{sat:.9,con:.95,sh:[10,6,16],hi:[18,14,20],fade:.18,fc:[30,24,40],bloom:.45,vig:.2},
+ coldblue:{sat:.8,con:1.05,sh:[0,22,44],hi:[-6,10,26]},
+ golden:{sat:1.15,con:1.1,sh:[24,14,-6],hi:[52,30,-14],bloom:.2},
+ darkfantasy:{sat:.85,gam:1.14,con:1.2,sh:[10,0,30],hi:[20,22,-4],vig:.6,bloom:.18},
+ mystery:{sat:.55,con:1.2,gam:1.12,sh:[6,8,20],hi:[-4,4,10],fade:.06,fc:[10,14,24],vig:.45},
+ action:{sat:1.4,con:1.35,sh:[-4,0,8],hi:[14,10,-4]},
+ oldmovie:{bw:1,con:1.1,sh:[44,28,10],hi:[24,14,-12],grain:.08,vig:.4,seed:17},
+ super8:{sat:.95,con:1.08,sh:[24,0,20],hi:[-10,22,0],bloom:.12,grain:.1,vig:.45,seed:19},
+ eerie:{sat:.35,con:1.2,gam:1.1,sh:[0,20,14],hi:[30,0,10],fade:.1,fc:[6,20,20],bloom:.1,vig:.4},
+ sunsetcinema:{sat:1.1,sh:[30,0,24],hi:[48,22,-10],bloom:.2,vig:.25}
+};
+const PE_CL=v=>v<0?0:v>1?1:v;
+function peGrade(x,W,H,F){
+ const id=x.getImageData(0,0,W,H),d=id.data,sat=F.sat==null?1:F.sat,gam=F.gam||1,con=F.con==null?1:F.con,
+  sh=F.sh||[0,0,0],hi=F.hi||[0,0,0],fade=F.fade||0,fc=F.fc||[0,0,0],gr=F.grain||0,rnd=mulberry32(F.seed||1);
+ for(let i=0;i<d.length;i+=4){
+  let r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,L=.299*r+.587*g+.114*b;
+  if(F.bw){r=g=b=L}else{r=PE_CL(L+(r-L)*sat);g=PE_CL(L+(g-L)*sat);b=PE_CL(L+(b-L)*sat)}
+  if(gam!==1){r=Math.pow(r,gam);g=Math.pow(g,gam);b=Math.pow(b,gam)}
+  r=PE_CL((r-.5)*con+.5);g=PE_CL((g-.5)*con+.5);b=PE_CL((b-.5)*con+.5);
+  L=PE_CL(.299*r+.587*g+.114*b);const sw=(1-L)*(1-L),hw=L*L;
+  r+=(sh[0]*sw+hi[0]*hw)/255;g+=(sh[1]*sw+hi[1]*hw)/255;b+=(sh[2]*sw+hi[2]*hw)/255;
+  if(fade){r=r*(1-fade)+fc[0]/255*fade;g=g*(1-fade)+fc[1]/255*fade;b=b*(1-fade)+fc[2]/255*fade}
+  if(gr){const n=(rnd()-.5)*gr;r+=n;g+=n;b+=n}
+  d[i]=PE_CL(r)*255;d[i+1]=PE_CL(g)*255;d[i+2]=PE_CL(b)*255}
+ x.putImageData(id,0,0);
+ if(F.bloom){const bl=peBlur(peBright(d,W,H,150,1),W,H,Math.max(2,Math.round(Math.min(W,H)/40)));
+  x.globalCompositeOperation='screen';x.globalAlpha=F.bloom;x.drawImage(bl,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+ if(F.vig)x.drawImage(peVig(W,H,F.vig),0,0)}
+/* the original three looks, unchanged */
+function peLegacy(x,W,H,kind){const id=x.getImageData(0,0,W,H),d=id.data;
  for(let i=0;i<d.length;i+=4){let r=d[i],g=d[i+1],b=d[i+2];const l=.299*r+.587*g+.114*b;
   if(kind==='bw'){r=g=b=l}
   else if(kind==='warm'){r+=22;g+=6;b-=18}
   else{r=l+(r-l)*1.15;g=l+(g-l)*1.15;b=l+(b-l)*1.15;r=(r-128)*1.06+128;g=(g-128)*1.06+128;b=(b-128)*1.06+128}
   d[i]=peClamp(r);d[i+1]=peClamp(g);d[i+2]=peClamp(b)}
- o.putImageData(id,0,0)}
+ x.putImageData(id,0,0)}
+/* s = strength 0..1: a straight blend between the untouched photo and the graded one */
+function peFilter(o,W,H,kind,s){if(s==null)s=1;if(s<=0)return;
+ const base=peCv(W,H);base.getContext('2d').drawImage(o.canvas,0,0,W,H);
+ const g=peCv(W,H),gx=g.getContext('2d');gx.drawImage(base,0,0);
+ if(PE_FILTERS[kind])peGrade(gx,W,H,PE_FILTERS[kind]);else peLegacy(gx,W,H,kind);
+ o.clearRect(0,0,W,H);
+ if(s>=1){o.drawImage(g,0,0);return}
+ o.globalAlpha=1;o.drawImage(base,0,0);o.globalAlpha=s;o.drawImage(g,0,0);o.globalAlpha=1}
 /* brightness, contrast, saturation (-100..100 each), applied after the filter */
 function peAdjust(o,W,H,a){if(!a.b&&!a.c&&!a.s)return;const id=o.getImageData(0,0,W,H),d=id.data;
  const bo=a.b*1.27,ct=a.c/100,cf=ct>=0?1+ct*1.5:1+ct,sf=1+a.s/100;
@@ -1402,19 +1460,19 @@ function peBuild(st,max){
  const k=Math.min(1,max/Math.max(g.cw,g.ch)),W=Math.max(1,Math.round(g.cw*k)),H=Math.max(1,Math.round(g.ch*k));
  const out=document.createElement('canvas');out.width=W;out.height=H;const o=out.getContext('2d');o.imageSmoothingQuality='high';
  o.drawImage(full,g.ox,g.oy,g.cw,g.ch,0,0,W,H);
- if(st.filter)peFilter(o,W,H,st.filter);
+ if(st.filter)peFilter(o,W,H,st.filter,(st.fs==null?100:st.fs)/100);
  if(st.mood)peMood(o,W,H,st.mood);
  if(st.adj)peAdjust(o,W,H,st.adj);
  return{canvas:out,geo:g,W,H};
 }
 /* the cached base used for the editor preview */
-function peBase(){const st=PE.peek?{...PE,mood:null}:PE;const key=[PE.rot,PE.ratio,PE.filter,PE.mood.id,PE.mood.amt,PE.adj.b,PE.adj.c,PE.adj.s,PE.src.width,PE.peek?'before':''].join('|');
+function peBase(){const st=PE.peek?{...PE,mood:null}:PE;const key=[PE.rot,PE.ratio,PE.filter,PE.fs,PE.mood.id,PE.mood.amt,PE.adj.b,PE.adj.c,PE.adj.s,PE.src.width,PE.peek?'before':''].join('|');
  if(!PE.cache||PE.cache.key!==key)PE.cache={key,...peBuild(st,720)};return PE.cache}
 /* one history for every tool: a step is one finished action (a stroke, a sticker, a crop, a filter, a colour, a text session...) */
 const PE_HIST={past:[],future:[]};
-function peState(){return JSON.stringify({rot:PE.rot,ratio:PE.ratio,filter:PE.filter,adj:PE.adj,mood:PE.mood,ops:PE.ops})}
+function peState(){return JSON.stringify({rot:PE.rot,ratio:PE.ratio,filter:PE.filter,fs:PE.fs,adj:PE.adj,mood:PE.mood,ops:PE.ops})}
 function peRecord(before){if(before===peState())return;PE_HIST.past.push(before);if(PE_HIST.past.length>80)PE_HIST.past.shift();PE_HIST.future=[]}
-function peApply(json){const st=JSON.parse(json);Object.assign(PE,{rot:st.rot,ratio:st.ratio,filter:st.filter,adj:st.adj||{b:0,c:0,s:0},mood:st.mood||{id:'',amt:100},ops:st.ops,sel:null,txGroup:null,cache:null})}
+function peApply(json){const st=JSON.parse(json);Object.assign(PE,{rot:st.rot,ratio:st.ratio,filter:st.filter,fs:st.fs==null?100:st.fs,adj:st.adj||{b:0,c:0,s:0},mood:st.mood||{id:'',amt:100},ops:st.ops,sel:null,txGroup:null,cache:null})}
 function peAct(fn){const before=peState();fn();peRecord(before);peSync()}
 /* the adjustment slider: one history step per session, committed by ✓ or when the user leaves the tool */
 let ADJ_BEFORE=null,ADJ_OPEN=null,MOOD_BEFORE=null,MOOD_OPEN=null;
@@ -1422,8 +1480,11 @@ let ADJ_BEFORE=null,ADJ_OPEN=null,MOOD_BEFORE=null,MOOD_OPEN=null;
 function moodDone(){if(MOOD_BEFORE===null)return;const b=MOOD_BEFORE;MOOD_BEFORE=null;peRecord(b)}
 function moodTouch(){if(MOOD_BEFORE===null)MOOD_BEFORE=peState()}
 function peAdjDone(){if(ADJ_BEFORE===null)return;const b=ADJ_BEFORE;ADJ_BEFORE=null;peRecord(b)}
-function peUndo(){peAdjDone();moodDone();const prev=PE_HIST.past.pop();if(prev===undefined)return;PE_HIST.future.push(peState());peApply(prev);fxEnd();peSync()}
-function peRedo(){peAdjDone();moodDone();const nx=PE_HIST.future.pop();if(nx===undefined)return;PE_HIST.past.push(peState());peApply(nx);fxEnd();peSync()}
+/* the filter strength slider: one step per drag, committed when the filter tab is left */
+let FS_BEFORE=null,FT_THUMB_KEY='';
+function fsDone(){if(FS_BEFORE===null)return;const b=FS_BEFORE;FS_BEFORE=null;peRecord(b)}
+function peUndo(){peAdjDone();moodDone();fsDone();const prev=PE_HIST.past.pop();if(prev===undefined)return;PE_HIST.future.push(peState());peApply(prev);fxEnd();peSync()}
+function peRedo(){peAdjDone();moodDone();fsDone();const nx=PE_HIST.future.pop();if(nx===undefined)return;PE_HIST.past.push(peState());peApply(nx);fxEnd();peSync()}
 /* preview geometry: the canvas is always the same size; the cropped photo is fitted inside it, so a new crop never resizes the screen */
 const PE_VIEW={W:720,H:900};
 function peVG(b){const sc=Math.min(PE_VIEW.W/b.W,PE_VIEW.H/b.H),w=b.W*sc,h=b.H*sc;
@@ -1465,8 +1526,13 @@ function peView(){if(!PE.src)return;const b=peBase(),cv=$('peCv'),v=peVG(b);
  x.drawImage(b.canvas,v.tx,v.ty,b.W*(v.sx/(b.W/b.geo.cw)),b.H*(v.sx/(b.W/b.geo.cw)));
  peDrawOps(x,b.geo,v.sx,v.tx,v.ty);placeBox()}
 let PE_THUMB_KEY='';
+/* one small preview per filter, made from the real photo (same crop and turn), at full strength */
+function peFilThumbs(){if(!PE.src)return;const key=[PE.rot,PE.ratio,PE.src.width].join('|');if(key===FT_THUMB_KEY)return;FT_THUMB_KEY=key;
+ document.querySelectorAll('.peFBtn').forEach(btn=>{const cv=btn.querySelector('canvas'),S=cv.width,x=cv.getContext('2d');
+  const src=peBuild({...PE,filter:btn.dataset.f,fs:100,mood:null,adj:null},120).canvas,w=src.width,h=src.height,sq=Math.min(w,h);
+  x.clearRect(0,0,S,S);x.drawImage(src,(w-sq)/2,(h-sq)/2,sq,sq,0,0,S,S)})}
 /* small previews of each atmosphere, made from the filtered photo without any atmosphere */
-function peMoodThumbs(){if(!PE.src)return;const key=[PE.rot,PE.ratio,PE.filter,PE.src.width].join('|');if(key===PE_THUMB_KEY)return;PE_THUMB_KEY=key;
+function peMoodThumbs(){if(!PE.src)return;const key=[PE.rot,PE.ratio,PE.filter,PE.fs,PE.src.width].join('|');if(key===PE_THUMB_KEY)return;PE_THUMB_KEY=key;
  const src=peBuild({...PE,mood:null,adj:null},120).canvas,w=src.width,h=src.height,sq=Math.min(w,h);
  document.querySelectorAll('.peMood').forEach(btn=>{const cv=btn.querySelector('canvas'),S=cv.width,t=document.createElement('canvas');t.width=S;t.height=S;const tc=t.getContext('2d');
   tc.drawImage(src,(w-sq)/2,(h-sq)/2,sq,sq,0,0,S,S);if(FX_KINDS[btn.dataset.mood])tc.drawImage(peFxCv({k:btn.dataset.mood,seed:7,i:.8},S,S),0,0);else peMood(tc,S,S,{id:btn.dataset.mood,amt:100});const x=cv.getContext('2d');x.clearRect(0,0,S,S);x.drawImage(t,0,0)})}
@@ -1474,6 +1540,7 @@ function peSync(){
  if(!$('peCP').hidden&&(!PE.open||!['draw','text','sticker'].includes(PE.tool))){pcClose();return}
  if(ADJ_BEFORE!==null&&(PE.tool!=='adjust'||(PE.mode||'main')!=='main'||!PE.open))peAdjDone();
  if(MOOD_BEFORE!==null&&(PE.tool!=='filter'||(PE.mode||'main')!=='main'||!PE.open||PE.ftab!=='mood'))moodDone();
+ if(FS_BEFORE!==null&&(PE.tool!=='filter'||(PE.mode||'main')!=='main'||!PE.open||PE.ftab==='mood'))fsDone();
  const mode=PE.mode||'main';$('pe1').dataset.mode=mode;
  $('peMainTop').hidden=mode!=='main';$('peFocusTop').hidden=mode!=='main'||!PE.open;$('peDrawTop').hidden=mode!=='draw';$('peTextTop').hidden=mode!=='text';
  if(mode==='main'&&PE.open){const tk={adjust:'peAdjust',crop:'peCrop',rotate:'peRot',filter:'peFilter',sticker:'peSticker'}[PE.tool];$('peFocusTitle').dataset.t=tk;$('peFocusTitle').textContent=T[lang][tk]||''}
@@ -1485,7 +1552,9 @@ function peSync(){
  const fm=mode==='main'&&PE.open&&PE.tool==='filter';
  const fxSel=fm&&PE.ftab==='mood'&&PE.sel&&PE.sel.t==='fx';$('peMoodAmtRow').hidden=!!fxSel;$('peFxCtl').hidden=!fxSel;
  if(fxSel){$('peFxI').value=Math.round((PE.sel.i==null?.7:PE.sel.i)*100);$('peFxIV').textContent=$('peFxI').value+'%';$('peFxO').value=Math.round((PE.sel.o==null?1:PE.sel.o)*100);$('peFxOV').textContent=$('peFxO').value+'%'}
- $('peFiltTabs').hidden=!fm;$('peFilt').hidden=!fm||PE.ftab==='mood';$('peMoodPane').hidden=!fm||PE.ftab!=='mood';
+ $('peFiltTabs').hidden=!fm;$('peFilt').hidden=!fm||PE.ftab==='mood';
+ $('peFStrRow').hidden=!(fm&&PE.ftab!=='mood'&&PE.filter);
+ if(fm&&PE.ftab!=='mood'){peFilThumbs();$('peFS').value=PE.fs;$('peFSV').textContent=PE.fs+'%'}$('peMoodPane').hidden=!fm||PE.ftab!=='mood';
  $('peFtF').setAttribute('aria-pressed',String(PE.ftab!=='mood'));$('peFtM').setAttribute('aria-pressed',String(PE.ftab==='mood'));
  if(fm&&PE.ftab==='mood'){peMoodThumbs();document.querySelectorAll('.peMood').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mood===PE.mood.id)));$('peMoodAmt').value=PE.mood.amt;$('peMoodAmtV').textContent=PE.mood.amt+'%'}
  $('peTools').hidden=mode!=='main';
@@ -1502,7 +1571,7 @@ function peSync(){
  $('peHint').textContent=hk?T[lang][hk]:'';$('peHint').hidden=!hk;
  peView();
 }
-function peFree(){if(PE.src&&PE.src.close)PE.src.close();MOOD_BEFORE=null;PE_THUMB_KEY='';PE_HIST.past=[];PE_HIST.future=[];Object.assign(PE,{src:null,rot:0,ratio:0,filter:'',adj:{b:0,c:0,s:0},mood:{id:'',amt:100},ftab:'filters',peek:false,open:false,ops:[],sel:null,txGroup:null,tool:'adjust',mode:'main',snap:null,cache:null});ADJ_BEFORE=null;$('peCap').value='';$('peTxt').value=''}
+function peFree(){if(PE.src&&PE.src.close)PE.src.close();MOOD_BEFORE=null;FS_BEFORE=null;FT_THUMB_KEY='';PE_THUMB_KEY='';PE_HIST.past=[];PE_HIST.future=[];Object.assign(PE,{src:null,rot:0,ratio:0,filter:'',fs:100,adj:{b:0,c:0,s:0},mood:{id:'',amt:100},ftab:'filters',peek:false,open:false,ops:[],sel:null,txGroup:null,tool:'adjust',mode:'main',snap:null,cache:null});ADJ_BEFORE=null;$('peCap').value='';$('peTxt').value=''}
 function peStep(n){for(const i of[0,1,2])$('pe'+i).hidden=i!==n;$('pedit').dataset.step=String(n);$('peMsg').hidden=true}
 function peFail(err){console.warn(err);const m=$('peMsg');m.textContent=T[lang].badPhoto;m.hidden=false}
 async function savePost(canvas,cap){
@@ -1566,7 +1635,12 @@ document.querySelectorAll('#peTools [data-tool]').forEach(b=>b.onclick=()=>{
  else{PE.mode=t==='draw'?'draw':'main';PE.open=t!=='draw';if(t==='adjust')ADJ_OPEN=JSON.stringify(PE.adj);ADJ_BEFORE=peState()}
  peSync()});
 document.querySelectorAll('#peRatio [data-r]').forEach(b=>b.onclick=()=>peAct(()=>{PE.ratio=Number(b.dataset.r)}));
+const PE_FILT_LIST=[['natural','Natural'],['warm','Warm'],['bw','B&amp;W'],['cinema','Cinema'],['horror','Horror'],['thriller','Thriller'],['vintage','Vintage Film'],['retro90s','Retro 90s'],['noir','Noir'],['romantic','Romantic'],['cyberpunk','Cyberpunk'],['apocalypse','Apocalypse'],['western','Western'],['dreamcinema','Dream Cinema'],['coldblue','Cold Blue'],['golden','Golden Film'],['darkfantasy','Dark Fantasy'],['mystery','Mystery'],['action','Action'],['oldmovie','Old Movie'],['super8','Super 8'],['eerie','Eerie'],['sunsetcinema','Sunset Cinema']];
+$('peFilt').innerHTML=PE_FILT_LIST.map(([k,n])=>'<button class="peFBtn" type="button" data-f="'+k+'"><canvas class="peFThumb" width="112" height="112" aria-hidden="true"></canvas><span>'+n+'</span></button>').join('');
 document.querySelectorAll('#peFilt [data-f]').forEach(b=>b.onclick=()=>peAct(()=>{PE.filter=PE.filter===b.dataset.f?'':b.dataset.f}));
+/* strength of the filter: 0 = untouched photo, 100 = full grade */
+const fsS=$('peFS');fsS.addEventListener('pointerdown',()=>{if(FS_BEFORE===null)FS_BEFORE=peState()});
+fsS.oninput=e=>{PE.fs=Number(e.target.value);$('peFSV').textContent=PE.fs+'%';peView()};
 /* draw screen: undo takes back the last stroke; save returns to the editor */
 $('peDrawSave').onclick=()=>{PE.mode='main';PE.tool='crop';PE.open=false;peSync()};
 $('peDrawX').onclick=()=>$('peDrawSave').click();
