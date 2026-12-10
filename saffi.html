@@ -667,7 +667,11 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
       <button class="peMood" type="button" data-mood="fog"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Fog</span></button>
       <button class="peMood" type="button" data-mood="glow"><canvas class="peMoodThumb" width="48" height="48" aria-hidden="true"></canvas><span>Glow</span></button>
      </div>
-     <div class="peMoodAmt"><span data-t="peStrength"></span><input type="range" class="peSlider" id="peMoodAmt" min="0" max="100" step="1" value="100" aria-label="Strength"><output id="peMoodAmtV">100%</output><button class="peMoodCmp" id="peMoodCmp" type="button" data-t="peCompare"></button></div>
+     <div class="peMoodAmt" id="peMoodAmtRow"><span data-t="peStrength"></span><input type="range" class="peSlider" id="peMoodAmt" min="0" max="100" step="1" value="100" aria-label="Strength"><output id="peMoodAmtV">100%</output><button class="peMoodCmp" id="peMoodCmp" type="button" data-t="peCompare"></button></div>
+     <div class="peFxCtl" id="peFxCtl" hidden>
+      <div class="peMoodAmt"><span data-t="peFxIntensity"></span><input type="range" class="peSlider" id="peFxI" min="0" max="100" step="1" value="70" aria-label="Intensity"><output id="peFxIV">70%</output></div>
+      <div class="peMoodAmt"><span data-t="peFxOpacity"></span><input type="range" class="peSlider" id="peFxO" min="0" max="100" step="1" value="100" aria-label="Opacity"><output id="peFxOV">100%</output><button class="peMoodCmp" id="peFxDel" type="button" data-t="peDel"></button></div>
+     </div>
      <div class="peAdjBtns"><button class="peAdjBtn" id="peMoodCancel" type="button" data-t="peCancel"></button><button class="peAdjBtn" id="peMoodReset" type="button" data-t="peAdjReset"></button><button class="peAdjBtn peAdjOk" id="peMoodApply" type="button" data-t="peApply"></button></div>
     </div>
     <input id="peTxt" class="field" maxlength="30" dir="auto" data-p="peTxtPh" data-for="text">
@@ -948,7 +952,7 @@ Object.assign(T.en,{peAdjust:'Adjust',peBright:'Brightness',peContrast:'Contrast
 Object.assign(T.it,{peAdjust:'Regola',peBright:'Luminosità',peContrast:'Contrasto',peSat:'Saturazione',peAdjReset:'Ripristina'});
 Object.assign(T.ar,{peApply:'تطبيق'});Object.assign(T.en,{peApply:'Apply'});Object.assign(T.it,{peApply:'Applica'});
 Object.assign(T.ar,{peAdjReset:'إعادة تعيين'});
-Object.assign(T.ar,{peFiltTab:'الفلاتر',peAtmos:'الأجواء',peStrength:'القوة',peCompare:'قبل'});Object.assign(T.en,{peFiltTab:'Filters',peAtmos:'Atmospheres',peStrength:'Strength',peCompare:'Before'});Object.assign(T.it,{peFiltTab:'Filtri',peAtmos:'Atmosfere',peStrength:'Intensità',peCompare:'Prima'});Object.assign(T.ar,{peCancel:'إلغاء'});
+Object.assign(T.ar,{peFiltTab:'الفلاتر',peAtmos:'الأجواء',peStrength:'القوة',peCompare:'قبل',peFxIntensity:'الشدة',peFxOpacity:'الشفافية',peHintFx:'اضغط تأثيرًا لإضافته فوق الصورة، ثم اسحبه أو غيّر حجمه أو دوّره'});Object.assign(T.en,{peFxIntensity:'Intensity',peFxOpacity:'Opacity',peHintFx:'Tap an effect to add it over the photo, then drag, resize or turn it',peFiltTab:'Filters',peAtmos:'Atmospheres',peStrength:'Strength',peCompare:'Before'});Object.assign(T.it,{peFiltTab:'Filtri',peAtmos:'Atmosfere',peStrength:'Intensità',peCompare:'Prima'});Object.assign(T.ar,{peCancel:'إلغاء'});
 Object.assign(T.ar,{peIdle:'اختر أداة للتعديل'});Object.assign(T.en,{peIdle:'Pick a tool to edit'});Object.assign(T.it,{peIdle:'Scegli uno strumento da modificare'});
 Object.assign(T.ar,{peRedo:'إعادة'});Object.assign(T.en,{peRedo:'Redo'});Object.assign(T.it,{peRedo:'Ripeti'});
 setLang(saved);
@@ -1236,7 +1240,7 @@ function peAdjust(o,W,H,a){if(!a.b&&!a.c&&!a.s)return;const id=o.getImageData(0,
 /* atmospheres (local, no AI): real layered effects drawn over the filtered photo. Each mood is built once per photo size
    and cached; the strength slider only changes how strongly the layers are blended in (linear). Every light, drop, streak
    or fog patch is a drawn layer; the photo's own pixels stay the base. */
-const PE_MOODS=['rain','night','dreamy','sunset','fog','glow'];
+const PE_MOODS=['night','dreamy'];
 const PE_MOOD_CACHE=new Map();
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const peClamp255=v=>v<0?0:v>255?255:v;
@@ -1264,19 +1268,6 @@ function peMoodLayers(d,W,H,id){
  const L=[],add=(c,op,al)=>L.push({c,op,al});
  let base=null;
  switch(id){
-  case 'rain':{
-   /* cool, slightly washed photo with a humid haze, then streaks and water drops */
-   base=peTonal(d,W,H,(r,g,b)=>{const l=.299*r+.587*g+.114*b;const R_=l+(r-l)*.55,G_=l+(g-l)*.55,B_=l+(b-l)*.55;return[peClamp255((R_-128)*.9+128)*.95,peClamp255((G_-128)*.9+128)*.98,peClamp255((B_-128)*.9+128)*1.03]});
-   add(peFill(W,H,'rgb(190,200,212)'),'source-over',.16);
-   add(peVig(W,H,.35),'source-over',1);
-   const s=peCv(W,H),x=s.getContext('2d');x.lineCap='round';
-   const n=Math.round(W*H/900);
-   for(let i=0;i<n;i++){const px=R()*W,py=R()*H,len=(.03+R()*.06)*H,al=.1+R()*.22;x.strokeStyle='rgba(225,235,245,'+al.toFixed(3)+')';x.lineWidth=(.5+R()*.8)*U;x.beginPath();x.moveTo(px,py);x.lineTo(px+len*.12,py+len);x.stroke()}
-   add(s,'source-over',1);
-   const dr=peCv(W,H),y=dr.getContext('2d'),nd=Math.round(W*H/11000);
-   for(let i=0;i<nd;i++){const px=R()*W,py=R()*H,r=(1.2+R()*2.2)*U;const g=y.createRadialGradient(px-r*.35,py-r*.35,r*.1,px,py,r);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.45,'rgba(225,238,250,.22)');g.addColorStop(1,'rgba(10,20,30,.4)');y.fillStyle=g;y.beginPath();y.arc(px,py,r,0,Math.PI*2);y.fill()}
-   add(dr,'source-over',1);
-   break}
   case 'night':{
    /* darker, bluer exposure, shadows pushed down, lights bloom, vignette and fine grain */
    base=peTonal(d,W,H,(r,g,b)=>{let R_=r*.5,G_=g*.66,B_=b*.95+30;const l=.299*R_+.587*G_+.114*B_;R_=l+(R_-l)*.9;G_=l+(G_-l)*.9;B_=l+(B_-l)*.9;const f=v=>peClamp255(255*Math.pow(peClamp255(v)/255,1.3));return[f(R_),f(G_),f(B_)]});
@@ -1297,36 +1288,6 @@ function peMoodLayers(d,W,H,id){
    for(let i=0;i<16;i++)peBlob(y,R()*W,H*(.1+R()*.9),W*(.22+R()*.3),'255,255,255',.55);
    add(f,'source-over',.3);
    break}
-  case 'sunset':{
-   /* warm grade, a sky gradient, a low sun with light rays and a warm bloom off the bright parts */
-   base=peTonal(d,W,H,(r,g,b)=>[peClamp255(r*1.06+8),peClamp255(g*.98+2),peClamp255(b*.84)]);
-   const sk=peCv(W,H),k=sk.getContext('2d'),gr=k.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgb(255,190,110)');gr.addColorStop(.55,'rgb(255,120,80)');gr.addColorStop(1,'rgb(200,60,100)');k.fillStyle=gr;k.fillRect(0,0,W,H);
-   add(sk,'overlay',.4);
-   const sx=W*.68,sy=H*.36,sr=Math.min(W,H)*.55;
-   const sn=peCv(W,H),q=sn.getContext('2d'),sg=q.createRadialGradient(sx,sy,0,sx,sy,sr);sg.addColorStop(0,'rgba(255,242,200,1)');sg.addColorStop(.18,'rgba(255,200,120,.7)');sg.addColorStop(1,'rgba(255,120,60,0)');q.fillStyle=sg;q.fillRect(0,0,W,H);
-   add(sn,'screen',.6);
-   const rays=peCv(W,H),ry=rays.getContext('2d'),len=Math.hypot(W,H)*1.1,a0=R()*Math.PI*2;
-   for(let i=0;i<18;i++){const a=a0+i/18*Math.PI*2+(R()-.5)*.08,w=.035+R()*.06;const rg=ry.createLinearGradient(sx,sy,sx+Math.cos(a)*len*.6,sy+Math.sin(a)*len*.6);rg.addColorStop(0,'rgba(255,230,170,.75)');rg.addColorStop(1,'rgba(255,200,120,0)');ry.fillStyle=rg;ry.beginPath();ry.moveTo(sx,sy);ry.lineTo(sx+Math.cos(a-w)*len,sy+Math.sin(a-w)*len);ry.lineTo(sx+Math.cos(a+w)*len,sy+Math.sin(a+w)*len);ry.closePath();ry.fill()}
-   add(rays,'screen',.22);
-   add(peBlur(peBright(d,W,H,pb(.85),.6),W,H,14),'screen',.35);
-   break}
-  case 'fog':{
-   /* lower contrast, a grey-white veil, soft cloud banks and a ground fog near the bottom */
-   base=peTonal(d,W,H,(r,g,b)=>{const l=.299*r+.587*g+.114*b;return[peClamp255((l+(r-l)*.6-128)*.6+124),peClamp255((l+(g-l)*.6-128)*.6+124),peClamp255((l+(b-l)*.6-128)*.6+127)]});
-   add(peFill(W,H,'rgb(206,212,220)'),'source-over',.12);
-   const f=peCv(W,H),y=f.getContext('2d');
-   for(let i=0;i<12;i++)peBlob(y,R()*W,H*(.3+R()*.8),W*(.25+R()*.3),'255,255,255',.22);
-   add(f,'source-over',.4);
-   const gb=peCv(W,H),z=gb.getContext('2d'),gg=z.createLinearGradient(0,H*.5,0,H);gg.addColorStop(0,'rgba(255,255,255,0)');gg.addColorStop(1,'rgba(240,244,248,1)');z.fillStyle=gg;z.fillRect(0,0,W,H);
-   add(gb,'source-over',.2);
-   break}
-  case 'glow':{
-   /* only the bright areas bloom: three halos of different reach; the dark parts are left as they are */
-   const bp=peBright(d,W,H,pb(.72),1.1);
-   add(peBlur(bp,W,H,4),'screen',.9);
-   add(peBlur(bp,W,H,14),'screen',.7);
-   add(peBlur(bp,W,H,40),'screen',.5);
-   break}
   default:break
  }
  return{base,L}
@@ -1341,6 +1302,30 @@ function peMood(o,W,H,m){
  if(E.base){o.globalCompositeOperation='source-over';o.globalAlpha=a;o.drawImage(E.base,0,0)}
  for(const l of E.L){o.globalCompositeOperation=l.op;o.globalAlpha=Math.min(1,l.al*a);o.drawImage(l.c,0,0)}
  o.restore()}
+/* movable effects: each is drawn into its own transparent patch (kind, seed, intensity), then placed, turned and faded like a sticker */
+const FX_KINDS={rain:{a:1.25},sunset:{a:1},fog:{a:.55},glow:{a:1}};
+const FX_CACHE=new Map();
+function peFxCv(op,pw,ph){
+ const i=Math.max(0,Math.min(1,op.i==null?.7:op.i)),key=[op.k,op.seed,pw,ph,Math.round(i*20)].join('|');
+ let c=FX_CACHE.get(key);if(c)return c;
+ c=peCv(pw,ph);const x=c.getContext('2d'),R=mulberry32(op.seed||1),U=Math.max(pw,ph)/900,cx=pw/2,cy=ph/2;
+ const f=v=>v.toFixed(3);
+ switch(op.k){
+  case 'rain':{x.lineCap='round';
+   for(let j=0,n=Math.round(pw*ph/900*(.4+i));j<n;j++){const px=R()*pw,py=R()*ph,len=(.03+R()*.06)*ph,al=(.1+R()*.22)*i;x.strokeStyle='rgba(225,235,245,'+f(al)+')';x.lineWidth=(.5+R()*.8)*U;x.beginPath();x.moveTo(px,py);x.lineTo(px+len*.12,py+len);x.stroke()}
+   for(let j=0,n=Math.round(pw*ph/11000*(.4+i));j<n;j++){const px=R()*pw,py=R()*ph,r=(1.2+R()*2.2)*U;const g=x.createRadialGradient(px-r*.35,py-r*.35,r*.1,px,py,r);g.addColorStop(0,'rgba(255,255,255,'+f(.9*i)+')');g.addColorStop(.45,'rgba(225,238,250,'+f(.22*i)+')');g.addColorStop(1,'rgba(10,20,30,'+f(.4*i)+')');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill()}
+   break}
+  case 'sunset':{const sr=Math.hypot(pw,ph)/2,g=x.createRadialGradient(cx,cy,0,cx,cy,sr*.8);g.addColorStop(0,'rgba(255,242,200,'+f(.95*i)+')');g.addColorStop(.2,'rgba(255,200,120,'+f(.5*i)+')');g.addColorStop(1,'rgba(255,120,60,0)');x.fillStyle=g;x.fillRect(0,0,pw,ph);
+   const len=sr*1.6,a0=R()*Math.PI*2;
+   for(let j=0;j<16;j++){const a=a0+j/16*Math.PI*2+(R()-.5)*.08,w=.04+R()*.06,rg=x.createLinearGradient(cx,cy,cx+Math.cos(a)*len*.6,cy+Math.sin(a)*len*.6);rg.addColorStop(0,'rgba(255,230,170,'+f(.6*i)+')');rg.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=rg;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a-w)*len,cy+Math.sin(a-w)*len);x.lineTo(cx+Math.cos(a+w)*len,cy+Math.sin(a+w)*len);x.closePath();x.fill()}
+   break}
+  case 'glow':{const r=Math.max(pw,ph)/2,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(255,250,235,'+f(.95*i)+')');g.addColorStop(.3,'rgba(255,235,190,'+f(.45*i)+')');g.addColorStop(1,'rgba(255,220,160,0)');x.fillStyle=g;x.fillRect(0,0,pw,ph);break}
+  case 'fog':{for(let j=0;j<14;j++)peBlob(x,cx+(R()-.5)*pw*.8,cy+(R()-.5)*ph*.7,pw*(.22+R()*.2),'255,255,255',.5*i);break}
+  default:break
+ }
+ /* fade the patch out towards its edges so it never shows a hard border */
+ x.globalCompositeOperation='destination-in';const m=x.createRadialGradient(cx,cy,Math.min(pw,ph)*.15,cx,cy,Math.max(pw,ph)/2);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.6,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=m;x.fillRect(0,0,pw,ph);x.globalCompositeOperation='source-over';
+ if(FX_CACHE.size>=24)FX_CACHE.delete(FX_CACHE.keys().next().value);FX_CACHE.set(key,c);return c}
 /* crop, turn and filter only (no drawings) */
 function peBuild(st,max){
  const s=PE.src,g=peGeo(st);
@@ -1370,8 +1355,8 @@ let ADJ_BEFORE=null,ADJ_OPEN=null,MOOD_BEFORE=null,MOOD_OPEN=null;
 function moodDone(){if(MOOD_BEFORE===null)return;const b=MOOD_BEFORE;MOOD_BEFORE=null;peRecord(b)}
 function moodTouch(){if(MOOD_BEFORE===null)MOOD_BEFORE=peState()}
 function peAdjDone(){if(ADJ_BEFORE===null)return;const b=ADJ_BEFORE;ADJ_BEFORE=null;peRecord(b)}
-function peUndo(){peAdjDone();moodDone();const prev=PE_HIST.past.pop();if(prev===undefined)return;PE_HIST.future.push(peState());peApply(prev);peSync()}
-function peRedo(){peAdjDone();moodDone();const nx=PE_HIST.future.pop();if(nx===undefined)return;PE_HIST.past.push(peState());peApply(nx);peSync()}
+function peUndo(){peAdjDone();moodDone();const prev=PE_HIST.past.pop();if(prev===undefined)return;PE_HIST.future.push(peState());peApply(prev);fxEnd();peSync()}
+function peRedo(){peAdjDone();moodDone();const nx=PE_HIST.future.pop();if(nx===undefined)return;PE_HIST.past.push(peState());peApply(nx);fxEnd();peSync()}
 /* preview geometry: the canvas is always the same size; the cropped photo is fitted inside it, so a new crop never resizes the screen */
 const PE_VIEW={W:720,H:900};
 function peVG(b){const sc=Math.min(PE_VIEW.W/b.W,PE_VIEW.H/b.H),w=b.W*sc,h=b.H*sc;
@@ -1387,6 +1372,7 @@ function peDrawOps(o,g,sx,tx,ty){const U=Math.max(g.fw,g.fh);
   else if(op.t==='text'){const fs=Math.max(4,op.s*U*sx);o.save();o.translate(X(op.x),Y(op.y));o.rotate(op.r||0);
    o.textAlign='center';o.textBaseline='middle';o.font='bold '+fs+'px system-ui,sans-serif';o.fillStyle=op.c;
    o.shadowColor='rgba(0,0,0,.45)';o.shadowBlur=fs*.12;o.fillText(op.v,0,0);o.restore()}
+  else if(op.t==='fx'){const w=op.s*U*sx,h=w*op.a,cv=peFxCv(op,Math.max(2,Math.round(w)),Math.max(2,Math.round(h)));o.save();o.translate(X(op.x),Y(op.y));o.rotate(op.r||0);o.globalAlpha=op.o==null?1:op.o;o.drawImage(cv,-w/2,-h/2,w,h);o.restore()}
   else{const fs=Math.max(4,op.s*U*sx);o.textAlign='center';o.textBaseline='middle';
    o.font=fs+'px "Apple Color Emoji","Segoe UI Emoji",sans-serif';o.fillText(op.v,X(op.x),Y(op.y))}
  }
@@ -1398,11 +1384,13 @@ function peRender(max,plain){
 }
 const peM=document.createElement('canvas').getContext('2d');
 /* centre and size of a text item in display pixels */
-function peBoxOf(op){const b=peBase(),g=b.geo,v=peVG(b),U=Math.max(g.fw,g.fh),fs=Math.max(4,op.s*U*v.sx);
+function peBoxOf(op){const b=peBase(),g=b.geo,v=peVG(b),U=Math.max(g.fw,g.fh);
+ if(op.t==='fx'){const k=$('peCv').getBoundingClientRect().width/PE_VIEW.W,w=op.s*U*v.sx;return{cx:((op.x*g.fw-g.ox)*v.sx+v.tx)*k,cy:((op.y*g.fh-g.oy)*v.sx+v.ty)*k,w:w*k,h:w*op.a*k}}
+ const fs=Math.max(4,op.s*U*v.sx);
  peM.font='bold '+fs+'px system-ui,sans-serif';const w=peM.measureText(op.v).width+fs*.4,h=fs*1.3;
  const k=$('peCv').getBoundingClientRect().width/PE_VIEW.W;
  return{cx:((op.x*g.fw-g.ox)*v.sx+v.tx)*k,cy:((op.y*g.fh-g.oy)*v.sx+v.ty)*k,w:w*k,h:h*k}}
-function placeBox(){const box=$('peBox'),on=PE.tool==='text'&&PE.sel&&PE.src;box.hidden=!on;if(!on)return;
+function placeBox(){const box=$('peBox'),on=PE.src&&PE.sel&&(PE.sel.t==='fx'?(PE.tool==='filter'&&PE.open&&PE.ftab==='mood'):(PE.tool==='text'&&PE.sel.t==='text'));box.hidden=!on;if(!on)return;
  const d=peBoxOf(PE.sel);box.style.width=d.w+'px';box.style.height=d.h+'px';box.style.left=(d.cx-d.w/2)+'px';box.style.top=(d.cy-d.h/2)+'px';box.style.transform='rotate('+(PE.sel.r||0)+'rad)'}
 function peView(){if(!PE.src)return;const b=peBase(),cv=$('peCv'),v=peVG(b);
  if(cv.width!==PE_VIEW.W)cv.width=PE_VIEW.W;if(cv.height!==PE_VIEW.H)cv.height=PE_VIEW.H;
@@ -1414,7 +1402,7 @@ let PE_THUMB_KEY='';
 function peMoodThumbs(){if(!PE.src)return;const key=[PE.rot,PE.ratio,PE.filter,PE.src.width].join('|');if(key===PE_THUMB_KEY)return;PE_THUMB_KEY=key;
  const src=peBuild({...PE,mood:null,adj:null},120).canvas,w=src.width,h=src.height,sq=Math.min(w,h);
  document.querySelectorAll('.peMood').forEach(btn=>{const cv=btn.querySelector('canvas'),S=cv.width,t=document.createElement('canvas');t.width=S;t.height=S;const tc=t.getContext('2d');
-  tc.drawImage(src,(w-sq)/2,(h-sq)/2,sq,sq,0,0,S,S);peMood(tc,S,S,{id:btn.dataset.mood,amt:100});const x=cv.getContext('2d');x.clearRect(0,0,S,S);x.drawImage(t,0,0)})}
+  tc.drawImage(src,(w-sq)/2,(h-sq)/2,sq,sq,0,0,S,S);if(FX_KINDS[btn.dataset.mood])tc.drawImage(peFxCv({k:btn.dataset.mood,seed:7,i:.8},S,S),0,0);else peMood(tc,S,S,{id:btn.dataset.mood,amt:100});const x=cv.getContext('2d');x.clearRect(0,0,S,S);x.drawImage(t,0,0)})}
 function peSync(){
  if(ADJ_BEFORE!==null&&(PE.tool!=='adjust'||(PE.mode||'main')!=='main'||!PE.open))peAdjDone();
  if(MOOD_BEFORE!==null&&(PE.tool!=='filter'||(PE.mode||'main')!=='main'||!PE.open||PE.ftab!=='mood'))moodDone();
@@ -1427,6 +1415,8 @@ function peSync(){
  $('peIdle').hidden=mode!=='main'||PE.open;
  for(const k of['b','c','s']){$('peS_'+k).value=PE.adj[k];$('peV_'+k).textContent=sgn(PE.adj[k])}
  const fm=mode==='main'&&PE.open&&PE.tool==='filter';
+ const fxSel=fm&&PE.ftab==='mood'&&PE.sel&&PE.sel.t==='fx';$('peMoodAmtRow').hidden=!!fxSel;$('peFxCtl').hidden=!fxSel;
+ if(fxSel){$('peFxI').value=Math.round((PE.sel.i==null?.7:PE.sel.i)*100);$('peFxIV').textContent=$('peFxI').value+'%';$('peFxO').value=Math.round((PE.sel.o==null?1:PE.sel.o)*100);$('peFxOV').textContent=$('peFxO').value+'%'}
  $('peFiltTabs').hidden=!fm;$('peFilt').hidden=!fm||PE.ftab==='mood';$('peMoodPane').hidden=!fm||PE.ftab!=='mood';
  $('peFtF').setAttribute('aria-pressed',String(PE.ftab!=='mood'));$('peFtM').setAttribute('aria-pressed',String(PE.ftab==='mood'));
  if(fm&&PE.ftab==='mood'){peMoodThumbs();document.querySelectorAll('.peMood').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mood===PE.mood.id)));$('peMoodAmt').value=PE.mood.amt;$('peMoodAmtV').textContent=PE.mood.amt+'%'}
@@ -1439,7 +1429,7 @@ function peSync(){
  $('peUndoG').disabled=!PE_HIST.past.length;$('peRedoG').disabled=!PE_HIST.future.length;
  $('peDel').disabled=!PE.sel;peRulPaint();
  const inp=$('peTxt'),want=PE.sel?PE.sel.v:'';if(inp.value!==want)inp.value=want;
- const hk=mode==='main'&&PE.open?{draw:'peHintDraw',text:'peHintText',sticker:'peHintSticker'}[PE.tool]:'';
+ const hk=mode==='main'&&PE.open?{draw:'peHintDraw',text:'peHintText',sticker:'peHintSticker',filter:PE.ftab==='mood'?'peHintFx':''}[PE.tool]:'';
  $('peHint').textContent=hk?T[lang][hk]:'';$('peHint').hidden=!hk;
  peView();
 }
@@ -1481,13 +1471,13 @@ $('peTxtOk').onclick=()=>{PE.sel=null;PE.txGroup=null;PE.mode='main';PE.tool='cr
 /* turning maps the items too, so they stay on the same part of the photo; text turns with the photo */
 function peTurn(d){PE.rot=(PE.rot+(d>0?1:3))%4;
  const m=d>0?([x,y])=>[1-y,x]:([x,y])=>[y,1-x];
- PE.ops.forEach(o=>{if(o.p)o.p=o.p.map(m);else{[o.x,o.y]=m([o.x,o.y]);if(o.t==='text')o.r=(o.r||0)+(d>0?Math.PI/2:-Math.PI/2)}});peSync()}
+ PE.ops.forEach(o=>{if(o.p)o.p=o.p.map(m);else{[o.x,o.y]=m([o.x,o.y]);if(o.t==='text'||o.t==='fx')o.r=(o.r||0)+(d>0?Math.PI/2:-Math.PI/2)}});peSync()}
 $('peRotR').onclick=()=>peAct(()=>peTurn(1));
 $('peRotL').onclick=()=>peAct(()=>peTurn(-1));
 /* filter tabs: الفلاتر keeps the existing chips; الأجواء opens the atmosphere panel */
-$('peFtF').onclick=()=>{moodDone();PE.ftab='filters';peSync()};
+$('peFtF').onclick=()=>{moodDone();PE.ftab='filters';if(PE.sel&&PE.sel.t==='fx')PE.sel=null;peSync()};
 $('peFtM').onclick=()=>{if(PE.ftab!=='mood'){PE.ftab='mood';MOOD_OPEN=JSON.stringify(PE.mood);MOOD_BEFORE=peState()}peSync()};
-document.querySelectorAll('.peMood').forEach(b=>b.onclick=()=>{moodTouch();PE.mood={...PE.mood,id:PE.mood.id===b.dataset.mood?'':b.dataset.mood};peSync()});
+document.querySelectorAll('.peMood').forEach(b=>b.onclick=()=>{if(FX_KINDS[b.dataset.mood]){peFxAdd(b.dataset.mood);return}moodTouch();PE.mood={...PE.mood,id:PE.mood.id===b.dataset.mood?'':b.dataset.mood};peSync()});
 $('peMoodAmt').addEventListener('pointerdown',()=>moodTouch());
 $('peMoodAmt').oninput=e=>{PE.mood={...PE.mood,amt:Number(e.target.value)};$('peMoodAmtV').textContent=PE.mood.amt+'%';peView()};
 /* compare: hold to see the photo without the atmosphere (not saved, not published) */
@@ -1518,6 +1508,21 @@ $('peTxt').oninput=()=>{
  else if(!v){PE.ops=PE.ops.filter(o=>o!==PE.sel);PE.sel=null;PE.txGroup=null;peRecord(before)}
  else{PE.sel.v=v;if(PE.txGroup!==PE.sel){PE.txGroup=PE.sel;peRecord(before)}}
  peSync()};
+/* a movable effect is its own history step: commit a pending atmosphere step first, then re-arm the atmosphere snapshot */
+function fxBegin(){moodDone()}
+function fxEnd(){if(PE.ftab==='mood'&&PE.open)MOOD_BEFORE=peState()}
+/* movable effects: a tap adds one over the visible photo, selected; its sliders set intensity and opacity, one history step each */
+function peFxAdd(k){const g=peBase().geo,U=Math.max(g.fw,g.fh);
+ const op={t:'fx',k,a:FX_KINDS[k].a,x:(g.ox+g.cw/2)/g.fw,y:(g.oy+g.ch/2)/g.fh,s:Math.max(g.cw,g.ch)*.6/U,r:0,o:1,i:{rain:.7,sunset:.5,fog:.7,glow:.6}[k],seed:1+Math.floor(Math.random()*1e6)};
+ fxBegin();peAct(()=>{PE.ops.push(op);PE.sel=op});fxEnd();peSync()}
+let FX_BEFORE=null;
+const fxTouch=()=>{fxBegin();if(FX_BEFORE===null)FX_BEFORE=peState()};
+const fxDone=()=>{if(FX_BEFORE===null)return;const b=FX_BEFORE;FX_BEFORE=null;peRecord(b);fxEnd();peSync()};
+for(const [id,key,out] of[['peFxI','i','peFxIV'],['peFxO','o','peFxOV']]){const sl=$(id);
+ sl.addEventListener('pointerdown',fxTouch);
+ sl.addEventListener('input',e=>{fxTouch();if(!PE.sel||PE.sel.t!=='fx')return;PE.sel[key]=Number(e.target.value)/100;$(out).textContent=e.target.value+'%';peView()});
+ sl.addEventListener('change',fxDone)}
+$('peFxDel').onclick=()=>$('peDel').click();
 const peBox=$('peBox');let peDrag=null;
 const peCvEl=$('peCv');
 const peCenter=()=>{const r=peCvEl.getBoundingClientRect(),d=peBoxOf(PE.sel);return{x:r.left+d.cx,y:r.top+d.cy}};
@@ -1526,12 +1531,13 @@ peBox.onpointerdown=e=>{if(!PE.sel)return;peBox.setPointerCapture(e.pointerId);c
  else if(h==='peRotH')peDrag={m:'rot',c,a0:Math.atan2(e.clientY-c.y,e.clientX-c.x),r0:PE.sel.r||0};
  else peDrag={m:'move',x0:e.clientX,y0:e.clientY,ox:PE.sel.x,oy:PE.sel.y};
  peDrag.before=before;e.preventDefault()};
-peBox.onpointermove=e=>{if(!peDrag||!PE.sel)return;const b=peBase(),g=b.geo,v=peVG(b),r=peCvEl.getBoundingClientRect(),kv=PE_VIEW.W/r.width;
- if(peDrag.m==='scale'){const d=Math.hypot(e.clientX-peDrag.c.x,e.clientY-peDrag.c.y);PE.sel.s=Math.min(.3,Math.max(.01,peDrag.s0*Math.max(d,4)/Math.max(peDrag.d0,4)))}
+function peDragMove(e){if(!peDrag||!PE.sel)return;const b=peBase(),g=b.geo,v=peVG(b),r=peCvEl.getBoundingClientRect(),kv=PE_VIEW.W/r.width;
+ if(peDrag.m==='scale'){const d=Math.hypot(e.clientX-peDrag.c.x,e.clientY-peDrag.c.y),cap=PE.sel.t==='fx'?2:.3;PE.sel.s=Math.min(cap,Math.max(.01,peDrag.s0*Math.max(d,4)/Math.max(peDrag.d0,4)))}
  else if(peDrag.m==='rot'){PE.sel.r=peDrag.r0+Math.atan2(e.clientY-peDrag.c.y,e.clientX-peDrag.c.x)-peDrag.a0}
  else{PE.sel.x=peDrag.ox+(e.clientX-peDrag.x0)*kv/v.sx/g.fw;PE.sel.y=peDrag.oy+(e.clientY-peDrag.y0)*kv/v.sx/g.fh}
- peView()};
-peBox.onpointerup=peBox.onpointercancel=()=>{if(peDrag)peRecord(peDrag.before);peDrag=null;peSync()};
+ peView()}
+function peDragEnd(){if(peDrag){peRecord(peDrag.before);fxEnd()}peDrag=null;peSync()}
+peBox.onpointermove=peDragMove;peBox.onpointerup=peBox.onpointercancel=peDragEnd;
 /* canvas: drag to draw, tap to place a sticker, tap to select or clear a text */
 function peFull(e){const b=peBase(),g=b.geo,v=peVG(b),r=peCvEl.getBoundingClientRect();
  const px=(e.clientX-r.left)*PE_VIEW.W/r.width,py=(e.clientY-r.top)*PE_VIEW.H/r.height;
@@ -1540,15 +1546,23 @@ function peHitText(e){const r=peCvEl.getBoundingClientRect(),px=e.clientX-r.left
  for(const op of [...PE.ops].reverse()){if(op.t!=='text')continue;const d=peBoxOf(op);
   if(Math.abs(px-d.cx)<=d.w/2&&Math.abs(py-d.cy)<=d.h/2)return op}
  return null}
+function peHitFx(e){const b=peBase(),g=b.geo,v=peVG(b),r=peCvEl.getBoundingClientRect(),U=Math.max(g.fw,g.fh);
+ const px=(e.clientX-r.left)*PE_VIEW.W/r.width,py=(e.clientY-r.top)*PE_VIEW.H/r.height;
+ for(const op of [...PE.ops].reverse()){if(op.t!=='fx')continue;
+  const cx=(op.x*g.fw-g.ox)*v.sx+v.tx,cy=(op.y*g.fh-g.oy)*v.sx+v.ty,w=op.s*U*v.sx,h=w*op.a,a=-(op.r||0);
+  const dx=px-cx,dy=py-cy,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);
+  if(Math.abs(lx)<=w/2&&Math.abs(ly)<=h/2)return op}
+ return null}
 let peStroke=null,peStrokeBefore='';
 peCvEl.onpointerdown=e=>{
  if(!PE.src)return;const t=PE.tool;
+ if(t==='filter'){if(!PE.open||PE.ftab!=='mood')return;const op=peHitFx(e);PE.sel=op;if(op){fxBegin();peCvEl.setPointerCapture(e.pointerId);peDrag={m:'move',x0:e.clientX,y0:e.clientY,ox:op.x,oy:op.y,before:peState()}}peSync();return}
  if(t==='text'){PE.sel=peHitText(e);PE.txGroup=null;if(PE.sel)PE.sizeVal=Math.max(1,Math.min(100,(PE.sel.s-.012)/.12*100));peSync();return}
  if(t==='draw'){peCvEl.setPointerCapture(e.pointerId);peStroke={t:'draw',c:PE.color,s:peSz('draw'),p:[peFull(e)]};peStrokeBefore=peState();PE.ops.push(peStroke);peSync()}
  else if(t==='sticker'){if(!PE.sticker)return;const [x,y]=peFull(e);peAct(()=>{PE.ops.push({t:'sticker',c:PE.color,s:peSz('sticker'),v:PE.sticker,x,y})})}
 };
-peCvEl.onpointermove=e=>{if(peStroke){peStroke.p.push(peFull(e));peView()}};
-peCvEl.onpointerup=peCvEl.onpointercancel=()=>{if(peStroke){peRecord(peStrokeBefore);peStroke=null;peSync()}};
+peCvEl.onpointermove=e=>{if(peDrag){peDragMove(e);return}if(peStroke){peStroke.p.push(peFull(e));peView()}};
+peCvEl.onpointerup=peCvEl.onpointercancel=()=>{if(peDrag){peDragEnd();return}if(peStroke){peRecord(peStrokeBefore);peStroke=null;peSync()}};
 /* steps */
 $('addPost').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;postNote('');
