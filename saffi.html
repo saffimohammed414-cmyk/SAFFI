@@ -544,6 +544,23 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 /* colour picker: a small sheet over the lower panel, quick colours stay in their row */
 .peSwPlus{color:#fff;font:600 20px/1 system-ui,sans-serif;text-shadow:0 0 3px rgba(0,0,0,.8);border:2px solid #fff!important}
 .peSwPlus[aria-pressed="true"]{outline:3px solid #fff;outline-offset:2px}
+/* draw dock: one dark panel with the quick colours and the brush size (draw only; text and stickers keep their look) */
+#pe1 .peBrushIco{display:none}
+#pe1[data-mode="draw"] .peStyle{display:grid;direction:ltr;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;row-gap:12px;width:100%;max-width:400px;box-sizing:border-box;padding:12px 14px;border-radius:24px;background:rgba(18,18,20,.82);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#pe1[data-mode="draw"] #peColors{grid-column:1/-1;grid-row:1;display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:0;width:100%}
+#pe1[data-mode="draw"] .peSwatch{width:30px;height:30px;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+#pe1[data-mode="draw"] .peSwatch[aria-pressed="true"]{outline:0;box-shadow:0 0 0 2px #121214,0 0 0 3.5px #fff}
+#pe1[data-mode="draw"] .peSwPlus{order:-1;position:relative;z-index:0;isolation:isolate;border:0!important;color:#fff;font:500 18px/1 system-ui,sans-serif;text-shadow:none;background:conic-gradient(#ff3b30,#ffcc00,#34c759,#00c7be,#0a84ff,#af52de,#ff2d55,#ff3b30)}
+#pe1[data-mode="draw"] .peSwPlus::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#16161a;z-index:-1}
+#pe1[data-mode="draw"] .peSwPlus[aria-pressed="true"]{outline:0;box-shadow:0 0 0 2px #121214,0 0 0 3.5px #fff}
+#pe1[data-mode="draw"] .peSwPlus[aria-pressed="true"]::before{background:var(--cur,#16161a)}
+#pe1[data-mode="draw"] .peBrushIco{display:flex;grid-column:1;grid-row:2;width:30px;height:30px;align-items:center;justify-content:center;color:#fff;opacity:.85}
+#pe1[data-mode="draw"] .peBrushIco svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pe1[data-mode="draw"] .peRuler{grid-column:2;grid-row:2;justify-self:start;position:relative;width:calc(100% - 64px);max-width:none;height:36px;margin:0;padding:0;border:0;border-radius:0;background:none;overflow:visible;direction:ltr;cursor:pointer}
+#pe1[data-mode="draw"] .peRuler::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:rgba(255,255,255,.22);pointer-events:none}
+#pe1[data-mode="draw"] .peRulFill{top:50%;bottom:auto;height:4px;margin-top:-2px;border-radius:2px;background:#fff;opacity:1}
+#pe1[data-mode="draw"] .peRuler::after{content:"";position:absolute;top:50%;left:var(--v,40%);width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none}
+#pe1[data-mode="draw"] .peRulVal{inset:auto;left:calc(100% + 12px);top:50%;transform:translateY(-50%);width:52px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:rgba(255,255,255,.1);font-size:14px;font-variant-numeric:tabular-nums;pointer-events:none}
 .peCP{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:400px;box-sizing:border-box;z-index:40;background:#141416;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:10px 14px 12px;display:grid;gap:8px;justify-items:center;box-shadow:0 12px 30px rgba(0,0,0,.6);touch-action:none}
 .peCP[hidden]{display:none!important}
 .peCPTop{display:flex;align-items:center;gap:10px;width:100%;direction:ltr}
@@ -712,7 +729,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
     <input id="peTxt" class="field" maxlength="30" dir="auto" data-p="peTxtPh" data-for="text">
     <div class="pechips" id="peStickers" data-for="sticker"></div>
     <p id="peHint" class="pelabel" data-for="draw text sticker"></p>
-    <div class="peStyle" data-for="draw text sticker"><div class="pechips" id="peColors"></div><div class="peRuler" id="peRuler" role="slider" aria-label="Size" aria-valuemin="1" aria-valuemax="100"><span class="peRulFill" id="peRulFill"></span><span class="peRulVal" id="peRulVal"></span></div></div>
+    <div class="peStyle" data-for="draw text sticker"><div class="pechips" id="peColors"></div><span class="peBrushIco" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-1.5 4-4a2.1 2.1 0 0 0-3-3l-4 4L12 7"/><path d="M5 22c1.5-.5 2.5-1.5 3-3"/></svg></span><div class="peRuler" id="peRuler" role="slider" aria-label="Size" aria-valuemin="1" aria-valuemax="100"><span class="peRulFill" id="peRulFill"></span><span class="peRulVal" id="peRulVal"></span></div></div>
     <div class="peCP" id="peCP" hidden role="dialog" aria-label="Color">
      <div class="peCPTop"><span class="peCPChip" id="peCPChip"></span><input class="peCPHex" id="peCPHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX"><button class="peCPDone" id="peCPDone" type="button" aria-label="OK">&#10003;</button></div>
      <div class="peCPWheel" id="peCPWheel"><div class="peCPRing"></div><div class="peCPSq" id="peCPSq"><span class="peCPDot" id="peCPDot"></span></div><span class="peCPHue" id="peCPHue"></span></div>
@@ -1257,7 +1274,7 @@ const sgn=v=>(v>0?'+':'')+v;
 const PE_PLAIN={rot:0,ratio:0,filter:''};
 /* one size scale (1-100) for the pen, the text and the stickers */
 function peSz(t){const v=PE.sizeVal/100;return{draw:.002+v*.03,text:.012+v*.12,sticker:.03+v*.3}[t]}
-const PE_COLORS=['#000000','#ffffff','#dc2626','#f59e0b','#16a34a','#2563eb'];
+const PE_COLORS=['#000000','#ffffff','#7dd3fc','#2563eb','#dc2626','#f97316','#facc15'];
 const PE_STICKERS=['⭐','❤️','😂','🔥','😍','👍','🎉','💯','📍','🌙'];
 const peClamp=v=>v<0?0:v>255?255:Math.round(v);
 function peGeo(st){const s=PE.src,turn=st.rot%2===1,sc=Math.min(1,1400/Math.max(s.width,s.height));
@@ -1562,7 +1579,7 @@ function peSync(){
  document.querySelectorAll('#peRatio [data-r]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.r)===PE.ratio)));
  document.querySelectorAll('#peFilt [data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===PE.filter)));
  document.querySelectorAll('#peColors [data-col]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.col===PE.color)));
- {const pl=document.querySelector('#peColors .peSwPlus');if(pl){pl.setAttribute('aria-pressed',String(!PE_COLORS.includes(PE.color)));pl.style.background=PE.color}}
+ {const pl=document.querySelector('#peColors .peSwPlus');if(pl){pl.setAttribute('aria-pressed',String(!PE_COLORS.includes(PE.color)));pl.style.setProperty('--cur',PE.color);pl.style.background=$('pe1').dataset.mode==='draw'?'':PE.color}}
  document.querySelectorAll('#peStickers [data-st]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.st===PE.sticker)));
  $('peUndoG').disabled=!PE_HIST.past.length;$('peRedoG').disabled=!PE_HIST.future.length;
  $('peDel').disabled=!PE.sel;peRulPaint();
@@ -1621,7 +1638,7 @@ function pcClose(){if($('peCP').hidden)return;$('peCP').hidden=true;if(PC_BEFORE
  $('peCPHex').addEventListener('input',e=>{const v=e.target.value.trim();if(!/^#?[0-9a-f]{6}$/i.test(v))return;const a=C.a;pcSetFrom('#'+v.replace('#',''));C.a=a;pcPaint()});
  $('peCPDone').onclick=pcClose}
 /* size ruler: drag left or right; the selected text follows, one step per drag */
-function peRulPaint(){$('peRulFill').style.width=PE.sizeVal+'%';$('peRulVal').textContent=Math.round(PE.sizeVal)}
+function peRulPaint(){$('peRuler').style.setProperty('--v',PE.sizeVal+'%');$('peRulFill').style.width=PE.sizeVal+'%';$('peRulVal').textContent=Math.round(PE.sizeVal)}
 function peRulSet(e){const r=$('peRuler').getBoundingClientRect();PE.sizeVal=Math.max(1,Math.min(100,(e.clientX-r.left)/r.width*100));
  if(PE.sel&&PE.sel.t==='text')PE.sel.s=peSz('text');peRulPaint();peView()}
 let peRulDrag=null;
