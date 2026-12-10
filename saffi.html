@@ -1284,43 +1284,63 @@ function peGeo(st){const s=PE.src,turn=st.rot%2===1,sc=Math.min(1,1400/Math.max(
 /* the 20 cinematic filters: each is a real colour grade computed per pixel (saturation, gamma, contrast, split tone,
    faded blacks), with optional bloom, vignette and film grain. Nothing is an overlay pretending to be a grade. */
 const PE_FILTERS={
- cinema:{sat:.85,con:1.12,sh:[0,10,18],hi:[18,8,-8],vig:.25},
- horror:{sat:.4,gam:1.14,con:1.3,sh:[-2,16,10],vig:.6,grain:.07,seed:3},
- thriller:{sat:.6,con:1.3,gam:1.05,sh:[0,8,24],hi:[-6,4,12],vig:.35},
- vintage:{sat:.7,con:1.05,sh:[18,10,0],hi:[14,6,-12],fade:.14,fc:[60,48,36],grain:.06,vig:.3,seed:5},
- retro90s:{sat:1.25,con:1.1,sh:[22,0,30],hi:[24,14,-8]},
- noir:{bw:1,con:1.32,gam:1.0,vig:.5,grain:.05,seed:9},
- romantic:{sat:.9,sh:[14,0,8],hi:[24,10,6],fade:.1,fc:[30,12,18],bloom:.18},
- cyberpunk:{sat:1.35,con:1.25,sh:[34,0,70],hi:[0,22,32],bloom:.25},
+ cinema:{sat:.95,con:1.2,sh:[0,18,34],hi:[30,14,-14],vig:.3},
+ horror:{sat:.3,gam:1.25,con:1.5,sh:[-4,22,8],vig:.75,grain:.09,seed:3},
+ thriller:{sat:.3,con:1.45,gam:1.05,sh:[0,8,22],hi:[-10,2,8],vig:.4,sun:{x:.05,y:.02,r:.7,c:'120,170,255',a:.2}},
+ vintage:{sat:.6,con:1.02,sh:[20,12,0],hi:[14,6,-12],fade:.16,fc:[70,56,40],grain:.08,diff:.18,vig:.35,seed:5,sun:{x:.97,y:.08,r:.55,c:'255,150,60',a:.3}},
+ retro90s:{sat:1.25,con:1.1,sh:[22,0,30],hi:[24,14,-8],bloom:.12},
+ noir:{bw:1,con:1.32,gam:1,vig:.5,grain:.05,seed:9},
+ romantic:{sat:.95,sh:[14,0,8],hi:[24,10,6],veil:[255,200,220,.1],bloom:.18,diff:.12},
+ cyberpunk:{sat:1.45,con:1.25,sh:[34,0,70],hi:[0,22,32],bloom:.35,sun:{x:.1,y:.92,r:.6,c:'255,40,200',a:.2}},
  apocalypse:{sat:.25,con:.9,sh:[6,8,2],hi:[20,16,8],fade:.3,fc:[120,110,90],grain:.08,vig:.55,seed:11},
- western:{sat:.55,con:1.2,gam:.9,sh:[40,22,6],hi:[26,14,-10],grain:.05,vig:.4,seed:13},
- dreamcinema:{sat:.9,con:.95,sh:[10,6,16],hi:[18,14,20],fade:.18,fc:[30,24,40],bloom:.45,vig:.2},
- coldblue:{sat:.8,con:1.05,sh:[0,22,44],hi:[-6,10,26]},
- golden:{sat:1.15,con:1.1,sh:[24,14,-6],hi:[52,30,-14],bloom:.2},
- darkfantasy:{sat:.85,gam:1.14,con:1.2,sh:[10,0,30],hi:[20,22,-4],vig:.6,bloom:.18},
- mystery:{sat:.55,con:1.2,gam:1.12,sh:[6,8,20],hi:[-4,4,10],fade:.06,fc:[10,14,24],vig:.45},
- action:{sat:1.4,con:1.35,sh:[-4,0,8],hi:[14,10,-4]},
- oldmovie:{bw:1,con:1.1,sh:[44,28,10],hi:[24,14,-12],grain:.08,vig:.4,seed:17},
+ western:{sat:.55,con:1.2,gam:.9,sh:[40,22,6],hi:[26,14,-10],grain:.05,vig:.4,seed:13,sun:{x:.5,y:.7,r:.8,c:'255,190,120',a:.12}},
+ dreamcinema:{sat:.9,con:.92,sh:[10,6,16],hi:[18,14,20],fade:.12,fc:[40,34,48],diff:.34,bloom:.45,vig:.15,sun:{x:.5,y:.4,r:.6,c:'255,240,220',a:.22}},
+ coldblue:{sat:.75,con:1.1,sh:[0,20,50],hi:[-6,10,26]},
+ golden:{sat:1.15,con:1.1,sh:[24,14,-6],hi:[52,30,-14],bloom:.2,sun:{x:.5,y:1.05,r:.9,c:'255,180,80',a:.35}},
+ darkfantasy:{sat:.8,gam:1.22,con:1.25,sh:[0,14,30],hi:[50,30,-12],vig:.7,bloom:.12,sun:{x:.5,y:.05,r:.6,c:'170,90,255',a:.18}},
+ mystery:{sat:.5,con:1.25,gam:1.15,veil:[18,30,44,.22],vig:.5,diff:.12},
+ action:{sat:1.5,con:1.6,gam:.95,sh:[-6,0,10],hi:[16,10,-6],vig:.2},
+ oldmovie:{bw:1,con:1.1,sh:[44,28,10],hi:[24,14,-12],grain:.08,vig:.4,seed:17,diff:.12},
  super8:{sat:.95,con:1.08,sh:[24,0,20],hi:[-10,22,0],bloom:.12,grain:.1,vig:.45,seed:19},
- eerie:{sat:.35,con:1.2,gam:1.1,sh:[0,20,14],hi:[30,0,10],fade:.1,fc:[6,20,20],bloom:.1,vig:.4},
- sunsetcinema:{sat:1.1,sh:[30,0,24],hi:[48,22,-10],bloom:.2,vig:.25}
+ eerie:{sat:.35,con:1.2,gam:1.1,sh:[0,20,14],hi:[30,0,10],fade:.1,fc:[6,20,20],bloom:.1,vig:.4,diff:.18},
+ sunsetcinema:{sat:1.1,sh:[44,0,40],hi:[48,22,-10],bloom:.2,vig:.25,sun:{x:.5,y:.95,r:.7,c:'255,120,60',a:.3}},
+ sunlight:{sat:1.05,con:1.05,sh:[10,6,0],hi:[30,20,-4],bloom:.25,sun:{x:.85,y:.12,r:.9,c:'255,220,130',a:.8}},
+ redmood:{sat:1,con:1.08,sh:[10,0,6],vig:.3,red:{desat:.12,boost:1.5}},
+ coldwinter:{sat:.35,con:.95,sh:[30,40,55],hi:[-4,6,14],diff:.08,veil:[225,236,248,.16]},
+ fade:{sat:.45,con:.8,fade:.22,fc:[92,88,84],sh:[6,6,8],diff:.1,vig:.1}
 };
 const PE_CL=v=>v<0?0:v>1?1:v;
 function peGrade(x,W,H,F){
  const id=x.getImageData(0,0,W,H),d=id.data,sat=F.sat==null?1:F.sat,gam=F.gam||1,con=F.con==null?1:F.con,
-  sh=F.sh||[0,0,0],hi=F.hi||[0,0,0],fade=F.fade||0,fc=F.fc||[0,0,0],gr=F.grain||0,rnd=mulberry32(F.seed||1);
+  sh=F.sh||[0,0,0],hi=F.hi||[0,0,0],fade=F.fade||0,fc=F.fc||[0,0,0],gr=F.grain||0,rnd=mulberry32(F.seed||1),RD=F.red;
  for(let i=0;i<d.length;i+=4){
   let r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,L=.299*r+.587*g+.114*b;
   if(F.bw){r=g=b=L}else{r=PE_CL(L+(r-L)*sat);g=PE_CL(L+(g-L)*sat);b=PE_CL(L+(b-L)*sat)}
   if(gam!==1){r=Math.pow(r,gam);g=Math.pow(g,gam);b=Math.pow(b,gam)}
   r=PE_CL((r-.5)*con+.5);g=PE_CL((g-.5)*con+.5);b=PE_CL((b-.5)*con+.5);
+  if(RD){ // red mood: how red a pixel is (hue near red and really coloured); red is pushed, every other colour is calmed
+   const mx=Math.max(r,g,b),mn=Math.min(r,g,b),dd=mx-mn;let hue=0;
+   if(dd>1e-4){if(mx===r)hue=((g-b)/dd)%6;else if(mx===g)hue=(b-r)/dd+2;else hue=(r-g)/dd+4;hue*=60;if(hue<0)hue+=360}
+   const dh=Math.min(hue,360-hue),m=PE_CL(1-dh/30)*PE_CL(((mx>0?dd/mx:0)-.25)*2.2);
+   const L0=.299*r+.587*g+.114*b;
+   const nr=PE_CL(L0+(r-L0)*RD.desat),ng=PE_CL(L0+(g-L0)*RD.desat),nb=PE_CL(L0+(b-L0)*RD.desat);
+   const br=PE_CL(L0+(r-L0)*RD.boost),bg=PE_CL(L0+(g-L0)*RD.boost),bb=PE_CL(L0+(b-L0)*RD.boost);
+   r=nr+(br-nr)*m;g=ng+(bg-ng)*m;b=nb+(bb-nb)*m}
   L=PE_CL(.299*r+.587*g+.114*b);const sw=(1-L)*(1-L),hw=L*L;
   r+=(sh[0]*sw+hi[0]*hw)/255;g+=(sh[1]*sw+hi[1]*hw)/255;b+=(sh[2]*sw+hi[2]*hw)/255;
   if(fade){r=r*(1-fade)+fc[0]/255*fade;g=g*(1-fade)+fc[1]/255*fade;b=b*(1-fade)+fc[2]/255*fade}
   if(gr){const n=(rnd()-.5)*gr;r+=n;g+=n;b+=n}
   d[i]=PE_CL(r)*255;d[i+1]=PE_CL(g)*255;d[i+2]=PE_CL(b)*255}
  x.putImageData(id,0,0);
- if(F.bloom){const bl=peBlur(peBright(d,W,H,150,1),W,H,Math.max(2,Math.round(Math.min(W,H)/40)));
+ /* a soft light source: real light that falls off with distance, screened over the photo */
+ if(F.sun){const S=F.sun,cx=S.x*W,cy=S.y*H,R=S.r*Math.max(W,H),lg=x.createRadialGradient(cx,cy,0,cx,cy,R);
+  lg.addColorStop(0,'rgba('+S.c+','+S.a+')');lg.addColorStop(.4,'rgba('+S.c+','+(S.a*.35)+')');lg.addColorStop(1,'rgba('+S.c+',0)');
+  x.globalCompositeOperation='screen';x.fillStyle=lg;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over'}
+ /* a white or cool veil: lifts the blacks and softens the contrast (mixed in, not stacked) */
+ if(F.veil){x.globalAlpha=F.veil[3];x.fillStyle='rgb('+F.veil[0]+','+F.veil[1]+','+F.veil[2]+')';x.fillRect(0,0,W,H);x.globalAlpha=1}
+ /* diffusion: a blurred copy mixed in, which softens detail like a diffusion filter */
+ if(F.diff){const bl=peBlur(x.canvas,W,H,Math.max(2,Math.round(Math.min(W,H)/90)));x.globalAlpha=F.diff;x.drawImage(bl,0,0);x.globalAlpha=1}
+ if(F.bloom){const bl=peBlur(peBright(x.getImageData(0,0,W,H).data,W,H,150,1),W,H,Math.max(2,Math.round(Math.min(W,H)/40)));
   x.globalCompositeOperation='screen';x.globalAlpha=F.bloom;x.drawImage(bl,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
  if(F.vig)x.drawImage(peVig(W,H,F.vig),0,0)}
 /* the original three looks, unchanged */
@@ -1652,7 +1672,7 @@ document.querySelectorAll('#peTools [data-tool]').forEach(b=>b.onclick=()=>{
  else{PE.mode=t==='draw'?'draw':'main';PE.open=t!=='draw';if(t==='adjust')ADJ_OPEN=JSON.stringify(PE.adj);ADJ_BEFORE=peState()}
  peSync()});
 document.querySelectorAll('#peRatio [data-r]').forEach(b=>b.onclick=()=>peAct(()=>{PE.ratio=Number(b.dataset.r)}));
-const PE_FILT_LIST=[['natural','Natural'],['warm','Warm'],['bw','B&amp;W'],['cinema','Cinema'],['horror','Horror'],['thriller','Thriller'],['vintage','Vintage Film'],['retro90s','Retro 90s'],['noir','Noir'],['romantic','Romantic'],['cyberpunk','Cyberpunk'],['apocalypse','Apocalypse'],['western','Western'],['dreamcinema','Dream Cinema'],['coldblue','Cold Blue'],['golden','Golden Film'],['darkfantasy','Dark Fantasy'],['mystery','Mystery'],['action','Action'],['oldmovie','Old Movie'],['super8','Super 8'],['eerie','Eerie'],['sunsetcinema','Sunset Cinema']];
+const PE_FILT_LIST=[['natural','Natural'],['warm','Warm'],['bw','B&amp;W'],['sunlight','Sunlight'],['redmood','Red Mood'],['coldblue','Blue Cinema'],['horror','Horror'],['vintage','Vintage Film'],['dreamcinema','Dreamy'],['noir','Noir'],['golden','Golden Hour'],['cyberpunk','Neon'],['coldwinter','Cold Winter'],['fade','Fade'],['darkfantasy','Dark Cinematic'],['cinema','Cinema'],['thriller','Thriller'],['retro90s','Retro 90s'],['romantic','Romantic'],['apocalypse','Apocalypse'],['western','Western'],['mystery','Mystery'],['action','Action'],['oldmovie','Old Movie'],['super8','Super 8'],['eerie','Eerie'],['sunsetcinema','Sunset Cinema']];
 $('peFilt').innerHTML=PE_FILT_LIST.map(([k,n])=>'<button class="peFBtn" type="button" data-f="'+k+'"><canvas class="peFThumb" width="112" height="112" aria-hidden="true"></canvas><span>'+n+'</span></button>').join('');
 document.querySelectorAll('#peFilt [data-f]').forEach(b=>b.onclick=()=>peAct(()=>{PE.filter=PE.filter===b.dataset.f?'':b.dataset.f}));
 /* strength of the filter: 0 = untouched photo, 100 = full grade */
