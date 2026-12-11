@@ -25,6 +25,20 @@
 .scard{display:flex;flex-direction:column;gap:6px;width:100%;background:var(--soft);color:var(--fg);border:0;border-radius:12px;padding:6px;text-align:start;cursor:pointer;margin-bottom:6px;box-shadow:none}
 .scimg{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;display:block}
 .scname{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+#camV{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#camV[hidden]{display:none!important}
+#camV .cmTop{display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
+#camV .cmTop button{background:none;border:0;color:#fff;width:44px;height:44px;padding:0;box-shadow:none;display:grid;place-items:center}
+#camV .cmTop svg,#camV .cmBottom svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cmStage{flex:1;min-height:0;position:relative;overflow:hidden;background:#000}
+#cmVid{width:100%;height:100%;object-fit:cover;display:block}
+.cmFilters{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
+.cmFilters button{flex:0 0 auto;background:#1a1a1a;color:#fff;border:2px solid transparent;border-radius:14px;padding:8px 14px;font:inherit;font-size:13px;box-shadow:none;cursor:pointer}
+.cmFilters button[aria-pressed="true"]{border-color:#fff;background:#fff;color:#000}
+#camV .cmBottom{display:flex;justify-content:space-between;align-items:center;padding:8px 28px 18px}
+#camV .cmBottom button{background:none;border:0;color:#fff;padding:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:12px}
+#camV .cmIco{width:48px;height:48px;border-radius:50%;background:#1f1f1f;display:grid;place-items:center}
+#camV #cmShot{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid #000;outline:3px solid #fff;padding:0;box-shadow:none}
 </style></head><body>
 <title>SAFFI</title>
 <style>
@@ -916,6 +930,17 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <button id="bGame" data-a="chats"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 14.4c2.6.2 5 2 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <button id="bAcc" data-a="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="5"/><path d="M3 22c0-11 18-11 18 0z"/></svg></button>
  </nav>
+<div id="camV" hidden>
+ <div class="cmTop"><button id="cmX" type="button" aria-label="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span></span><span style="width:44px"></span></div>
+ <div class="cmStage"><video id="cmVid" autoplay playsinline muted></video></div>
+ <div class="cmFilters" id="cmFilters"></div>
+ <div class="cmBottom">
+  <button id="cmFlip" type="button"><span class="cmIco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-3l2 2M20 14a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v5h-5M4 20v-5h5"/></svg></span><span id="cmFlipT"></span></button>
+  <button id="cmShot" type="button" aria-label="shot"></button>
+  <button id="cmGal" type="button"><span class="cmIco"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-8 8"/></svg></span><span id="cmGalT"></span></button>
+ </div>
+ <input id="camGal" type="file" accept="image/*" hidden>
+</div>
 <input id="camFile" type="file" accept="image/*" capture="environment" hidden>
 </div>
 <script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-app-compat.js"></script>
@@ -1937,12 +1962,62 @@ $('addPost').onchange=async e=>{
  try{peFree();PE.src=await createImageBitmap(f);$('peImg0').src=peRender(720,true).toDataURL('image/jpeg',.9);peStep(0);show('pedit')}
  catch(err){console.warn(err);postNote('badPhoto')}
 };
-$('camFile').onchange=async e=>{
- const f=e.target.files[0];e.target.value='';if(!f)return;postNote('');
+async function openPhotoInEditor(f){
+ postNote('');
  try{peFree();PE.src=await createImageBitmap(f);$('peImg0').src=peRender(720,true).toDataURL('image/jpeg',.9);peStep(0);show('pedit')}
  catch(err){console.warn(err);postNote('badPhoto')}
+}
+$('camFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)openPhotoInEditor(f)};
+$('camGal').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;cmStop();openPhotoInEditor(f)};
+const CM={stream:null,facing:'environment',filter:'none'};
+const CM_F=[
+ {k:'none',ar:'عادي',en:'Normal',it:'Normale'},
+ {k:'contrast(1.15) saturate(.85) sepia(.12)',ar:'سينمائي',en:'Cinematic',it:'Cinema'},
+ {k:'sepia(.35) saturate(1.2) brightness(1.05)',ar:'دافئ',en:'Warm',it:'Calda'},
+ {k:'contrast(.8) brightness(1.08) saturate(.7)',ar:'ضبابي',en:'Hazy',it:'Velata'},
+ {k:'grayscale(1)',ar:'أبيض وأسود',en:'B&W',it:'B/N'}];
+const CM_T={ar:{flip:'تبديل الكاميرا',gal:'المعرض'},en:{flip:'Flip',gal:'Gallery'},it:{flip:'Inverti',gal:'Galleria'}};
+function cmPaintFilters(){
+ const box=$('cmFilters');box.textContent='';
+ CM_F.forEach(f=>{const b=mk('button','',f[lang]||f.en);b.type='button';b.setAttribute('aria-pressed',String(CM.filter===f.k));
+  b.onclick=()=>{CM.filter=f.k;$('cmVid').style.filter=f.k==='none'?'':f.k;cmPaintFilters()};box.append(b)});
+ const t=CM_T[lang]||CM_T.en;$('cmFlipT').textContent=t.flip;$('cmGalT').textContent=t.gal;
+}
+function cmStop(){
+ if(CM.stream)CM.stream.getTracks().forEach(t=>t.stop());
+ CM.stream=null;$('cmVid').srcObject=null;$('camV').hidden=true;
+}
+async function cmStart(){
+ try{
+  CM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:CM.facing},audio:false});
+  const v=$('cmVid');v.srcObject=CM.stream;v.style.transform=CM.facing==='user'?'scaleX(-1)':'';v.style.filter=CM.filter==='none'?'':CM.filter;
+  await v.play().catch(()=>{});
+  return true;
+ }catch(err){console.warn(err);if(CM.stream)CM.stream.getTracks().forEach(t=>t.stop());CM.stream=null;return false}
+}
+$('bCam').onclick=async()=>{
+ if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  cmPaintFilters();
+  if(await cmStart()){$('camV').hidden=false;return}
+ }
+ $('camFile').click();
 };
-$('bCam').onclick=()=>$('camFile').click();
+$('cmX').onclick=()=>cmStop();
+$('cmFlip').onclick=async()=>{
+ CM.facing=CM.facing==='user'?'environment':'user';
+ if(CM.stream)CM.stream.getTracks().forEach(t=>t.stop());
+ if(!(await cmStart())){cmStop();postNote('badPhoto')}
+};
+$('cmGal').onclick=()=>$('camGal').click();
+$('cmShot').onclick=()=>{
+ const v=$('cmVid');if(!v.videoWidth)return;
+ const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+ const x=c.getContext('2d');
+ if(CM.facing==='user'){x.translate(c.width,0);x.scale(-1,1)}
+ x.filter=CM.filter==='none'?'none':CM.filter;
+ x.drawImage(v,0,0);
+ c.toBlob(async b=>{cmStop();if(b)openPhotoInEditor(new File([b],'camera.jpg',{type:'image/jpeg'}))},'image/jpeg',.92);
+};
 $('peEditBtn').onclick=()=>{PE.tool='adjust';PE.mode='main';PE.open=true;ADJ_OPEN=JSON.stringify(PE.adj);ADJ_BEFORE=peState();peStep(1);peSync()};
 $('peNowBtn').onclick=async()=>{if(!PE.src)return;try{await savePost(peRender(720,true),'');peFree();show('home')}catch(err){peFail(err)}};
 $('peCancel0').onclick=()=>{peFree();show('home')};
