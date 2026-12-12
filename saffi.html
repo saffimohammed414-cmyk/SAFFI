@@ -3264,6 +3264,7 @@ async function stkCheck(){
  const today=stkKey(new Date());
  const st=d.streak||{};
  let day=Number(st.day)||0;
+ const prevDay=day;
  let owned=Array.isArray(d.frames)?d.frames.slice():[];
  if(st.last!==today){
   day=day>=7?7:day+1;
@@ -3273,8 +3274,7 @@ async function stkCheck(){
  }
  FR_OWNED=owned;
  frameSync();
- stkRender(day);
- $('stk').hidden=false;
+ if(prevDay<7){stkRender(day);$('stk').hidden=false;}
 }
 $('stkX').onclick=()=>{$('stk').hidden=true};
 
