@@ -265,6 +265,29 @@ svg.ln .f{fill:currentColor}
 .seg.lang button{border-radius:10px;padding:10px 6px;font-size:14px}
 button.item.danger,button.item.danger:active{background:#ffdde0;border-color:#f19aa0;color:#c4121c;justify-content:flex-start}
 .danger>span{text-align:center}
+.profCard{align-items:stretch;gap:12px}
+.profTop{display:flex;align-items:center;gap:14px;min-width:0}
+.profTop .face{width:64px;height:64px;flex:none}
+.profTxt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.profTxt b{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profTxt small{color:var(--dim);font-size:14px}
+#sCopy{align-self:flex-start;width:auto;font-size:15px;padding:10px 16px;margin:0}
+#sCopy::before,#blkList .next::before{content:none}
+#blkList .next{width:auto;font-size:14px;padding:8px 14px;margin:0}
+.secT{margin:14px 6px 0;font-size:14px;color:var(--dim);font-weight:600}
+button.row,.row{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;color:var(--fg);padding:14px 4px;font-size:17px;text-align:start}
+button.row:active{background:none}
+.row:last-child{border-bottom:0}
+button.row:disabled{opacity:.6}
+.row>span{flex:1;min-width:0}
+.row small{color:var(--dim);font-size:13px}
+.row.danger,button.row.danger{color:#c4121c}
+#set .mpSeg{margin:4px 0}
+#set .mpSeg button{font-size:14px;padding:11px 4px}
+#blkList .row{padding:10px 4px}
+#blkList .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#blkList .row button{flex:none}
+#pvBody>#pvBlock{justify-self:center}
 #clear{display:flex;align-items:center;justify-content:center;gap:16px;width:min(280px,100%);padding:18px;border-radius:44px;font-size:20px;box-shadow:none;margin-top:-10px;flex:none}
 #clear svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #game{justify-content:flex-start;padding-block:36px 24px;gap:24px}
@@ -882,6 +905,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
    <hr class="cut">
    <div id="pvPosts"></div>
   <div id="pvView" hidden></div>
+   <button id="pvBlock" class="link" type="button" hidden></button>
    <button id="pvReport" class="link"></button>
   </div>
  </div>
@@ -905,15 +929,58 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <section id="pSaved" hidden><p id="savedMsg" hidden></p><div id="savedGrid"></div></section>
  </main>
  <main id="set" hidden>
-  <button class="item" id="notif" aria-expanded="false"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 2a7 7 0 00-7 7v5l-2 4h18l-2-4V9a7 7 0 00-7-7zM10 20a2 2 0 004 0z"/></svg><span data-t="notif"></span><svg class="ln chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <section class="card profCard">
+  <div class="profTop"><i id="sFace" class="face" aria-hidden="true"></i><div class="profTxt"><b id="sName" dir="auto"></b><small dir="ltr"><span data-t="stId"></span> <span id="sId">—</span></small></div></div>
+  <button id="sCopy" class="next" type="button" data-a="copyId" disabled><span data-t="copyId"></span></button>
+  <small id="sMsg" aria-live="polite" hidden></small>
+ </section>
+
+ <h4 class="secT" data-t="stPref"></h4>
+ <section class="card">
+  <h3><span data-t="screen"></span></h3>
+  <div class="seg"><button data-m="light"><span data-t="light"></span></button><button data-m="dark"><span data-t="dark"></span></button></div>
+  <h3><span data-t="lang"></span></h3>
+  <div class="seg"><button data-l="ar">العربية</button><button data-l="en">English</button><button data-l="it">Italiano</button></div>
+ </section>
+ <section class="card">
+  <button class="row" id="notif" aria-expanded="false"><span data-t="notif"></span></button>
   <p id="notifInfo" data-t="notifInfo" hidden></p>
-  <button class="item" id="snd" aria-pressed="false"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 9l5 6m0-6l-5 6"/></svg><span data-t="mute"></span><small id="sndState"></small><svg class="ln chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <section class="card"><h3><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.500 1.500m11 11L19 19M19 5l-1.500 1.500m-11 11L5 19"/></svg><span data-t="screen"></span></h3>
-   <div class="seg"><button data-m="light"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.500 1.500m11 11L19 19M19 5l-1.500 1.500m-11 11L5 19"/></svg><span data-t="light"></span></button><button data-m="dark"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M20 15A9 9 0 019 4a9 9 0 1011 11z"/></svg><span data-t="dark"></span></button></div></section>
-  <section class="card"><h3><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg><span data-t="lang"></span></h3>
-   <div class="seg"><button data-l="ar">العربية</button><button data-l="en">English</button><button data-l="it">Italiano</button></div></section>
-  <button class="item danger" id="out2"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8V5a2 2 0 012-2h-6a2 2 0 00-2 2v14a2 2 0 002 2h6a2 2 0 01-2-2v-3M9 12h12m-4-4l4 4-4 4"/></svg><span data-t="logout"></span></button>
- </main>
+  <button class="row" id="snd" aria-pressed="false"><span data-t="mute"></span><small id="sndState"></small></button>
+ </section>
+
+ <h4 class="secT" data-t="stPriv"></h4>
+ <section class="card">
+  <h3><span data-t="stMsgWho"></span></h3>
+  <div class="seg mpSeg" role="group"><button type="button" data-mp="all"><span data-t="stEvery"></span></button><button type="button" data-mp="followers"><span data-t="stFollow"></span></button><button type="button" data-mp="nobody"><span data-t="stNone"></span></button></div>
+  <small id="mpMsg" aria-live="polite" hidden></small>
+  <h3><span data-t="stBlocked"></span></h3>
+  <div id="blkList"></div>
+  <p id="blkEmpty" data-t="stNoBlk" hidden></p>
+ </section>
+
+ <h4 class="secT" data-t="stAcc"></h4>
+ <section class="card">
+  <button class="row" type="button" disabled><span data-t="stEmail"></span><small data-t="stNYet"></small></button>
+  <button class="row" type="button" disabled><span data-t="stPass"></span><small data-t="stNYet"></small></button>
+  <button class="row danger" type="button" disabled><span data-t="stDel"></span><small data-t="stNYet"></small></button>
+ </section>
+
+ <h4 class="secT" data-t="stData"></h4>
+ <section class="card" id="stoSec" hidden>
+  <div class="row"><span data-t="stCache"></span><small id="stoVal"></small></div>
+ </section>
+
+ <h4 class="secT" data-t="stHelp"></h4>
+ <section class="card">
+  <button class="row" type="button" disabled><span data-t="stHelpCenter"></span><small data-t="stNYet"></small></button>
+  <button class="row" type="button" disabled><span data-t="stAbout"></span><small data-t="stNYet"></small></button>
+ </section>
+
+ <h4 class="secT" data-t="stSess"></h4>
+ <section class="card">
+  <button class="item danger" id="out2" type="button"><span data-t="stLogoutDev"></span></button>
+ </section>
+</main>
  <main id="game" hidden>
   <nav class="stabs" role="tablist"><button id="tFollow" class="stab" role="tab" aria-selected="false" type="button" data-t="followTab" hidden></button><button id="tChats" class="stab on" role="tab" aria-selected="true" type="button" data-t="chats"></button></nav>
   <section id="inbox" hidden><div id="inboxList"></div></section>
@@ -1026,6 +1093,9 @@ const T={
  ar:{"postPhoto": "نشر صورة", "wTitle": "أهلًا بك", "wSub": "أنشئ حسابك أو ارجع إلى حسابك", "wNew": "إنشاء حساب جديد", "wBack": "العودة إلى حسابي", "enter": "ادخل إلى حسابي", "back0": "رجوع", "again": "حاول مرة ثانية", "searching": "جاري البحث عن حسابك...", "noAccount": "ما فيه حساب محفوظ لك. أنشئ حسابًا جديدًا.", "noStore": "حفظ الحسابات غير متاح هنا. سجّل دخولك في Claude ثم افتح التطبيق.", "lookFail": "ما قدرنا نوصل إلى حسابك.", "replace": "عندك حساب محفوظ. الحساب الجديد يستبدل الاسم والصورة، ويبقى رقمك ومنشوراتك.", "replaceYes": "متابعة", "pTitle": "المنشورات", "addCap": "أضف وصف...", "editCap": "تعديل الوصف", "saveCap": "حفظ", "pinHint": "اضغط مطولًا على تعليق لتثبيته أو إلغاء تثبيته", "pinned": "مثبّت", "del": "حذف", "seeC": "عرض التعليقات", "comments": "التعليقات", "noC": "ما فيه تعليقات لسه","addPost": "أضف صورة", "send": "إرسال", "writeC": "اكتب تعليق...", "delSure": "تأكيد الحذف؟", "tempOnly": "الحفظ غير متاح هنا، الصور تختفي لما تقفل التطبيق.", "saveFail": "ما انحفظ التغيير. جرب مرة ثانية.", "loadFail": "ما قدرت أجيب صورك.", "badPhoto": "ما قدرت أفتح الصورة. جرب JPG أو PNG.","lighting": "الإضاءة", "sharp": "الوضوح", "frame": "الزاوية", "background": "الخلفية","copyId": "نسخ ID", "copied": "تم النسخ ✔", "selected": "حدد الرقم وانسخه", "idOff": "الـ ID غير متاح هنا. افتح التطبيق داخل Claude وأنت مسجل دخول وعندك صلاحية تعديل.", "idErr": "ما قدرت أنشئ الـ ID. تأكد من الإنترنت وجرب مرة ثانية.", "retry": "إعادة المحاولة", "likes": "لايك", "followers": "متابع", "following": "أتابعه", "follow": "متابعة", "soonF": "نظام المتابعة قريباً.","notif": "الإشعارات", "notifInfo": "الإشعارات لسه ما تشتغل في هذي النسخة.", "mute": "كتم الصوت", "on": "مفعّل", "off": "متوقف", "screen": "وضع الشاشة", "light": "فاتح", "dark": "داكن", "lang": "اللغة","clear":"مسح","logout": "تسجيل الخروج", "sure": "هل أنت متأكد أنك تريد الخروج؟", "yes": "نعم، خروج", "stay": "إلغاء", "editName": "تعديل الاسم","account":"حسابك","cTitle": "اختر دولتك", "cSub": "اختر دولتك للمتابعة", "cSearch": "ابحث عن دولتك...", "cNone": "ما لقينا هالدولة", "lTitle": "اختر لغتك", "lSub": "اختر اللغة التي تريد استخدامها", "nTitle": "اختر اسمك", "nSub": "يمكنك اختيار اسمك أو استخدام اسم مستعار", "nPh": "أدخل اسمك...", "next": "متابعة", "edit": "✏️ تعديل بياناتك",son:'🔊 الصوت شغال',soff:'🔇 الصوت مطفي',settings:'الإعدادات',camera:'الكاميرا',games:'الألعاب',back:'رجوع',style:"تقييم صورتك",note:"الدرجة على جودة التصوير، مو على شكلك.",pick:'رفع صورة',wait:'جاري التحليل…',no:'التحليل غير متاح هنا. افتح التطبيق من داخل Claude بعد تسجيل الدخول.',err:'ما قدرت أحلل الصورة. جرب مرة ثانية.',hello:'مرحبا 👋'},
  en:{"postPhoto": "Post a photo", "wTitle": "Welcome", "wSub": "Create your account or go back to it", "wNew": "Create a new account", "wBack": "Back to my account", "enter": "Enter my account", "back0": "Back", "again": "Try again", "searching": "Looking for your account...", "noAccount": "No saved account yet. Create a new one.", "noStore": "Accounts cannot be saved here. Sign in to Claude, then open the app.", "lookFail": "Could not reach your account.", "replace": "You already have a saved account. A new one replaces the name and photo; your ID and posts stay.", "replaceYes": "Continue", "pTitle": "Posts", "addCap": "Add a description...", "editCap": "Edit description", "saveCap": "Save", "pinHint": "Press and hold a comment to pin or unpin it", "pinned": "Pinned", "del": "Delete", "seeC": "View comments", "comments": "Comments", "noC": "No comments yet","addPost": "Add photo", "send": "Send", "writeC": "Write a comment...", "delSure": "Delete for sure?", "tempOnly": "Saving is unavailable here; photos disappear when you close the app.", "saveFail": "The change was not saved. Try again.", "loadFail": "Could not load your photos.", "badPhoto": "Could not open the photo. Try JPG or PNG.","lighting": "Lighting", "sharp": "Sharpness", "frame": "Framing", "background": "Background","copyId": "Copy ID", "copied": "Copied ✔", "selected": "Select the number and copy it", "idOff": "ID is not available here. Open the app in Claude, signed in, with edit access.", "idErr": "Could not create the ID. Check your connection and try again.", "retry": "Try again", "likes": "Likes", "followers": "Followers", "following": "Following", "follow": "Follow", "soonF": "Following is coming soon.","notif": "Notifications", "notifInfo": "Notifications do not work in this version yet.", "mute": "Mute sound", "on": "On", "off": "Off", "screen": "Screen mode", "light": "Light", "dark": "Dark", "lang": "Language","clear":"Clear","logout": "Log out", "sure": "Are you sure you want to log out?", "yes": "Yes, log out", "stay": "Cancel", "editName": "Edit name","account":"Your account","cTitle": "Choose your country", "cSub": "Choose your country to continue", "cSearch": "Search for your country...", "cNone": "Country not found", "lTitle": "Choose your language", "lSub": "Choose the language you want to use", "nTitle": "Choose your name", "nSub": "You can use your name or a nickname", "nPh": "Enter your name...", "next": "Continue", "edit": "✏️ Edit your details",son:'🔊 Sound on',soff:'🔇 Sound off',settings:'Settings',camera:'Camera',games:'Games',back:'Back',style:"Rate your photo",note:"The score is for the photography, not your looks.",pick:'Upload photo',wait:'Analysing…',no:'Analysis is not available here. Open the app in Claude while signed in.',err:'I could not analyse the photo. Please try again.',hello:'Hello 👋'},
  it:{"postPhoto": "Pubblica una foto", "wTitle": "Benvenuto", "wSub": "Crea il tuo account o torna al tuo", "wNew": "Crea un nuovo account", "wBack": "Torna al mio account", "enter": "Entra nel mio account", "back0": "Indietro", "again": "Riprova", "searching": "Cerco il tuo account...", "noAccount": "Nessun account salvato. Creane uno nuovo.", "noStore": "Qui non si possono salvare account. Accedi a Claude e apri l’app.", "lookFail": "Impossibile raggiungere il tuo account.", "replace": "Hai già un account salvato. Quello nuovo sostituisce nome e foto; ID e post restano.", "replaceYes": "Continua", "pTitle": "Post", "addCap": "Aggiungi una descrizione...", "editCap": "Modifica descrizione", "saveCap": "Salva", "pinHint": "Tieni premuto un commento per fissarlo o rimuoverlo", "pinned": "Fissato", "del": "Elimina", "seeC": "Vedi i commenti", "comments": "Commenti", "noC": "Ancora nessun commento","addPost": "Aggiungi foto", "send": "Invia", "writeC": "Scrivi un commento...", "delSure": "Confermi?", "tempOnly": "Salvataggio non disponibile: le foto spariscono quando chiudi l’app.", "saveFail": "Modifica non salvata. Riprova.", "loadFail": "Impossibile caricare le foto.", "badPhoto": "Impossibile aprire la foto. Prova JPG o PNG.","lighting": "Luce", "sharp": "Nitidezza", "frame": "Inquadratura", "background": "Sfondo","copyId": "Copia ID", "copied": "Copiato ✔", "selected": "Seleziona il numero e copialo", "idOff": "ID non disponibile qui. Apri l’app in Claude, con accesso e permesso di modifica.", "idErr": "Impossibile creare l’ID. Controlla la connessione e riprova.", "retry": "Riprova", "likes": "Mi piace", "followers": "Follower", "following": "Seguiti", "follow": "Segui", "soonF": "La funzione Segui arriverà presto.","notif": "Notifiche", "notifInfo": "Le notifiche non funzionano ancora in questa versione.", "mute": "Silenzia audio", "on": "Attivo", "off": "Spento", "screen": "Modalità schermo", "light": "Chiaro", "dark": "Scuro", "lang": "Lingua","clear":"Cancella","logout": "Esci", "sure": "Sei sicuro di voler uscire?", "yes": "Sì, esci", "stay": "Annulla", "editName": "Modifica nome","account":"Il tuo account","cTitle": "Scegli il tuo paese", "cSub": "Scegli il tuo paese per continuare", "cSearch": "Cerca il tuo paese...", "cNone": "Paese non trovato", "lTitle": "Scegli la lingua", "lSub": "Scegli la lingua che vuoi usare", "nTitle": "Scegli il tuo nome", "nSub": "Puoi usare il tuo nome o un soprannome", "nPh": "Inserisci il tuo nome...", "next": "Continua", "edit": "✏️ Modifica i tuoi dati",son:'🔊 Audio attivo',soff:'🔇 Audio spento',settings:'Impostazioni',camera:'Fotocamera',games:'Giochi',back:'Indietro',style:"Valuta la tua foto",note:"Il voto è per la fotografia, non per il tuo aspetto.",pick:'Carica foto',wait:'Analisi in corso…',no:'Analisi non disponibile qui. Apri l’app in Claude dopo aver effettuato l’accesso.',err:'Non sono riuscito ad analizzare la foto. Riprova.',hello:'Ciao 👋'}};
+Object.assign(T.ar,{stId:'ID',stPref:'التفضيلات',stPriv:'الخصوصية والأمان',stMsgWho:'من يستطيع مراسلتي',stEvery:'الجميع',stFollow:'المتابعون فقط',stNone:'لا أحد',stBlocked:'الحسابات المحظورة',stNoBlk:'ما فيه حسابات محظورة.',stUnblock:'إلغاء الحظر',stBlock:'حظر',stBlockSure:'اضغط مرة ثانية للحظر',stBlockedOk:'تم الحظر ✔',stCantBlk:'ما تقدر ترسل رسائل لهذا الحساب.',stCantPol:'هذا الشخص ما يستقبل رسائل منك.',stMpSaved:'تم الحفظ ✔',stMpFail:'ما انحفظ الإعداد. جرب مرة ثانية.',stBlkFail:'ما قدرنا نكمل. جرب مرة ثانية.',stAcc:'الحساب',stEmail:'تغيير البريد الإلكتروني',stPass:'تغيير كلمة المرور',stDel:'حذف الحساب',stNYet:'لم يكتمل بعد',stData:'البيانات والتخزين',stCache:'حجم البيانات المحفوظة',stHelp:'المساعدة والمعلومات',stHelpCenter:'مركز المساعدة',stAbout:'عن التطبيق',stSess:'الجلسة',stLogoutDev:'تسجيل الخروج من هذا الجهاز'});
+Object.assign(T.en,{stId:'ID',stPref:'Preferences',stPriv:'Privacy & security',stMsgWho:'Who can message me',stEvery:'Everyone',stFollow:'People who follow me',stNone:'No one',stBlocked:'Blocked accounts',stNoBlk:'No blocked accounts.',stUnblock:'Unblock',stBlock:'Block',stBlockSure:'Tap again to block',stBlockedOk:'Blocked ✔',stCantBlk:'You cannot message this account.',stCantPol:'This person does not accept messages from you.',stMpSaved:'Saved ✔',stMpFail:'The setting was not saved. Try again.',stBlkFail:'Something failed. Try again.',stAcc:'Account',stEmail:'Change email',stPass:'Change password',stDel:'Delete account',stNYet:'Not finished yet',stData:'Data & storage',stCache:'Stored data size',stHelp:'Help & about',stHelpCenter:'Help centre',stAbout:'About the app',stSess:'Session',stLogoutDev:'Log out from this device'});
+Object.assign(T.it,{stId:'ID',stPref:'Preferenze',stPriv:'Privacy e sicurezza',stMsgWho:'Chi può scrivermi',stEvery:'Tutti',stFollow:'Solo chi mi segue',stNone:'Nessuno',stBlocked:'Account bloccati',stNoBlk:'Nessun account bloccato.',stUnblock:'Sblocca',stBlock:'Blocca',stBlockSure:'Tocca di nuovo per bloccare',stBlockedOk:'Bloccato ✔',stCantBlk:'Non puoi scrivere a questo account.',stCantPol:'Questa persona non accetta messaggi da te.',stMpSaved:'Salvato ✔',stMpFail:'Impostazione non salvata. Riprova.',stBlkFail:'Operazione non riuscita. Riprova.',stAcc:'Account',stEmail:'Cambia email',stPass:'Cambia password',stDel:'Elimina account',stNYet:'Non ancora disponibile',stData:'Dati e archiviazione',stCache:'Dimensione dei dati salvati',stHelp:'Aiuto e info',stHelpCenter:'Centro assistenza',stAbout:'Info sull’app',stSess:'Sessione',stLogoutDev:'Esci da questo dispositivo'});
 let lang='ar',me={country:'',name:'',photo:''};
 /* the account lives in this viewer's private part of the database; there is no auto sign-in:
    every opening starts at the welcome screen. */
@@ -2508,6 +2578,8 @@ async function sendChat(e){
  if((!text&&!img)||!chatWith)return;
  const btn=$('chatSend');btn.disabled=true;
  try{
+  const gk=await chatGate(chatWith);
+  if(gk){$('chatMsg').textContent=T[lang][gk];$('chatMsg').hidden=false;btn.disabled=false;return}
   const id=Date.now()+'_'+Math.random().toString(36).slice(2,8),data={from:myUid(),to:chatWith,text,at:Date.now()};
   if(img)data.img=img;
   if(replyTo)data.replyTo={id:replyTo.id,text:replyTo.text,from:replyTo.from};
@@ -2840,6 +2912,7 @@ async function sendShare(){
  const data={from:curUid(),to:shSel.id,text:'',at:Date.now(),share:{owner:String(shItem.owner),pid:String(shItem.pid),name:String(shItem.name||'').slice(0,40),img:String(shItem.img||'')}};
  try{
   if(!data.share.img.startsWith('data:image/'))throw new Error('no image');
+  const gk=await chatGate(shSel.id);if(gk){__nav.say('shMsg',gk);b.disabled=false;return}
   await FS().doc('messages/'+id).set(data);__nav.say('shMsg','shSent');setTimeout(closeShare,800);
  }catch(e){console.warn(e);__nav.say('shMsg','shFail')}
  b.disabled=false}
@@ -2915,6 +2988,81 @@ async function loadSugs(more){
 $('sugMore').onclick=()=>loadSugs(true);
 const showBase3=show;
 show=id=>{showBase3(id);if(id==='find'){sugSync();loadSugs(false)}};
+
+/* ---------- settings: profile card, privacy, blocked accounts ---------- */
+const stMsg=(id,k)=>{const p=$(id);p.textContent=k?T[lang][k]:'';p.hidden=!k};
+const stPaintSeg=v=>document.querySelectorAll('[data-mp]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mp===v)));
+async function chatGate(uid){
+ const me0=curUid(),db=FS();
+ const [b1,b2,pr,fo]=await Promise.all([db.doc('blocks/'+uid+'_'+me0).get(),db.doc('blocks/'+me0+'_'+uid).get(),db.doc('profiles/'+uid).get(),db.doc('follows/'+me0+'_'+uid).get()]);
+ if(b1.exists||b2.exists)return 'stCantBlk';
+ const pol=(pr.exists&&pr.data().msgPolicy)||'all';
+ if(pol==='nobody')return 'stCantPol';
+ if(pol==='followers'&&!fo.exists)return 'stCantPol';
+ return '';
+}
+async function stLoadPolicy(){
+ try{const d=await FS().doc('profiles/'+curUid()).get();stPaintSeg((d.exists&&d.data().msgPolicy)||'all')}catch(e){stPaintSeg('')}
+}
+async function stLoadBlocks(){
+ const me0=curUid(),list=$('blkList');
+ try{
+  const snap=await FS().collection('blocks').where('blocker','==',me0).get();
+  const ids=snap.docs.map(d=>d.data().blocked||d.id.split('_')[1]);
+  const names=await Promise.all(ids.map(uid=>FS().doc('profiles/'+uid).get().then(x=>(x.exists&&x.data().name)||uid).catch(()=>uid)));
+  list.replaceChildren();
+  $('blkEmpty').hidden=ids.length>0;
+  ids.forEach((uid,i)=>{
+   const row=mk('div','row'),nm=mk('span','',String(names[i]));
+   const btn=mk('button','next',T[lang].stUnblock);btn.type='button';
+   btn.onclick=async()=>{btn.disabled=true;try{await FS().doc('blocks/'+me0+'_'+uid).delete();stLoadBlocks()}catch(e){console.warn(e);btn.disabled=false;stMsg('mpMsg','stBlkFail')}};
+   row.append(nm,btn);list.append(row);
+  });
+ }catch(e){console.warn(e);list.replaceChildren();$('blkEmpty').hidden=true;stMsg('mpMsg','stBlkFail')}
+}
+function stStorage(){
+ const sec=$('stoSec');
+ if(!(navigator.storage&&navigator.storage.estimate)){sec.hidden=true;return}
+ navigator.storage.estimate().then(e=>{
+  if(!e||typeof e.usage!=='number'){sec.hidden=true;return}
+  $('stoVal').textContent=(e.usage/1048576).toFixed(1)+' MB';sec.hidden=false;
+ }).catch(()=>{sec.hidden=true});
+}
+function stPaint(){
+ paintFace($('sFace'),me.photo);
+ $('sName').textContent=me.name||'';
+ $('sId').textContent=myId?String(myId):'—';
+ $('sCopy').disabled=!myId;
+ stPaintSeg('');stLoadPolicy();stLoadBlocks();stStorage();
+}
+$('sCopy').onclick=async()=>{
+ if(!myId)return;
+ try{await navigator.clipboard.writeText(String(myId));stMsg('sMsg','copied')}
+ catch(e){const r=document.createRange();r.selectNodeContents($('sId'));getSelection().removeAllRanges();getSelection().addRange(r);stMsg('sMsg','selected')}
+ setTimeout(()=>stMsg('sMsg',''),2000);
+};
+document.querySelectorAll('[data-mp]').forEach(b=>b.onclick=async()=>{
+ const v=b.dataset.mp;
+ try{await FS().doc('profiles/'+curUid()).set({msgPolicy:v},{merge:true});stPaintSeg(v);stMsg('mpMsg','stMpSaved')}
+ catch(e){console.warn(e);stMsg('mpMsg','stMpFail')}
+});
+const pvBlockBtn=$('pvBlock');
+function resetBlockBtn(){
+ const u=__nav.open;
+ pvBlockBtn.hidden=!u||u===curUid();
+ pvBlockBtn.disabled=false;delete pvBlockBtn.dataset.armed;
+ pvBlockBtn.textContent=T[lang].stBlock||'';
+}
+new MutationObserver(resetBlockBtn).observe($('pv'),{attributes:true,attributeFilter:['hidden']});
+pvBlockBtn.onclick=async()=>{
+ const b=pvBlockBtn,uid=__nav.open;if(!uid)return;
+ if(!b.dataset.armed){b.dataset.armed='1';b.textContent=T[lang].stBlockSure;return}
+ b.disabled=true;
+ try{await FS().doc('blocks/'+curUid()+'_'+uid).set({blocker:curUid(),blocked:uid,at:Date.now()});b.textContent=T[lang].stBlockedOk;__nav.say('pvMsg','stBlockedOk')}
+ catch(e){console.warn(e);b.disabled=false;delete b.dataset.armed;b.textContent=T[lang].stBlock;__nav.say('pvMsg','stBlkFail')}
+};
+const showBase4=show;
+show=id=>{showBase4(id);if(id==='set')stPaint()};
 
 /* ---------- Android / browser Back button ----------
    Each open layer is one history entry. Back closes the top-most open layer
