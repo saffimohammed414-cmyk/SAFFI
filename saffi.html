@@ -3261,12 +3261,12 @@ async function stkCheck(){
  let d;
  try{d=(await FS().doc('users/'+uid).get()).data()||{}}catch(e){stkUid=null;return}
  if(d.userId===undefined){stkUid=null;if(stkTries++<10)setTimeout(stkCheck,3000);return}
- const now=new Date(),today=stkKey(now),yest=stkKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1));
+ const today=stkKey(new Date());
  const st=d.streak||{};
  let day=Number(st.day)||0;
  let owned=Array.isArray(d.frames)?d.frames.slice():[];
  if(st.last!==today){
-  day=st.last===yest?(day>=7?7:day+1):1;
+  day=day>=7?7:day+1;
   const next=(day===7&&!owned.includes('bronze'))?[...owned,'bronze']:owned;
   try{await FS().doc('users/'+uid).set({streak:{last:today,day},frames:next},{merge:true})}catch(e){stkUid=null;return}
   owned=next;
