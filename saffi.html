@@ -145,11 +145,17 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 .panel-in{animation:panelIn .3s ease both}
 @keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #inbox{width:min(420px,100%);margin-bottom:14px}
-#inboxList{display:flex;flex-direction:column;gap:8px}
-#inboxList button{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:10px 14px;border:0;border-radius:18px;background:#fff;color:#111;box-shadow:0 2px 10px #0001;font-size:16px;cursor:pointer}
-#inboxList .face{flex:none;width:44px;height:44px}
-#inboxList small{display:block;color:#6b6f8a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#inboxList span{flex:1;min-width:0}
+#inboxList{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+#inboxList button{display:flex;align-items:center;gap:14px;width:100%;text-align:start;padding:14px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--fg);box-shadow:none;font-size:16px;cursor:pointer;transition:background .2s ease}
+#inboxList button:last-child{border-bottom:0}
+#inboxList button:active{background:var(--soft)}
+#inboxList .face{flex:none;width:52px;height:52px;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--line)}
+#inboxList .ibMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#inboxList .ibTop{display:flex;align-items:center;gap:8px;min-width:0}
+#inboxList .ibTop b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:700}
+#inboxList .ibTime{flex:none;font-size:12px;color:var(--dim)}
+#inboxList small{display:block;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+#inboxList .pinmark{flex:none;font-size:13px}
 .pinmark{flex:none!important;font-size:16px}
 #mmenu{position:fixed;inset:0;z-index:70;background:#0006;display:flex;align-items:flex-end;justify-content:center;padding:16px}
 .mbox{width:min(420px,100%);background:#fff;color:#111;border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
@@ -2450,6 +2456,13 @@ function openChatWith(uid,name,photo){
  $('chat').hidden=false;
  startTypingWatch();loadChat();
 }
+/* time shown on a conversation row: clock for today, short date otherwise */
+function ibTime(at){
+ if(!at)return'';
+ const d=new Date(at),now=new Date(),loc=lang==='ar'?'ar-EG':lang==='it'?'it-IT':'en-GB';
+ const same=d.toDateString()===now.toDateString();
+ return same?d.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString(loc,{day:'numeric',month:'short'});
+}
 /* list of conversations: pinned first, then the latest message */
 async function loadInbox(){
  const meId=myUid(),box=$('inbox'),list=$('inboxList');
@@ -2476,8 +2489,8 @@ async function loadInbox(){
   });
   if(!items.length){list.replaceChildren(mk('p','',T[lang].noChats||''));return}
   list.replaceChildren(...items.map(it=>{
-   const bt=mk('button'),f=mk('i','face'),w=mk('span'),n=mk('b','',String(it.p?.name||'')),pv=mk('small','',it.deleted?T[lang].deletedMsg:it.text);
-   bt.type='button';n.dir='auto';pv.dir='auto';paint(f,it.p?.photo||'');w.append(n,mk('br'),pv);
+   const bt=mk('button'),f=mk('i','face'),w=mk('span','ibMain'),top=mk('span','ibTop'),n=mk('b','',String(it.p?.name||'')),tm=mk('span','ibTime',ibTime(it.at)),pv=mk('small','',it.deleted?T[lang].deletedMsg:it.text);
+   bt.type='button';n.dir='auto';pv.dir='auto';paint(f,it.p?.photo||'');top.append(n,tm);w.append(top,pv);
    bt.append(f,w);
    if(it.pinAt)bt.append(mk('span','pinmark','📌'));
    bt.onclick=()=>openChatWith(it.o,it.p?.name||'',it.p?.photo||'');
