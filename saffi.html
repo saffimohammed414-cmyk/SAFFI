@@ -39,6 +39,20 @@
 #camV .cmBottom button{background:none;border:0;color:#fff;padding:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:12px}
 #camV .cmIco{width:48px;height:48px;border-radius:50%;background:#1f1f1f;display:grid;place-items:center}
 #camV #cmShot{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid #000;outline:3px solid #fff;padding:0;box-shadow:none}
+.sugSec{width:100%;text-align:start;margin-top:6px}
+.sugH{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;margin:0 0 10px}
+.sugH svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sugRow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:none}
+.sugRow::-webkit-scrollbar{display:none}
+.sugCard{flex:0 0 136px;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px;padding:14px 10px 12px;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-sizing:border-box}
+.sugOpen{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;box-shadow:none;color:inherit;font:inherit;text-align:center;width:100%;min-width:0}
+.sugFace{width:76px;height:76px;border-radius:50%;background:var(--soft) center/cover no-repeat;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--fg);margin-block:4px;font-size:30px}
+.sugName{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.sugId{color:#6b6f8a;font-size:12px}
+.sugWhy{color:#6b6f8a;font-size:11px;line-height:1.3}
+.sugBtn{width:100%;padding:7px 8px;font-size:13px;border-radius:999px;box-shadow:none;background:var(--fg);color:var(--bg);border:0}
+.sugBtn:disabled{background:var(--soft);color:var(--fg)}
+.sugMoreBtn{display:block;margin:4px auto 0;padding:8px 18px;font-size:13px;border-radius:999px;box-shadow:none;background:none;border:1px solid var(--line);color:var(--fg)}
 </style></head><body>
 <title>SAFFI</title>
 <style>
@@ -829,6 +843,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
  <main id="find" hidden>
   <form id="fForm" class="authform"><div class="fwrap"><input id="fQ" class="field" type="search" maxlength="20" dir="auto" autocomplete="off" data-p="fHint"><button id="fClr" class="fclr" type="button" aria-label="×" hidden>✕</button></div><button class="next" id="fGo"><span data-t="find"></span></button></form>
   <p id="fMsg" aria-live="polite" hidden></p>
+  <section id="fSug" class="sugSec" hidden><h3 class="sugH"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/></svg><span data-t="sugTitle"></span></h3><p id="sugMsg" hidden></p><div id="sugList" class="sugRow"></div><button id="sugMore" class="sugMoreBtn" type="button" data-t="sugMore" hidden></button></section>
   <div id="fList"></div>
  </main>
  <section id="chat" hidden>
@@ -2822,5 +2837,70 @@ $('shQ').oninput=renderShare;
 /* the profile's saved list loads whenever the profile opens */
 const showBase2=show;
 show=id=>{showBase2(id);if(id==='home')loadSaved()};
+
+/* ---------- "people you may know" on the search screen ---------- */
+Object.assign(T.ar,{sugTitle:'أشخاص قد تعرفهم',sugMore:'عرض المزيد',sugNone:'لا توجد اقتراحات الآن',sugErr:'تعذر تحميل الاقتراحات',sugFollowing:'تتابع',sugWhy:'يتابعه {n} ممن تتابع'});
+Object.assign(T.en,{sugTitle:'People you may know',sugMore:'Show more',sugNone:'No suggestions right now',sugErr:'Could not load suggestions',sugFollowing:'Following',sugWhy:'Followed by {n} people you follow'});
+Object.assign(T.it,{sugTitle:'Persone che potresti conoscere',sugMore:'Mostra altro',sugNone:'Nessun suggerimento al momento',sugErr:'Impossibile caricare i suggerimenti',sugFollowing:'Segui già',sugWhy:'Seguito da {n} persone che segui'});
+let sugSeq=0,sugCursor=null,sugSeen=new Set();
+/* suggestions show only while the search box is empty */
+const sugSync=()=>{$('fSug').hidden=!!$('fQ').value.trim()};
+$('fQ').addEventListener('input',sugSync);
+$('fClr').addEventListener('click',sugSync);
+function sugCard(c,uid){
+ const card=mk('div','sugCard'),open=mk('button','sugOpen'),face=mk('i','face sugFace'),name=mk('b','sugName',c.p.name||''),idt=mk('small','sugId',' ID: '+c.p.userId);
+ open.type='button';name.dir='auto';paintFace(face,c.p.photo);
+ open.append(face,name,idt);
+ if(c.why){open.append(mk('small','sugWhy',T[lang].sugWhy.replace('{n}',c.why)))}
+ open.onclick=()=>__nav.visit(c.id,c.p);
+ const btn=mk('button','sugBtn');btn.type='button';btn.textContent=T[lang].follow;
+ btn.onclick=async()=>{
+  btn.disabled=true;
+  try{await FS().doc('follows/'+uid+'_'+c.id).set({from:uid,to:c.id});btn.textContent=T[lang].sugFollowing}
+  catch(err){console.warn(err);btn.disabled=false}
+ };
+ card.append(open,btn);return card;
+}
+async function loadSugs(more){
+ const t=++sugSeq,uid=curUid(),list=$('sugList'),msg=$('sugMsg'),btn=$('sugMore');
+ if(!uid)return;
+ if(!more){list.replaceChildren();sugCursor=null;sugSeen=new Set()}
+ msg.hidden=true;btn.hidden=true;
+ try{
+  const db=FS();
+  const mineSnap=await db.collection('follows').where('from','==',uid).get();
+  if(t!==sugSeq)return;
+  const mine=new Set(mineSnap.docs.map(d=>d.data().to));mine.add(uid);
+  const cands=[];
+  if(!more){
+   /* friends of friends: accounts followed by people I follow, ranked by how many of them follow the account */
+   const people=[...mine].filter(x=>x!==uid).slice(0,15);
+   const snaps=await Promise.all(people.map(x=>db.collection('follows').where('from','==',x).limit(30).get()));
+   if(t!==sugSeq)return;
+   const cnt=new Map();
+   snaps.forEach(sn=>sn.docs.forEach(d=>{const to=d.data().to;if(to&&!mine.has(to))cnt.set(to,(cnt.get(to)||0)+1)}));
+   [...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8).forEach(([id,n])=>cands.push({id,why:n}));
+  }
+  /* newest accounts, one page at a time */
+  let q=db.collection('profiles').orderBy('userId','desc').limit(12);
+  if(sugCursor)q=q.startAfter(sugCursor);
+  const ps=await q.get();
+  if(t!==sugSeq)return;
+  if(ps.docs.length)sugCursor=ps.docs[ps.docs.length-1];
+  ps.docs.forEach(d=>{if(!mine.has(d.id)&&!cands.some(c=>c.id===d.id))cands.push({id:d.id,why:0,p:d.data()})});
+  const need=cands.filter(c=>!c.p);
+  const docs=await Promise.all(need.map(c=>db.doc('profiles/'+c.id).get()));
+  if(t!==sugSeq)return;
+  need.forEach((c,i)=>{c.p=docs[i].exists?docs[i].data():null});
+  const shown=cands.filter(c=>c.p&&!sugSeen.has(c.id)&&c.id!==uid);
+  shown.forEach(c=>sugSeen.add(c.id));
+  if(!shown.length&&!list.children.length){msg.textContent=T[lang].sugNone;msg.hidden=false;return}
+  list.append(...shown.map(c=>sugCard(c,uid)));
+  btn.hidden=ps.docs.length<12;
+ }catch(err){console.warn(err);if(t===sugSeq){msg.textContent=T[lang].sugErr;msg.hidden=false}}
+}
+$('sugMore').onclick=()=>loadSugs(true);
+const showBase3=show;
+show=id=>{showBase3(id);if(id==='find'){sugSync();loadSugs(false)}};
 </script>
 </body></html>
