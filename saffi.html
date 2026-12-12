@@ -53,6 +53,41 @@
 .sugBtn{width:100%;padding:7px 8px;font-size:13px;border-radius:999px;box-shadow:none;background:var(--fg);color:var(--bg);border:0}
 .sugBtn:disabled{background:var(--soft);color:var(--fg)}
 .sugMoreBtn{display:block;margin:4px auto 0;padding:8px 18px;font-size:13px;border-radius:999px;box-shadow:none;background:none;border:1px solid var(--line);color:var(--fg)}
+
+/* ===== صفحة تعديل الملف الشخصي (تصميم جديد، مقتصر على #ed) ===== */
+#ed{position:relative;justify-content:flex-start;gap:0;padding:0 max(18px,env(safe-area-inset-left,0px)) 130px;overflow-x:hidden;overflow-y:auto;background:var(--bg)}
+:root:not([data-mode="dark"]) #ed{background:linear-gradient(180deg,#f7f3ec 0%,#fbfaf6 45%,#ffffff 100%)}
+#ed>*{position:relative;z-index:1}
+#ed::before{content:"";position:absolute;left:-25%;right:-25%;top:-150px;height:430px;border-radius:0 0 50% 50%;background:#efe6d8;opacity:.75;z-index:0;pointer-events:none}
+:root[data-mode="dark"] #ed::before{display:none}
+#ed .mark{display:none}
+#ed .edTop{position:absolute;top:18px;left:max(18px,env(safe-area-inset-left,0px));width:50px;height:50px;border-radius:50%;border:0;background:var(--soft);color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0;z-index:2}
+#ed .edTop svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#ed h2{margin:44px 0 0;font-size:21px;font-weight:800;text-align:center;color:var(--fg)}
+#ed .avatar.xl{width:134px;height:134px;margin:26px 0 64px;border:0;background:transparent;overflow:visible;flex:none}
+#ed .avatar.xl b{width:40px;height:40px;font-size:18px;right:-2px;bottom:2px;background:var(--fg);color:var(--bg)}
+#ed .edChg{position:absolute;top:calc(100% + 16px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:13px 26px;border-radius:30px;background:var(--bg);color:var(--fg);font-size:15px;font-weight:700;box-shadow:0 4px 16px #0000001a;border:1px solid var(--line);cursor:pointer}
+#ed .edCrown{position:absolute;top:70px;right:22px;width:118px;height:auto;fill:#d9b98f;opacity:.55;z-index:0}
+#ed .edSpk{position:absolute;background:#c9975a;opacity:.7;z-index:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+#ed .s1{top:150px;left:38px;width:26px;height:26px}
+#ed .s2{top:300px;right:46px;width:16px;height:16px}
+#ed .s3{top:250px;left:14px;width:12px;height:12px}
+:root[data-mode="dark"] #ed .edCrown,:root[data-mode="dark"] #ed .edSpk{display:none}
+#ed .edCard{width:100%;max-width:420px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:14px 22px;box-shadow:0 2px 10px #0000000d;font-size:13px;color:var(--dim);font-weight:600;margin-top:14px}
+#ed .edCard .field{width:100%;border:0;background:transparent;box-shadow:none;padding:4px 0 2px;font-size:18px;font-weight:800;color:var(--fg);border-radius:0}
+#ed .edCard .field:focus{outline:none}
+#ed .edGroup{width:100%;max-width:420px;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 2px 10px #0000000d;margin-top:14px}
+#ed .edGH{display:flex;align-items:center;gap:10px;padding:14px 20px;background:var(--soft);font-weight:800;font-size:16px;color:var(--fg)}
+#ed .edGH svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#ed .edRow{width:100%;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr 18px;column-gap:14px;align-items:center;text-align:start;background:transparent;border:0;padding:14px 20px;color:var(--fg);font-size:16px;font-weight:700;cursor:pointer}
+#ed .edRow span{grid-column:2;grid-row:1}
+#ed .edRow b{grid-column:2;grid-row:2;color:var(--dim);font-weight:500;font-size:14px}
+#ed .edRow::after{content:"\2039";grid-column:3;grid-row:1/3;font-size:26px;line-height:1;color:var(--dim)}
+#ed .edIco{grid-column:1;grid-row:1/3;width:30px;height:30px;border-radius:50%;background:linear-gradient(90deg,var(--fg) 50%,#d9a25a 50%);border:1px solid var(--line)}
+#ed #edSave{width:100%;max-width:420px;height:58px;margin-top:18px;border-radius:30px;background:var(--fg);color:var(--bg);font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 20px #0000002b}
+#ed #edSave::after{content:"\2713";font-size:18px}
+#ed #edSave::before{content:none}
+#ed #edBack{margin-top:10px;color:var(--dim);font-size:14px;background:none;border:0}
 </style></head><body>
 <title>SAFFI</title>
 <style>
@@ -884,13 +919,19 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <p id="peMsg" aria-live="polite" hidden></p>
  </main>
  <main id="ed" class="ob" hidden>
+  <button id="edBackTop" class="edTop" type="button" aria-label="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <svg class="edCrown" viewBox="0 0 140 80" aria-hidden="true"><path d="M8 66L22 18l28 26L70 6l20 38 28-26 14 48z"/><rect x="8" y="70" width="124" height="8" rx="3"/></svg>
+  <i class="edSpk s1" aria-hidden="true"></i><i class="edSpk s2" aria-hidden="true"></i><i class="edSpk s3" aria-hidden="true"></i>
   <div class="mark">SAFFI</div><h2 data-t="edTitle"></h2>
-  <label class="avatar xl"><svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="17"/><path d="M17 100V86c2-37 64-37 66 0v14z"/></svg><span class="clip"><img class="me" alt="" hidden></span><img class="avFrame" alt="" hidden><b>📷</b><input id="photo3" type="file" accept="image/*"></label>
-  <input id="edName" class="field" maxlength="20" dir="auto" data-p="edName">
-  <label class="cfield"><span data-t="country"></span><select id="edCountry" class="field"></select></label>
+  <label class="avatar xl"><svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="17"/><path d="M17 100V86c2-37 64-37 66 0v14z"/></svg><span class="clip"><img class="me" alt="" hidden></span><img class="avFrame" alt="" hidden><span class="edChg" data-t="edChg"></span><b>📷</b><input id="photo3" type="file" accept="image/*"></label>
+  <label class="cfield edCard"><span data-t="edName"></span><input id="edName" class="field" maxlength="20" dir="auto" data-p="edName"></label>
+  <label class="cfield edCard"><span data-t="country"></span><select id="edCountry" class="field"></select></label>
   <p id="edMsg" aria-live="polite" hidden></p>
-  <button class="next" id="edSave"><span data-t="save"></span></button>
-  <button class="second" id="edColor"><span data-t="edColor"></span>: <b id="edColorName"></b></button>
+  <section class="edGroup">
+   <div class="edGH"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span data-t="edMore"></span></div>
+   <button class="edRow" id="edColor" type="button"><i class="edIco" aria-hidden="true"></i><span data-t="edColor"></span><b id="edColorName"></b></button>
+  </section>
+  <button class="next" id="edSave"><span data-t="edSaveBtn"></span></button>
   <button class="link" id="edBack" data-t="back0"></button>
  </main>
  <main id="find" hidden>
@@ -1197,13 +1238,17 @@ document.getElementById('edSave').onclick=()=>{
 };
 document.getElementById('edColor').onclick=()=>{const i=TH.indexOf(me.theme||'black');me.theme=TH[(i+1)%TH.length];applyTheme();save()};
 document.getElementById('edBack').onclick=()=>show('home');
+document.getElementById('edBackTop').onclick=()=>show('home');
 Object.assign(T.ar,{edTitle:'تعديل الملف الشخصي',edName:'الاسم',save:'حفظ',edColor:'لون التطبيق',edWait:'تقدر تغير الاسم بعد ',edDays:' يوم',edSaved:'تم الحفظ.',c_black:'أسود',c_purple:'بنفسجي',c_red:'أحمر',c_yellow:'أصفر',c_green:'أخضر',c_blue:'أزرق'});
+Object.assign(T.ar,{edChg:'تغيير الصورة',edMore:'إعدادات إضافية',edSaveBtn:'حفظ التغييرات'});
 Object.assign(T.en,{edTitle:'Edit profile',edName:'Name',save:'Save',edColor:'App colour',edWait:'You can change your name again in ',edDays:' day(s)',edSaved:'Saved.',c_black:'Black',c_purple:'Purple',c_red:'Red',c_yellow:'Yellow',c_green:'Green',c_blue:'Blue'});
+Object.assign(T.en,{edChg:'Change photo',edMore:'More settings',edSaveBtn:'Save changes'});
 Object.assign(T.ar,{noFollowing:'ما تتابع أحد بعد.'});Object.assign(T.en,{noFollowing:'You are not following anyone yet.'});Object.assign(T.it,{noFollowing:'Non segui ancora nessuno.'});
 Object.assign(T.ar,{msg:'مراسلة',chatEmpty:'ما فيه رسائل بعد، ابدأ المحادثة.'});Object.assign(T.en,{msg:'Message',chatEmpty:'No messages yet. Start the chat.'});Object.assign(T.it,{msg:'Messaggio',chatEmpty:'Nessun messaggio. Inizia la chat.'});
 Object.assign(T.ar,{chats:'المحادثات',pinChat:'تثبيت المحادثة',unpinChat:'إلغاء التثبيت',delMine:'حذف عندي',delAll:'حذف عند الجميع',mCancelT:'إلغاء',deletedMsg:'تم حذف هذه الرسالة'});Object.assign(T.en,{chats:'Chats',pinChat:'Pin chat',unpinChat:'Unpin chat',delMine:'Delete for me',delAll:'Delete for everyone',mCancelT:'Cancel',deletedMsg:'This message was deleted'});Object.assign(T.it,{chats:'Chat',pinChat:'Fissa chat',unpinChat:'Rimuovi fissaggio',delMine:'Elimina per me',delAll:'Elimina per tutti',mCancelT:'Annulla',deletedMsg:'Questo messaggio è stato eliminato'});
 Object.assign(T.ar,{followTab:'متابعة',noChats:'ما عندك محادثات بعد.'});Object.assign(T.en,{followTab:'Following',noChats:'No chats yet.'});Object.assign(T.it,{followTab:'Seguiti',noChats:'Nessuna chat ancora.'});
 Object.assign(T.it,{edTitle:'Modifica profilo',edName:'Nome',save:'Salva',edColor:'Colore app',edWait:'Puoi cambiare il nome tra ',edDays:' giorno/i',edSaved:'Salvato.',c_black:'Nero',c_purple:'Viola',c_red:'Rosso',c_yellow:'Giallo',c_green:'Verde',c_blue:'Blu'});
+Object.assign(T.it,{edChg:'Cambia foto',edMore:'Altre impostazioni',edSaveBtn:'Salva modifiche'});
 Object.assign(T.ar,{peTitle:'معاينة الصورة',peEdit:'تعديل الصورة',peNow:'نشر مباشرة',peCancel:'إلغاء',peCrop:'قص',peOrig:'أصلية',peRot:'تدوير',peFilter:'فلتر',peReset:'إلغاء التعديلات',peNext:'التالي',peShare:'نشر',peCapPh:'اكتب وصف المنشور...'});
 Object.assign(T.en,{peTitle:'Preview',peEdit:'Edit photo',peNow:'Post now',peCancel:'Cancel',peCrop:'Crop',peOrig:'Original',peRot:'Rotate',peFilter:'Filter',peReset:'Discard edits',peNext:'Next',peShare:'Post',peCapPh:'Write a caption...'});
 Object.assign(T.it,{peTitle:'Anteprima',peEdit:'Modifica foto',peNow:'Pubblica ora',peCancel:'Annulla',peCrop:'Ritaglia',peOrig:'Originale',peRot:'Ruota',peFilter:'Filtro',peReset:'Annulla modifiche',peNext:'Avanti',peShare:'Pubblica',peCapPh:'Scrivi una didascalia...'});
