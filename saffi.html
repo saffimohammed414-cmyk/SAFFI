@@ -2902,5 +2902,42 @@ async function loadSugs(more){
 $('sugMore').onclick=()=>loadSugs(true);
 const showBase3=show;
 show=id=>{showBase3(id);if(id==='find'){sugSync();loadSugs(false)}};
+
+/* ---------- Android / browser Back button ----------
+   Each open layer is one history entry. Back closes the top-most open layer
+   (its own close button). When there is no open layer, Back leaves the app as usual. */
+const NAV_LAYERS=[
+ {on:()=>!$('ask').hidden,off:()=>$('no').click()},
+ {on:()=>!$('ask2').hidden,off:()=>$('no2').click()},
+ {on:()=>!$('camV').hidden,off:()=>$('cmX').click()},
+ {on:()=>!$('shareV').hidden,off:()=>$('shX').click()},
+ {on:()=>!$('peCP').hidden,off:()=>pcClose()},
+ {on:()=>!$('mmenu').hidden,off:()=>$('mCancel').click()},
+ {on:()=>!$('view').hidden,off:()=>$('vClose').click()},
+ {on:()=>!$('sheet').hidden,off:()=>$('cClose').click()},
+ {on:()=>!$('fview').hidden,off:()=>$('fvClose').click()},
+ {on:()=>!$('chat').hidden,off:()=>$('chatX').click()},
+ {on:()=>{const v=$('pvView');return!!v&&!v.hidden},off:()=>$('pvView').querySelector('.pvback')?.click()},
+ {on:()=>!$('pv').hidden,off:()=>$('pvClose').click()},
+ {on:()=>!$('pedit').hidden,off:()=>{const st=Number($('pedit').dataset.step||0);(st===0?$('peCancel0'):st===1?$('peBack1'):$('peBack2')).click()}},
+ {on:()=>['set','find','game','ed'].some(id=>!$(id).hidden),off:()=>show('home')}
+];
+let navDepth=0,navSilent=0;
+const navOpen=()=>NAV_LAYERS.reduce((n,l)=>n+(l.on()?1:0),0);
+/* keep the number of history entries equal to the number of open layers */
+function navSync(){
+ const open=navOpen();
+ if(open>navDepth){for(let i=navDepth;i<open;i++)history.pushState({nav:i+1},'');navDepth=open}
+ else if(open<navDepth){const d=navDepth-open;navDepth=open;navSilent+=d;history.go(-d)}
+}
+/* the system Back button: close the top-most open layer, do nothing else */
+window.addEventListener('popstate',()=>{
+ if(navSilent>0){navSilent--;return}
+ navDepth=Math.max(0,navDepth-1);
+ const top=NAV_LAYERS.find(l=>l.on());
+ if(top){try{top.off()}catch(err){console.warn(err)}}
+ navSync();
+});
+new MutationObserver(()=>navSync()).observe(document.body,{attributes:true,attributeFilter:['hidden'],subtree:true});
 </script>
 </body></html>
