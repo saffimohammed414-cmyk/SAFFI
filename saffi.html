@@ -285,6 +285,7 @@ button.setIcon:active{background:var(--soft)}
 .faceWrap{position:relative;width:84px;height:84px;flex:none}
 .faceWrap .face{width:84px;height:84px}
 .frameImg{position:absolute;left:-21px;top:-21px;width:126px;height:126px;pointer-events:none}
+.avFrame{position:absolute;left:-42px;top:-42px;width:255px;height:255px;pointer-events:none;z-index:0}
 #set .profCard .profTxt{flex:1;min-width:0;align-items:flex-start;text-align:start;justify-content:center}
 .idRow{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:15px}
 .secT{display:flex;align-items:center;gap:10px;margin:18px 6px 0;font-size:18px;font-weight:700;color:var(--fg)}
@@ -884,7 +885,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
  </main>
  <main id="ed" class="ob" hidden>
   <div class="mark">SAFFI</div><h2 data-t="edTitle"></h2>
-  <label class="avatar xl"><svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="17"/><path d="M17 100V86c2-37 64-37 66 0v14z"/></svg><span class="clip"><img class="me" alt="" hidden></span><b>📷</b><input id="photo3" type="file" accept="image/*"></label>
+  <label class="avatar xl"><svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="17"/><path d="M17 100V86c2-37 64-37 66 0v14z"/></svg><span class="clip"><img class="me" alt="" hidden></span><img class="avFrame" alt="" hidden><b>📷</b><input id="photo3" type="file" accept="image/*"></label>
   <input id="edName" class="field" maxlength="20" dir="auto" data-p="edName">
   <label class="cfield"><span data-t="country"></span><select id="edCountry" class="field"></select></label>
   <p id="edMsg" aria-live="polite" hidden></p>
@@ -933,7 +934,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   </div>
  </div>
  <main id="home" hidden>
-  <label class="avatar xl"><svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="17"/><path d="M17 100V86c2-37 64-37 66 0v14z"/></svg><span class="clip"><img class="me" alt="" hidden></span><b>📷</b><input id="photo2" type="file" accept="image/*"></label>
+  <label class="avatar xl"><svg class="sil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="17"/><path d="M17 100V86c2-37 64-37 66 0v14z"/></svg><span class="clip"><img class="me" alt="" hidden></span><img class="avFrame" alt="" hidden><b>📷</b><input id="photo2" type="file" accept="image/*"></label>
   <div class="namerow" dir="ltr"><input id="who" readonly maxlength="20" dir="auto"><button id="pen" data-a="editName"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M3 21l1-5L15 5l4 4L8 20zM16 4l2-2 4 4-2 2z"/></svg></button></div>
   <div class="idrow" dir="ltr"><span id="uid">ID: …</span><button id="copy" data-a="copyId" disabled><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M5 7H4v14h11v-1"/></svg></button><button id="openChats" type="button" data-a="chats"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div>
   <button id="ctry" type="button" hidden></button>
@@ -3104,10 +3105,11 @@ function frameSync(){
  $('frameBtn').setAttribute('aria-pressed',String(on));
  $('frameState').textContent=on?'مفعّل':'مطفأ';
  const f=$('sFrame');f.src=FRAME_BRONZE;f.hidden=!on;
+ document.querySelectorAll('.avFrame').forEach(x=>{x.src=FRAME_BRONZE;x.hidden=!on});
 }
 $('frameBtn').onclick=()=>{try{localStorage.setItem('saffiFrameTest',frameOn()?'0':'1')}catch(e){}frameSync()};
 const showBase4=show;
-show=id=>{showBase4(id);if(id==='set')stPaint()};
+show=id=>{showBase4(id);if(id==='set')stPaint();frameSync()};
 $('setBack').onclick=()=>show('home');
 
 /* ---------- Android / browser Back button ----------
