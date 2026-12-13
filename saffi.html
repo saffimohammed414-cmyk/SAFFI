@@ -1158,21 +1158,6 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 <input id="camFile" type="file" accept="image/*" capture="environment" hidden>
 </div>
 <script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-app-compat.js">
-$('admGive').onclick=async()=>{
- const msg=t=>{$('admMsg').textContent=t};
- const n=Number($('admId').value);
- if(!n){msg('اكتب رقم حساب');return}
- try{
-  const q=await FS().collection('profiles').where('userId','==',n).limit(1).get();
-  if(q.empty){msg('ما لقيت حساب بهالرقم');return}
-  const uid=q.docs[0].id;
-  const u=await FS().doc('users/'+uid).get();
-  const cur=(u.data()||{}).frames||[];
-  if(cur.includes('bronze')){msg('عنده البرنزي من قبل');return}
-  await FS().doc('users/'+uid).set({frames:['bronze']},{merge:true});
-  msg('تم إعطاء البرنزي للحساب '+n);
- }catch(e){console.warn(e);msg('ما قدرت أكمل: '+(e.code||'خطأ'))}
-};
 </script>
 <script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore-compat.js"></script>
@@ -3353,5 +3338,20 @@ window.addEventListener('popstate',()=>{
  navSync();
 });
 new MutationObserver(()=>navSync()).observe(document.body,{attributes:true,attributeFilter:['hidden'],subtree:true});
+$('admGive').onclick=async()=>{
+ const msg=t=>{$('admMsg').textContent=t};
+ const n=Number($('admId').value);
+ if(!n){msg('اكتب رقم حساب');return}
+ try{
+  const q=await FS().collection('profiles').where('userId','==',n).limit(1).get();
+  if(q.empty){msg('ما لقيت حساب بهالرقم');return}
+  const uid=q.docs[0].id;
+  const u=await FS().doc('users/'+uid).get();
+  const cur=(u.data()||{}).frames||[];
+  if(cur.includes('bronze')){msg('عنده البرنزي من قبل');return}
+  await FS().doc('users/'+uid).set({frames:['bronze']},{merge:true});
+  msg('تم إعطاء البرنزي للحساب '+n);
+ }catch(e){console.warn(e);msg('ما قدرت أكمل: '+(e.code||'خطأ'))}
+};
 </script>
 </body></html>
