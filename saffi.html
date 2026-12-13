@@ -1044,7 +1044,14 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <span class="setSpacer" aria-hidden="true"></span>
  </header>
 
- <section class="card" id="frameTest" hidden>
+ <section class="card" id="admCard" hidden>
+  <h3 class="sTitle">إدارة الإطارات</h3>
+  <p class="sHint">تعطي البرنزي لحساب بالرقم. لحساب 100001 فقط.</p>
+  <input id="admId" class="field" inputmode="numeric" placeholder="رقم الحساب" style="width:100%;box-sizing:border-box">
+  <button class="next" id="admGive" type="button" style="margin-top:10px">إعطاء برنزي</button>
+  <p id="admMsg" class="sHint" style="margin-top:10px"></p>
+</section>
+<section class="card" id="frameTest" hidden>
   <button class="row" id="frameBtn" type="button" aria-pressed="false"><span>إطار البرونزي (تجربة)</span><small id="frameState"></small></button>
  </section>
  <section class="card profCard">
@@ -1150,7 +1157,23 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 </div>
 <input id="camFile" type="file" accept="image/*" capture="environment" hidden>
 </div>
-<script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-app-compat.js">
+$('admGive').onclick=async()=>{
+ const msg=t=>{$('admMsg').textContent=t};
+ const n=Number($('admId').value);
+ if(!n){msg('اكتب رقم حساب');return}
+ try{
+  const q=await FS().collection('profiles').where('userId','==',n).limit(1).get();
+  if(q.empty){msg('ما لقيت حساب بهالرقم');return}
+  const uid=q.docs[0].id;
+  const u=await FS().doc('users/'+uid).get();
+  const cur=(u.data()||{}).frames||[];
+  if(cur.includes('bronze')){msg('عنده البرنزي من قبل');return}
+  await FS().doc('users/'+uid).set({frames:['bronze']},{merge:true});
+  msg('تم إعطاء البرنزي للحساب '+n);
+ }catch(e){console.warn(e);msg('ما قدرت أكمل: '+(e.code||'خطأ'))}
+};
+</script>
 <script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore-compat.js"></script>
 <div class="stk" id="stk" hidden>
@@ -3242,7 +3265,7 @@ function frOpen(){
 }
 $('frClose').onclick=()=>{$('frPage').hidden=true};
 var stkUid=null,stkTries=0;
-function stkKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function stkKey(d){return d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate()}
 function stkRender(day){
  const g=$('stkGrid');g.innerHTML='';
  for(let n=1;n<=7;n++){
@@ -3281,6 +3304,7 @@ $('stkX').onclick=()=>{$('stk').hidden=true};
 function frameSync(){
  const mine=myId===100001;
  $('frameTest').hidden=!mine;
+$('admCard').hidden=!mine;
  const on=mine&&frameOn();
  $('frameBtn').setAttribute('aria-pressed',String(on));
  $('frameState').textContent=on?'مفعّل':'مطفأ';
