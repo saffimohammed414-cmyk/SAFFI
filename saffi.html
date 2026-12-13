@@ -122,6 +122,15 @@
 .stkC.today{box-shadow:0 0 0 3px var(--fg)}
 .stkC img{position:absolute;width:150%;height:150%;left:-25%;top:-25%;pointer-events:none;opacity:.4}
 .stkC.done img{opacity:1}
+
+/* ===== اكتشف: شبكة صور عشوائية من المنشورات العامة ===== */
+#fDisc{margin-top:18px}
+#fDisc[hidden]{display:none}
+.discH{font-size:22px;font-weight:800;margin:4px 0 14px;color:var(--fg);letter-spacing:.2px;text-align:start}
+.discGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.discCell{aspect-ratio:1;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--soft);cursor:pointer;display:block;width:100%;box-shadow:none;outline:none}
+.discCell img{width:100%;height:100%;object-fit:cover;display:block}
+.discEmpty{color:var(--dim);font-size:14px;text-align:center;padding:24px 0;margin:0}
 </style></head><body>
 <title>SAFFI</title>
 <style>
@@ -983,6 +992,12 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <p id="fMsg" aria-live="polite" hidden></p>
   <section id="fSug" class="sugSec" hidden><h3 class="sugH"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/></svg><span data-t="sugTitle"></span></h3><p id="sugMsg" hidden></p><div id="sugList" class="sugRow"></div><button id="sugMore" class="sugMoreBtn" type="button" data-t="sugMore" hidden></button></section>
   <div id="fList"></div>
+  <section id="fDisc" class="disc" hidden>
+   <h3 class="discH" data-t="discTitle"></h3>
+   <div class="discGrid" id="discGrid"></div>
+   <p class="discEmpty" id="discEmpty" hidden data-t="discEmpty"></p>
+   <div id="discSentinel"></div>
+  </section>
  </main>
  <section id="chat" hidden>
  <header class="chead"><button id="chatX" class="psx" type="button" aria-label="close">✕</button><b id="chatTitle" dir="auto"></b><button id="chatSrch" class="psx" type="button" aria-label="search">🔍</button><button id="chatPin" class="psx" type="button" aria-label="pin"></button></header>
@@ -1301,10 +1316,12 @@ document.getElementById('edBack').onclick=()=>show('home');
 document.getElementById('edBackTop').onclick=()=>show('home');
 Object.assign(T.ar,{edTitle:'تعديل الملف الشخصي',edName:'الاسم',save:'حفظ',edColor:'لون التطبيق',edWait:'تقدر تغير الاسم بعد ',edDays:' يوم',edSaved:'تم الحفظ.',c_black:'أسود',c_purple:'بنفسجي',c_red:'أحمر',c_yellow:'أصفر',c_green:'أخضر',c_blue:'أزرق'});
 Object.assign(T.ar,{edChg:'تغيير الصورة',edMore:'إعدادات إضافية',edSaveBtn:'حفظ التغييرات'});
+Object.assign(T.ar,{discTitle:'اكتشف',discEmpty:'ما فيه منشورات بعد'});
 Object.assign(T.ar,{frTitle:'إطاراتي',frAll:'كل الإطارات',frAdd:'إضافة لملفي',frCancel:'إلغاء',frOn:'مفعّل في ملفي',frEmpty:'ما عندك إطارات بعد'});
 Object.assign(T.ar,{stkTitle:'سجل الدخول',stkSub:'ادخل كل يوم لتكمل الأيام السبعة',stkDay:'يوم',stkReward:'إطار برنزي'});
 Object.assign(T.en,{edTitle:'Edit profile',edName:'Name',save:'Save',edColor:'App colour',edWait:'You can change your name again in ',edDays:' day(s)',edSaved:'Saved.',c_black:'Black',c_purple:'Purple',c_red:'Red',c_yellow:'Yellow',c_green:'Green',c_blue:'Blue'});
 Object.assign(T.en,{edChg:'Change photo',edMore:'More settings',edSaveBtn:'Save changes'});
+Object.assign(T.en,{discTitle:'Discover',discEmpty:'No posts yet'});
 Object.assign(T.en,{frTitle:'My frames',frAll:'All frames',frAdd:'Add to my profile',frCancel:'Cancel',frOn:'On my profile',frEmpty:'No frames yet'});
 Object.assign(T.en,{stkTitle:'Daily check-in',stkSub:'Come back every day to finish 7 days',stkDay:'Day',stkReward:'Bronze frame'});
 Object.assign(T.ar,{noFollowing:'ما تتابع أحد بعد.'});Object.assign(T.en,{noFollowing:'You are not following anyone yet.'});Object.assign(T.it,{noFollowing:'Non segui ancora nessuno.'});
@@ -1313,6 +1330,7 @@ Object.assign(T.ar,{chats:'المحادثات',pinChat:'تثبيت المحاد�
 Object.assign(T.ar,{followTab:'متابعة',noChats:'ما عندك محادثات بعد.'});Object.assign(T.en,{followTab:'Following',noChats:'No chats yet.'});Object.assign(T.it,{followTab:'Seguiti',noChats:'Nessuna chat ancora.'});
 Object.assign(T.it,{edTitle:'Modifica profilo',edName:'Nome',save:'Salva',edColor:'Colore app',edWait:'Puoi cambiare il nome tra ',edDays:' giorno/i',edSaved:'Salvato.',c_black:'Nero',c_purple:'Viola',c_red:'Rosso',c_yellow:'Giallo',c_green:'Verde',c_blue:'Blu'});
 Object.assign(T.it,{edChg:'Cambia foto',edMore:'Altre impostazioni',edSaveBtn:'Salva modifiche'});
+Object.assign(T.it,{discTitle:'Esplora',discEmpty:'Nessun post ancora'});
 Object.assign(T.it,{frTitle:'Le mie cornici',frAll:'Tutte le cornici',frAdd:'Aggiungi al profilo',frCancel:'Annulla',frOn:'Attiva sul profilo',frEmpty:'Nessuna cornice ancora'});
 Object.assign(T.it,{stkTitle:'Accesso giornaliero',stkSub:'Torna ogni giorno per completare 7 giorni',stkDay:'Giorno',stkReward:'Cornice bronzo'});
 Object.assign(T.ar,{peTitle:'معاينة الصورة',peEdit:'تعديل الصورة',peNow:'نشر مباشرة',peCancel:'إلغاء',peCrop:'قص',peOrig:'أصلية',peRot:'تدوير',peFilter:'فلتر',peReset:'إلغاء التعديلات',peNext:'التالي',peShare:'نشر',peCapPh:'اكتب وصف المنشور...'});
@@ -1484,6 +1502,17 @@ function persist(post,remove){
  const ref=postsCol.doc(post.id),{id,...body}=post;
  queue=queue.then(()=>remove?ref.delete():ref.set(JSON.parse(JSON.stringify(body)))).catch(e=>{console.warn(e);postNote('saveFail')});
 }
+
+/* public copy of a post: users/{uid}/posts/{id} (only image, time and caption; likes/comments stay private) */
+var pubDone=new Set();
+try{pubDone=new Set(JSON.parse(localStorage.getItem('saffiPub')||'[]'))}catch(e){}
+function pubMark(id,on){if(on)pubDone.add(id);else pubDone.delete(id);try{localStorage.setItem('saffiPub',JSON.stringify([...pubDone].slice(-800)))}catch(e){}}
+function publish(post,remove){
+ const uid=curUid();if(!uid)return;
+ const ref=FS().doc('users/'+uid+'/posts/'+post.id);
+ const job=remove?ref.delete():ref.set({img:post.img,at:post.at,cap:post.cap||''});
+ job.then(()=>pubMark(post.id,!remove)).catch(e=>console.warn(e));
+}
 async function loadPosts(){
  try{
   const [db,user]=await capP,uid=db&&user?await user.id():null;
@@ -1491,6 +1520,7 @@ async function loadPosts(){
   postsCol=db.collection('data/users/'+uid+'/posts/items');postsFor=uid;
   const found=(await postsCol.get()).docs.map(d=>({...d.data(),id:d.id,comments:[...(d.data().comments||[])]}));
   const have=new Set(posts.map(p=>p.id));posts=[...posts,...found.filter(p=>!have.has(p.id))].sort((a,b)=>b.at-a.at);
+  posts.forEach(p=>{if(!pubDone.has(p.id))publish(p)});
  }catch(e){console.warn(e);postsFor=null;postNote('loadFail')}
  renderPosts();
 }
@@ -1522,7 +1552,7 @@ function card(p){
  if(!c){c={el:mk('article','post'),head:mk('div','phead'),body:mk('div')};c.el.append(c.head,goodImg(p),c.body);cards.set(p.id,c)}
  const t=T[lang],del=btn('','🗑️',()=>{
   if(!del.dataset.armed){del.dataset.armed='1';del.textContent=t.delSure;return}
-  posts=posts.filter(x=>x!==p);cards.delete(p.id);persist(p,true);if(!posts.length)openId=null;renderPosts();
+  posts=posts.filter(x=>x!==p);cards.delete(p.id);persist(p,true);publish(p,true);if(!posts.length)openId=null;renderPosts();
  });
  del.setAttribute('aria-label',t.del);
  c.head.replaceChildren(faceEl(),mk('b','',me.name),del);
@@ -1536,7 +1566,7 @@ function card(p){
  if(editId===p.id){
   const f=mk('form','capform'),a=mk('textarea'),ok=mk('button','',t.saveCap);
   a.maxLength=300;a.dir='auto';a.value=draft;a.placeholder=t.addCap;a.oninput=()=>draft=a.value;
-  f.append(a,ok);f.onsubmit=e=>{e.preventDefault();p.cap=draft.trim();editId=null;persist(p);renderPosts()};parts.push(f);
+  f.append(a,ok);f.onsubmit=e=>{e.preventDefault();p.cap=draft.trim();editId=null;persist(p);publish(p);renderPosts()};parts.push(f);
  }else{
   if(p.cap){const d=mk('div','pcap'),x=mk('span','',String(p.cap));x.dir='auto';d.append(mk('b','',me.name),' ',x);parts.push(d)}
   parts.push(btn(p.cap?'editcap':'addcap',p.cap?t.editCap:'+ '+t.addCap,()=>{editId=p.id;draft=p.cap||'';renderView();c.el.querySelector('textarea').focus()}));
@@ -2001,7 +2031,7 @@ async function savePost(canvas,cap){
  let q=.75,img=canvas.toDataURL('image/jpeg',q);while(img.length>180000&&q>.3)img=canvas.toDataURL('image/jpeg',q-=.15);
  const post={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),img,liked:false,comments:[]};
  if(cap)post.cap=cap;
- await loadPosts();posts.unshift(post);persist(post);renderPosts();
+ await loadPosts();posts.unshift(post);persist(post);publish(post);renderPosts();
 }
 /* editor controls */
 (()=>{const c=$('peColors');PE_COLORS.forEach(col=>{const b=mk('button','peSwatch');b.type='button';b.dataset.col=col;b.style.background=col;b.setAttribute('aria-label',col);b.onclick=()=>{pcSetFrom(col);PE.color=col;if(PE.sel)peAct(()=>{PE.sel.c=col});else peSync()};c.append(b)});
@@ -3299,7 +3329,7 @@ $('admCard').hidden=!mine;
 }
 $('frameBtn').onclick=()=>{frToggle('bronze')};
 const showBase4=show;
-show=id=>{showBase4(id);if(id==='set')stPaint();frameSync()};
+show=id=>{showBase4(id);if(id==='set')stPaint();frameSync();if(id==='find')discShow()};
 $('setBack').onclick=()=>show('home');
 
 /* ---------- Android / browser Back button ----------
@@ -3353,5 +3383,57 @@ $('admGive').onclick=async()=>{
   msg('تم إعطاء البرنزي للحساب '+n);
  }catch(e){console.warn(e);msg('ما قدرت أكمل: '+(e.code||'خطأ'))}
 };
+
+/* ---- اكتشف ---- */
+var discStarted=false,discSeen=new Set(),discLast=null,discBusy=false,discEnd=false;
+function discShow(){
+ $('fDisc').hidden=$('fQ').value.trim()!=='';
+ if(!discStarted){discStarted=true;discLoad(true)}
+}
+async function discLoad(reset){
+ if(discBusy||(discEnd&&!reset))return;
+ if(!curUid())return;
+ discBusy=true;
+ try{
+  if(reset){discSeen.clear();discLast=null;discEnd=false;$('discGrid').replaceChildren()}
+  let q=FS().collectionGroup('posts').orderBy('at','desc').limit(18);
+  if(discLast!==null)q=q.startAfter(discLast);
+  const snap=await q.get();
+  if(snap.empty){discEnd=true}
+  else{
+   const last=snap.docs[snap.docs.length-1].data().at;
+   if(last===discLast)discEnd=true;
+   discLast=last;
+   const fresh=snap.docs.filter(d=>{const x=d.data();return String(x.img||'').startsWith('data:image/')&&!discSeen.has(d.ref.path)});
+   fresh.sort(()=>Math.random()-0.5);
+   fresh.forEach(d=>{
+    discSeen.add(d.ref.path);
+    const owner=d.ref.parent.parent.id,pid=d.id;
+    const b=document.createElement('button');b.type='button';b.className='discCell';
+    const im=document.createElement('img');im.alt='';im.loading='lazy';im.src=d.data().img;b.appendChild(im);
+    b.onclick=()=>openDiscPost(owner,pid);
+    $('discGrid').appendChild(b);
+   });
+  }
+  $('discEmpty').hidden=$('discGrid').children.length>0;
+ }catch(e){console.warn(e);discEnd=true;$('discEmpty').hidden=$('discGrid').children.length>0}
+ finally{discBusy=false}
+}
+async function openDiscPost(uid,pid){
+ try{
+  const pr=await FS().doc('profiles/'+uid).get();const p=pr.data();if(!p)return;
+  visit(uid,{name:p.name,userId:p.userId,photo:p.photo});
+  for(let i=0;i<60;i++){
+   await new Promise(r=>setTimeout(r,100));
+   if(pubState.uid===uid&&pubState.items.length){openPost(pid);return}
+  }
+ }catch(e){console.warn(e)}
+}
+const discIO=new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$('fDisc').hidden)discLoad(false)},{rootMargin:'200px'});
+discIO.observe($('discSentinel'));
+let discY=null;
+$('find').addEventListener('touchstart',e=>{discY=$('find').scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+$('find').addEventListener('touchend',e=>{if(discY!==null&&e.changedTouches[0].clientY-discY>80&&$('fQ').value.trim()===''&&!$('fDisc').hidden)discLoad(true);discY=null},{passive:true});
+$('fQ').addEventListener('input',()=>{$('fDisc').hidden=$('fQ').value.trim()!==''});
 </script>
 </body></html>
