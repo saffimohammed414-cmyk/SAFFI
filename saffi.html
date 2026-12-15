@@ -843,6 +843,10 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .dAct{display:flex;align-items:center;gap:6px;margin:10px 0 0 -6px}
 .dBtn{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .dBtn:active{background:var(--soft)}
+.dCount{width:auto;min-width:40px;padding:0 8px;gap:4px}
+.dN{font-size:14px;font-weight:600;color:var(--fg)}
+.dBtn.on svg{fill:#111}
+html[data-mode="dark"] .dBtn.on svg{fill:#fff}
 .dBtn svg{width:22px;height:22px;fill:none;stroke:var(--fg);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .discCell{border-radius:12px;background:var(--soft)}
 .discCell img{transition:opacity .25s ease}
@@ -3486,11 +3490,37 @@ function discCard(owner,pid,x){
  card.append(head,pic);
  if(x.cap){const cap=document.createElement('p');cap.className='dCap';cap.textContent=x.cap;card.append(cap)}
  const act=document.createElement('div');act.className='dAct';
- [['like','like'],['comment','comment'],['share','share'],['save','save']].forEach(([k,label])=>{
-  const b=document.createElement('button');b.type='button';b.className='dBtn';b.setAttribute('aria-label',label);
-  b.innerHTML=DI_ICON[k];b.onclick=()=>openDiscPost(owner,pid);act.append(b);
- });
+ // like: real toggle in plikes, same record every viewer sees; comment: real count from pcomments, opens the post's comments
+ const likeB=document.createElement('button');likeB.type='button';likeB.className='dBtn dCount';likeB.setAttribute('aria-label','like');
+ likeB.innerHTML=DI_ICON.like;const lc=document.createElement('span');lc.className='dN';likeB.append(lc);
+ const cmB=document.createElement('button');cmB.type='button';cmB.className='dBtn dCount';cmB.setAttribute('aria-label','comment');
+ cmB.innerHTML=DI_ICON.comment;const cc=document.createElement('span');cc.className='dN';cmB.append(cc);
+ cmB.onclick=()=>openDiscPost(owner,pid);
+ const shB=document.createElement('button');shB.type='button';shB.className='dBtn';shB.setAttribute('aria-label','share');shB.innerHTML=DI_ICON.share;shB.onclick=()=>openDiscPost(owner,pid);
+ const svB=document.createElement('button');svB.type='button';svB.className='dBtn';svB.setAttribute('aria-label','save');svB.innerHTML=DI_ICON.save;svB.onclick=()=>openDiscPost(owner,pid);
+ let liked=false;
+ const paintLike=()=>likeB.classList.toggle('on',liked);
+ const refresh=async()=>{
+  try{
+   const [l,c]=await Promise.all([
+    FS().collection('plikes').where('owner','==',owner).where('pid','==',String(pid)).get(),
+    FS().collection('pcomments').where('owner','==',owner).where('pid','==',String(pid)).get()]);
+   liked=l.docs.some(d=>d.data().by===myUid());paintLike();
+   lc.textContent=l.size?String(l.size):'';cc.textContent=c.size?String(c.size):'';
+  }catch(e){console.warn('discover counts failed',e)}
+ };
+ likeB.onclick=async()=>{
+  const uid=myUid();if(!uid)return;
+  likeB.disabled=true;
+  try{
+   const ref=FS().doc('plikes/'+owner+'_'+pid+'_'+uid);
+   if(liked)await ref.delete();else await ref.set({owner,pid:String(pid),by:uid});
+  }catch(e){console.warn('discover like failed',e)}
+  likeB.disabled=false;refresh();
+ };
+ act.append(likeB,cmB,shB,svB);
  card.append(act);
+ refresh();
  discProfile(owner).then(p=>{if(p){name.textContent=p.name||'';paintFace(face,p.photo)}});
  return card;
 }
