@@ -996,6 +996,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
    <h3 class="discH" data-t="discTitle"></h3>
    <div class="discGrid" id="discGrid"></div>
    <p class="discEmpty" id="discEmpty" hidden data-t="discEmpty"></p>
+   <p class="discEmpty" id="discErr" hidden></p>
    <div id="discSentinel"></div>
   </section>
  </main>
@@ -1331,6 +1332,7 @@ Object.assign(T.ar,{followTab:'متابعة',noChats:'ما عندك محادثا
 Object.assign(T.it,{edTitle:'Modifica profilo',edName:'Nome',save:'Salva',edColor:'Colore app',edWait:'Puoi cambiare il nome tra ',edDays:' giorno/i',edSaved:'Salvato.',c_black:'Nero',c_purple:'Viola',c_red:'Rosso',c_yellow:'Giallo',c_green:'Verde',c_blue:'Blu'});
 Object.assign(T.it,{edChg:'Cambia foto',edMore:'Altre impostazioni',edSaveBtn:'Salva modifiche'});
 Object.assign(T.it,{discTitle:'Esplora',discEmpty:'Nessun post ancora'});
+Object.assign(T.ar,{discFail:'ما قدرت أحمّل المنشورات'});Object.assign(T.en,{discFail:"Couldn't load posts"});Object.assign(T.it,{discFail:'Impossibile caricare i post'});
 Object.assign(T.it,{frTitle:'Le mie cornici',frAll:'Tutte le cornici',frAdd:'Aggiungi al profilo',frCancel:'Annulla',frOn:'Attiva sul profilo',frEmpty:'Nessuna cornice ancora'});
 Object.assign(T.it,{stkTitle:'Accesso giornaliero',stkSub:'Torna ogni giorno per completare 7 giorni',stkDay:'Giorno',stkReward:'Cornice bronzo'});
 Object.assign(T.ar,{peTitle:'معاينة الصورة',peEdit:'تعديل الصورة',peNow:'نشر مباشرة',peCancel:'إلغاء',peCrop:'قص',peOrig:'أصلية',peRot:'تدوير',peFilter:'فلتر',peReset:'إلغاء التعديلات',peNext:'التالي',peShare:'نشر',peCapPh:'اكتب وصف المنشور...'});
@@ -3399,6 +3401,7 @@ async function discLoad(reset){
   let q=FS().collectionGroup('posts').orderBy('at','desc').limit(18);
   if(discLast!==null)q=q.startAfter(discLast);
   const snap=await q.get();
+  $('discErr').hidden=true;
   if(snap.empty){discEnd=true}
   else{
    const last=snap.docs[snap.docs.length-1].data().at;
@@ -3416,7 +3419,11 @@ async function discLoad(reset){
    });
   }
   $('discEmpty').hidden=$('discGrid').children.length>0;
- }catch(e){console.warn(e);discEnd=true;$('discEmpty').hidden=$('discGrid').children.length>0}
+ }catch(e){
+  console.warn('discover load failed',e);discEnd=true;
+  $('discErr').textContent=T[lang].discFail+' ['+(e&&e.code||'error')+']';$('discErr').hidden=false;
+  $('discEmpty').hidden=true;
+ }
  finally{discBusy=false}
 }
 async function openDiscPost(uid,pid){
