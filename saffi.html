@@ -3422,15 +3422,15 @@ async function discLoad(reset){
  discBusy=true;
  try{
   if(reset){discSeen.clear();discLast=null;discEnd=false;$('discGrid').replaceChildren()}
-  let q=FS().collectionGroup('posts').orderBy('at','desc').limit(18);
+  // no orderBy: a collection-group query with no filter or sort needs no Firestore index
+  let q=FS().collectionGroup('posts').limit(18);
   if(discLast!==null)q=q.startAfter(discLast);
   const snap=await q.get();
   $('discErr').hidden=true;
-  if(snap.empty){discEnd=true}
+  if(snap.empty)discEnd=true;
   else{
-   const last=snap.docs[snap.docs.length-1].data().at;
-   if(last===discLast)discEnd=true;
-   discLast=last;
+   if(snap.docs.length<18)discEnd=true;
+   discLast=snap.docs[snap.docs.length-1];
    const fresh=snap.docs.filter(d=>{const x=d.data();return String(x.img||'').startsWith('data:image/')&&!discSeen.has(d.ref.path)});
    fresh.sort(()=>Math.random()-0.5);
    fresh.forEach(d=>{
