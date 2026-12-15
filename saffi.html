@@ -836,6 +836,25 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .discCell img:not([src]){opacity:0}
 .discEmpty{padding:18px 14px;border:1px dashed var(--line);border-radius:16px;margin:6px 0 0;font-size:14px;line-height:1.6}
 .discEmpty a{color:inherit;font-weight:700;text-decoration:underline}
+/* pull to refresh: white circle, black S, black ring */
+#find{position:relative;transition:padding-top .22s ease}
+html:has(#find:not([hidden])){overscroll-behavior-y:contain}
+.pr{height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;pointer-events:none;opacity:0;transition:height .22s ease,opacity .25s ease}
+.prC{position:relative;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 8px 22px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center}
+.prRing{position:absolute;inset:0;width:56px;height:56px;transform:rotate(-90deg)}
+.prRing circle{fill:none;stroke:#111;stroke-width:3;stroke-linecap:round;stroke-dasharray:0 151;transition:stroke-dasharray .12s linear}
+.prS{font:900 27px/1 system-ui,sans-serif;font-style:italic;color:#111;letter-spacing:-1px;transform:skewX(-8deg)}
+.prOk{position:absolute;width:24px;height:24px;fill:none;stroke:#111;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .2s ease}
+.prMsg{margin:0;font-size:13px;padding:6px 14px;border-radius:999px;background:#f0f0f4;color:#111;white-space:nowrap}
+.pr.spin .prRing{animation:prSpin .9s linear infinite}
+.pr.spin .prRing circle{stroke-dasharray:60 151;transition:none}
+.pr.done .prRing{animation:none}
+.pr.done .prRing circle{stroke-dasharray:151 0}
+.pr.done .prS{opacity:0}
+.pr.done .prOk{opacity:1}
+.pr.done .prS{transition:opacity .2s ease}
+@keyframes prSpin{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
+@media (prefers-reduced-motion:reduce){.pr.spin .prRing{animation-duration:2.4s}}
 </style>
 <div id="hello" dir="rtl" hidden><span>مرحبا 👋</span></div>
 <div id="app" dir="rtl">
@@ -1012,6 +1031,7 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
   <button class="link" id="edBack" data-t="back0"></button>
  </main>
  <main id="find" hidden>
+  <div id="pr" class="pr" aria-hidden="true"><div class="prC"><svg class="prRing" viewBox="0 0 56 56"><circle cx="28" cy="28" r="24"/></svg><span class="prS">S</span><svg class="prOk" viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></div><p id="prMsg" class="prMsg"></p></div>
   <form id="fForm" class="authform"><div class="fwrap"><input id="fQ" class="field" type="search" maxlength="20" dir="auto" autocomplete="off" data-p="fHint"><button id="fClr" class="fclr" type="button" aria-label="×" hidden>✕</button></div><button class="next" id="fGo"><span data-t="find"></span></button></form>
   <p id="fMsg" aria-live="polite" hidden></p>
   <section id="fSug" class="sugSec" hidden><h3 class="sugH"><svg class="ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/></svg><span data-t="sugTitle"></span></h3><p id="sugMsg" hidden></p><div id="sugList" class="sugRow"></div><button id="sugMore" class="sugMoreBtn" type="button" data-t="sugMore" hidden></button></section>
@@ -1357,6 +1377,7 @@ Object.assign(T.it,{edTitle:'Modifica profilo',edName:'Nome',save:'Salva',edColo
 Object.assign(T.it,{edChg:'Cambia foto',edMore:'Altre impostazioni',edSaveBtn:'Salva modifiche'});
 Object.assign(T.it,{discTitle:'Esplora',discEmpty:'Nessun post ancora'});
 Object.assign(T.ar,{discFail:'ما قدرت أحمّل المنشورات'});Object.assign(T.en,{discFail:"Couldn't load posts"});Object.assign(T.it,{discFail:'Impossibile caricare i post'});
+Object.assign(T.ar,{prPull:'اسحب للأسفل للتحديث',prRelease:'أفلت للتحديث',prBusy:'جاري التحديث...',prDone:'تم التحديث',prFail:'تعذر التحديث'});Object.assign(T.en,{prPull:'Pull down to refresh',prRelease:'Release to refresh',prBusy:'Refreshing...',prDone:'Updated',prFail:'Refresh failed'});Object.assign(T.it,{prPull:'Trascina per aggiornare',prRelease:'Rilascia per aggiornare',prBusy:'Aggiornamento...',prDone:'Aggiornato',prFail:'Aggiornamento non riuscito'});
 Object.assign(T.it,{frTitle:'Le mie cornici',frAll:'Tutte le cornici',frAdd:'Aggiungi al profilo',frCancel:'Annulla',frOn:'Attiva sul profilo',frEmpty:'Nessuna cornice ancora'});
 Object.assign(T.it,{stkTitle:'Accesso giornaliero',stkSub:'Torna ogni giorno per completare 7 giorni',stkDay:'Giorno',stkReward:'Cornice bronzo'});
 Object.assign(T.ar,{peTitle:'معاينة الصورة',peEdit:'تعديل الصورة',peNow:'نشر مباشرة',peCancel:'إلغاء',peCrop:'قص',peOrig:'أصلية',peRot:'تدوير',peFilter:'فلتر',peReset:'إلغاء التعديلات',peNext:'التالي',peShare:'نشر',peCapPh:'اكتب وصف المنشور...'});
@@ -3421,12 +3442,14 @@ async function discLoad(reset){
  if(!curUid())return;
  discBusy=true;
  try{
-  if(reset){discSeen.clear();discLast=null;discEnd=false;$('discGrid').replaceChildren()}
+  if(reset){discLast=null;discEnd=false}
   // no orderBy: a collection-group query with no filter or sort needs no Firestore index
   let q=FS().collectionGroup('posts').limit(18);
   if(discLast!==null)q=q.startAfter(discLast);
   const snap=await q.get();
   $('discErr').hidden=true;
+  // a refresh keeps the current grid until the new batch has arrived
+  if(reset){discSeen.clear();$('discGrid').replaceChildren()}
   if(snap.empty)discEnd=true;
   else{
    if(snap.docs.length<18)discEnd=true;
@@ -3464,9 +3487,50 @@ async function openDiscPost(uid,pid){
 }
 const discIO=new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$('fDisc').hidden)discLoad(false)},{rootMargin:'200px'});
 discIO.observe($('discSentinel'));
-let discY=null;
-$('find').addEventListener('touchstart',e=>{discY=$('find').scrollTop<=0?e.touches[0].clientY:null},{passive:true});
-$('find').addEventListener('touchend',e=>{if(discY!==null&&e.changedTouches[0].clientY-discY>80&&$('fQ').value.trim()===''&&!$('fDisc').hidden)discLoad(true);discY=null},{passive:true});
+/* pull to refresh on the search page: the S ring. Refreshes discover + suggestions, keeps current content until new content arrives */
+(function(){
+ const find=$('find'),pr=$('pr'),msg=$('prMsg'),ring=pr.querySelector('circle');
+ const MAX=84,TRIG=64;
+ let y0=null,pull=0,busy=false;
+ const say=k=>{msg.textContent=T[lang][k]||''};
+ const ringLen=v=>Math.round(Math.min(1,v/TRIG)*140);
+ function setPull(v){
+  pull=v;
+  pr.style.transition=v&&!busy?'none':'';
+  pr.style.height=v+'px';
+  pr.style.opacity=v?Math.min(1,v/TRIG):0;
+  ring.style.strokeDasharray=v?ringLen(v)+' 151':'';
+ }
+ find.addEventListener('touchstart',e=>{
+  y0=(!busy&&find.scrollTop<=0)?e.touches[0].clientY:null;
+ },{passive:true});
+ find.addEventListener('touchmove',e=>{
+  if(y0===null||busy)return;
+  const d=e.touches[0].clientY-y0;
+  if(d<=0){setPull(0);return}
+  setPull(Math.min(MAX,d*0.5));
+  pr.classList.remove('spin','done');
+  say(pull>=TRIG?'prRelease':'prPull');
+ },{passive:true});
+ find.addEventListener('touchend',async()=>{
+  const go=y0!==null&&pull>=TRIG&&!busy&&$('fQ').value.trim()===''&&!$('fDisc').hidden;
+  y0=null;
+  if(!go){setPull(0);return}
+  busy=true;
+  pr.classList.remove('done');pr.classList.add('spin');
+  pr.style.transition='';pr.style.opacity=1;pr.style.height='100px';ring.style.strokeDasharray='';
+  say('prBusy');
+  let ok=true;
+  try{await Promise.all([discLoad(true),loadSugs(false)]);ok=$('discErr').hidden}
+  catch(err){ok=false;console.warn('pull refresh failed',err)}
+  pr.classList.remove('spin');pr.classList.add('done');
+  say(ok?'prDone':'prFail');
+  await new Promise(r=>setTimeout(r,ok?700:1400));
+  pr.style.opacity=0;pr.classList.remove('done');
+  pr.style.height='0';ring.style.strokeDasharray='';
+  pull=0;busy=false;
+ },{passive:true});
+})();
 $('fQ').addEventListener('input',()=>{$('fDisc').hidden=$('fQ').value.trim()!==''});
 </script>
 </body></html>
