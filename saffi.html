@@ -553,6 +553,13 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 #pe0,#pe1,#pe2{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
 #pe1{gap:8px}
 #peCap{min-height:90px;resize:vertical;width:100%;max-width:400px;box-sizing:border-box}
+/* publish page: photo on the right, caption beside it, actions at the bottom */
+#pe2{display:grid;grid-template-columns:minmax(0,132px) minmax(0,1fr);gap:14px;align-items:start;width:100%;max-width:520px;margin:0 auto}
+#pe2 .peImg{width:132px;height:132px;max-width:none;object-fit:cover;border-radius:16px;margin:0;justify-self:start}
+#pe2 #peCap{min-height:132px;max-width:none;margin:0;font-size:15px;line-height:1.6}
+#pe2 .peAct{grid-column:1 / -1;flex-direction:row !important;gap:10px}
+#pe2 .peAct button{flex:1;margin:0;min-width:0}
+#pe2 #peMsg{grid-column:1 / -1;margin:0}
 #peMsg{color:#dc2626;text-align:center;margin:0}
 #pedit[data-step="1"] .mark,#pedit[data-step="1"] h2{display:none}
 #pedit[data-step="1"]{justify-content:flex-start;gap:8px;padding-top:max(10px,env(safe-area-inset-top,0px))}
@@ -1017,7 +1024,7 @@ html:has(#find:not([hidden])){overscroll-behavior-y:contain}
   </section><section id="pe2" hidden>
    <img class="peImg" id="peImg2" alt="">
    <textarea id="peCap" class="field" maxlength="300" dir="auto" data-p="peCapPh"></textarea>
-   <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%"><button class="next" id="peShare" type="button" data-t="peShare"></button><button class="second" id="peBack2" type="button" data-t="back0"></button></div>
+   <div class="peAct" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%"><button class="second" id="peBack2" type="button" data-t="peCancel"></button><button class="next" id="peShare" type="button" data-t="peShare"></button></div>
   </section>
   <p id="peMsg" aria-live="polite" hidden></p>
  </main>
