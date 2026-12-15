@@ -1579,7 +1579,7 @@ function publish(post,remove){
 }
 /* like on my own post: same plikes record as everyone else's likes */
 function setOwnLike(pid,on){
- const uid=myUid();if(!uid)return;
+ const uid=curUid();if(!uid)return;
  const ref=FS().doc('plikes/'+uid+'_'+pid+'_'+uid);
  (on?ref.set({owner:uid,pid:String(pid),by:uid}):ref.delete()).catch(e=>console.warn('own like sync failed',e));
 }
@@ -2889,7 +2889,7 @@ async function visit(uid,p){
 }
 /* posts on someone else's page: small grid, tap a photo to open it with likes and comments */
 let pubState={uid:null,p:null,items:[],L:[],C:[]};
-window.__nav={visit,openPost,closeChat,say,get open(){return open},get pubState(){return pubState}};
+window.__nav={visit,openPost,openComments,closeChat,say,get open(){return open},get pubState(){return pubState}};
 async function renderPublic(uid){
  const me0=myUid();
  const[likes,comms,posts]=await Promise.all([F().collection('plikes').where('owner','==',uid).get(),F().collection('pcomments').where('owner','==',uid).get(),F().collection('users/'+uid+'/posts').get()]);
@@ -3498,7 +3498,7 @@ function discCard(owner,pid,x){
  const name=document.createElement('b');name.className='dName';
  const sub=document.createElement('small');sub.className='dTime';sub.textContent=discAgo(x.at);
  who.append(name,sub);
- who.onclick=async()=>{const p=await discProfile(owner);if(p)visit(owner,{name:p.name,userId:p.userId,photo:p.photo})};
+ who.onclick=async()=>{const p=await discProfile(owner);if(p)__nav.visit(owner,{name:p.name,userId:p.userId,photo:p.photo})};
  head.append(face,who);
  const pic=document.createElement('button');pic.type='button';pic.className='dPic';
  const im=document.createElement('img');im.alt='';im.loading='lazy';im.src=x.img;pic.append(im);
@@ -3524,13 +3524,13 @@ function discCard(owner,pid,x){
    const [l,c]=await Promise.all([
     FS().collection('plikes').where('owner','==',owner).where('pid','==',String(pid)).get(),
     FS().collection('pcomments').where('owner','==',owner).where('pid','==',String(pid)).get()]);
-   liked=l.docs.some(d=>d.data().by===myUid());paintLike();
+   liked=l.docs.some(d=>d.data().by===curUid());paintLike();
    svB.classList.toggle('on',savedMap.has(savedKey(owner,pid)));
    lc.textContent=l.size?String(l.size):'';cc.textContent=c.size?String(c.size):'';
   }catch(e){console.warn('discover counts failed',e)}
  };
  likeB.onclick=async()=>{
-  const uid=myUid();if(!uid)return;
+  const uid=curUid();if(!uid)return;
   likeB.disabled=true;
   try{
    const ref=FS().doc('plikes/'+owner+'_'+pid+'_'+uid);
@@ -3581,10 +3581,10 @@ async function discLoad(reset){
 async function openDiscPost(uid,pid,withComments){
  try{
   const pr=await FS().doc('profiles/'+uid).get();const p=pr.data();if(!p)return;
-  visit(uid,{name:p.name,userId:p.userId,photo:p.photo});
+  __nav.visit(uid,{name:p.name,userId:p.userId,photo:p.photo});
   for(let i=0;i<60;i++){
    await new Promise(r=>setTimeout(r,100));
-   if(pubState.uid===uid&&pubState.items.length){openPost(pid);if(withComments)openComments(pid);return}
+   const ps=__nav.pubState;if(ps.uid===uid&&ps.items.length){__nav.openPost(pid);if(withComments)__nav.openComments(pid);return}
   }
  }catch(e){console.warn(e)}
 }
