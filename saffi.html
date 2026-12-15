@@ -1577,6 +1577,12 @@ function publish(post,remove){
  const job=remove?ref.delete():ref.set({img:post.img,at:post.at,cap:post.cap||''});
  job.then(()=>pubMark(post.id,!remove)).catch(e=>console.warn(e));
 }
+/* like on my own post: same plikes record as everyone else's likes */
+function setOwnLike(pid,on){
+ const uid=myUid();if(!uid)return;
+ const ref=FS().doc('plikes/'+uid+'_'+pid+'_'+uid);
+ (on?ref.set({owner:uid,pid:String(pid),by:uid}):ref.delete()).catch(e=>console.warn('own like sync failed',e));
+}
 async function loadPosts(){
  try{
   const [db,user]=await capP,uid=db&&user?await user.id():null;
@@ -1585,6 +1591,16 @@ async function loadPosts(){
   const found=(await postsCol.get()).docs.map(d=>({...d.data(),id:d.id,comments:[...(d.data().comments||[])]}));
   const have=new Set(posts.map(p=>p.id));posts=[...posts,...found.filter(p=>!have.has(p.id))].sort((a,b)=>b.at-a.at);
   posts.forEach(p=>{if(!pubDone.has(p.id))publish(p)});
+  // likes on my own posts live in plikes too, so everyone sees them; push my older local likes once and read back the truth
+  try{
+   const mine=await FS().collection('plikes').where('by','==',uid).get();
+   const remote=new Set(mine.docs.map(d=>d.data()).filter(x=>x.owner===uid).map(x=>String(x.pid)));
+   posts.forEach(p=>{
+    const id=String(p.id);
+    if(p.liked&&!remote.has(id))setOwnLike(p.id,true);
+    p.liked=remote.has(id)||(!!p.liked&&!remote.has(id));
+   });
+  }catch(e){console.warn('own likes sync failed',e)}
  }catch(e){console.warn(e);postsFor=null;postNote('loadFail')}
  renderPosts();
 }
@@ -1621,7 +1637,7 @@ function card(p){
  del.setAttribute('aria-label',t.del);
  c.head.replaceChildren(faceEl(),mk('b','',me.name),del);
  const bar=mk('div','pbar');
- const like=pbtn('like','heart',String(p.liked?1:0),()=>{p.liked=!p.liked;persist(p);renderPosts()},!!p.liked);
+ const like=pbtn('like','heart',String(p.liked?1:0),()=>{p.liked=!p.liked;persist(p);setOwnLike(p.id,p.liked);renderPosts()},!!p.liked);
  const open=()=>{sheetId=p.id;$('sheet').style.height='60%';renderView()};
  const skey=savedKey(curUid(),p.id),sv=pbtn('save','save','',()=>toggleSave({owner:curUid(),pid:p.id,img:p.img,name:me.name,cap:p.cap}),savedMap.has(skey));sv.dataset.k=skey;
  bar.classList.add('pbar4');
