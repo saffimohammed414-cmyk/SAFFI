@@ -3511,9 +3511,12 @@ function discCard(owner,pid,x){
  likeB.innerHTML=DI_ICON.like;const lc=document.createElement('span');lc.className='dN';likeB.append(lc);
  const cmB=document.createElement('button');cmB.type='button';cmB.className='dBtn dCount';cmB.setAttribute('aria-label','comment');
  cmB.innerHTML=DI_ICON.comment;const cc=document.createElement('span');cc.className='dN';cmB.append(cc);
- cmB.onclick=()=>openDiscPost(owner,pid);
- const shB=document.createElement('button');shB.type='button';shB.className='dBtn';shB.setAttribute('aria-label','share');shB.innerHTML=DI_ICON.share;shB.onclick=()=>openDiscPost(owner,pid);
- const svB=document.createElement('button');svB.type='button';svB.className='dBtn';svB.setAttribute('aria-label','save');svB.innerHTML=DI_ICON.save;svB.onclick=()=>openDiscPost(owner,pid);
+ cmB.onclick=()=>openDiscPost(owner,pid,true);
+ const itemOf=async()=>{const p=await discProfile(owner);return {owner,pid,img:x.img,name:p&&p.name||'',cap:x.cap||''}};
+ const shB=document.createElement('button');shB.type='button';shB.className='dBtn';shB.setAttribute('aria-label','share');shB.innerHTML=DI_ICON.share;
+ shB.onclick=async()=>openShare(await itemOf());
+ const svB=document.createElement('button');svB.type='button';svB.className='dBtn';svB.setAttribute('aria-label','save');svB.innerHTML=DI_ICON.save;
+ svB.onclick=async()=>{await toggleSave(await itemOf());svB.classList.toggle('on',savedMap.has(savedKey(owner,pid)))};
  let liked=false;
  const paintLike=()=>likeB.classList.toggle('on',liked);
  const refresh=async()=>{
@@ -3522,6 +3525,7 @@ function discCard(owner,pid,x){
     FS().collection('plikes').where('owner','==',owner).where('pid','==',String(pid)).get(),
     FS().collection('pcomments').where('owner','==',owner).where('pid','==',String(pid)).get()]);
    liked=l.docs.some(d=>d.data().by===myUid());paintLike();
+   svB.classList.toggle('on',savedMap.has(savedKey(owner,pid)));
    lc.textContent=l.size?String(l.size):'';cc.textContent=c.size?String(c.size):'';
   }catch(e){console.warn('discover counts failed',e)}
  };
@@ -3574,13 +3578,13 @@ async function discLoad(reset){
  }
  finally{discBusy=false}
 }
-async function openDiscPost(uid,pid){
+async function openDiscPost(uid,pid,withComments){
  try{
   const pr=await FS().doc('profiles/'+uid).get();const p=pr.data();if(!p)return;
   visit(uid,{name:p.name,userId:p.userId,photo:p.photo});
   for(let i=0;i<60;i++){
    await new Promise(r=>setTimeout(r,100));
-   if(pubState.uid===uid&&pubState.items.length){openPost(pid);return}
+   if(pubState.uid===uid&&pubState.items.length){openPost(pid);if(withComments)openComments(pid);return}
   }
  }catch(e){console.warn(e)}
 }
