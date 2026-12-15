@@ -812,6 +812,30 @@ button.opt[aria-pressed="true"]{border:2px solid var(--fg);padding:11px 17px}
 .peStage{touch-action:none;overscroll-behavior:contain}
 #peBox i{width:30px;height:30px}
 #peBox i::before{content:"";position:absolute;inset:-12px;border-radius:50%}
+/* ---- discover page redesign (search page only) ---- */
+#find{padding:18px 16px 40px;gap:0;align-items:stretch}
+#fForm{width:100%;margin:0 0 6px}
+#fForm .fwrap .field{height:50px;border-radius:999px;background:var(--bg);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.05);padding-inline-start:18px}
+#fForm .next{height:50px;border-radius:999px;padding:0 22px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+#fMsg{margin:6px 4px 0}
+.sugSec{margin:22px 0 0;width:100%}
+.sugH{font-size:18px;font-weight:800;margin:0 2px 12px;letter-spacing:.2px}
+.sugRow{gap:12px;padding:4px 2px 14px;margin:0 -2px}
+.sugCard{flex:0 0 158px;width:158px;min-height:208px;padding:16px 12px 14px;border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 22px rgba(0,0,0,.06);justify-content:space-between}
+.sugOpen{gap:8px;flex:1}
+.sugFace{width:84px;height:84px;margin-block:2px}
+.sugName{font-size:15px;font-weight:700;width:100%}
+.sugId{font-size:12px}
+.sugWhy{font-size:11px;min-height:28px;display:flex;align-items:center;justify-content:center;text-align:center}
+.sugBtn{padding:9px 8px;font-size:13px;font-weight:700}
+.disc{margin-top:26px;width:100%}
+.discH{font-size:19px;font-weight:800;margin:0 2px 12px}
+.discGrid{grid-template-columns:repeat(3,1fr);gap:4px}
+.discCell{border-radius:12px;background:var(--soft)}
+.discCell img{transition:opacity .25s ease}
+.discCell img:not([src]){opacity:0}
+.discEmpty{padding:18px 14px;border:1px dashed var(--line);border-radius:16px;margin:6px 0 0;font-size:14px;line-height:1.6}
+.discEmpty a{color:inherit;font-weight:700;text-decoration:underline}
 </style>
 <div id="hello" dir="rtl" hidden><span>مرحبا 👋</span></div>
 <div id="app" dir="rtl">
@@ -3420,9 +3444,11 @@ async function discLoad(reset){
   }
   $('discEmpty').hidden=$('discGrid').children.length>0;
  }catch(e){
-  console.warn('discover load failed',e);discEnd=true;
-  $('discErr').textContent=T[lang].discFail+' ['+(e&&e.code||'error')+']';$('discErr').hidden=false;
-  $('discEmpty').hidden=true;
+  console.error('discover load failed: code='+(e&&e.code)+' message='+(e&&e.message),e);discEnd=true;
+  const err=$('discErr');err.replaceChildren(T[lang].discFail+' ['+(e&&e.code||'error')+']');
+  const link=String(e&&e.message||'').match(/https:\/\/\S+/);
+  if(link){const a=document.createElement('a');a.href=link[0];a.target='_blank';a.rel='noopener';a.textContent=' ↗';err.append(a)}
+  err.hidden=false;$('discEmpty').hidden=true;
  }
  finally{discBusy=false}
 }
