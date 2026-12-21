@@ -3040,14 +3040,14 @@ function vPaint(e){
 function voiceBub(r){
  let e=vAud.get(r.id);
  if(!e){
-  const a=new Audio(String(r.audio));a.preload='metadata';
+  const a=new Audio(String(r.audio));a.preload='none';
   e={a,ui:null,total:Number(r.dur)||0,ended:false};vAud.set(r.id,e);
   a.addEventListener('loadedmetadata',()=>{if(isFinite(a.duration)&&a.duration>0)e.total=a.duration;vPaint(e)});
   a.addEventListener('timeupdate',()=>vPaint(e));
   a.addEventListener('play',()=>{e.ended=false;vPlaying=a;vPaint(e)});
   a.addEventListener('pause',()=>vPaint(e));
   a.addEventListener('ended',()=>{e.ended=true;vPaint(e)});
-  a.addEventListener('error',()=>{showChatErr(T[lang].voiceErr)});
+  a.addEventListener('error',()=>{vAud.delete(r.id);showChatErr(T[lang].voiceErr+' ['+(a.error?a.error.code:'?')+']')});
  }
  const wrap=mk('div','vbub');wrap.dir='ltr';
  const btn=mk('button','vplay','▶');btn.type='button';
