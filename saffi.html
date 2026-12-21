@@ -275,6 +275,56 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 .bmine .vbar{background:rgba(255,255,255,.32)}
 .vfill{position:absolute;top:0;bottom:0;left:0;width:0;background:currentColor;border-radius:3px}
 .vtime{font-size:12px;font-variant-numeric:tabular-nums;min-width:34px;text-align:end;opacity:.85;direction:ltr}
+/* ---- chat screen redesign (tokens, so light and dark both work) ---- */
+#chat{background:var(--bg);color:var(--fg)}
+.chatlist{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='84' font-size='104' font-weight='900' font-family='Arial,sans-serif' text-anchor='middle' fill='%236d28d9' fill-opacity='.05'%3ES%3C/text%3E%3C/svg%3E") center 45%/62% no-repeat;background-attachment:local}
+.chead{position:relative;display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line);flex:none;min-width:0}
+.chead button{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--fg);font-size:20px;flex:none;display:flex;align-items:center;justify-content:center}
+.chead button[hidden]{display:none}
+.chAv{width:42px;height:42px;flex:none;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--line)}
+.chead #chatTitle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;font-weight:700}
+.chmenu{position:absolute;top:56px;inset-inline-end:12px;z-index:20;display:flex;flex-direction:column;gap:2px;min-width:170px;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(20,16,40,.14)}
+.chmenu[hidden]{display:none}
+.chmenu button{width:100%;height:auto;justify-content:flex-start;padding:12px 14px;border-radius:12px;font-size:15px;font-weight:600;text-align:start}
+.chmenu button:active{background:var(--soft)}
+.bub{border:0;border-radius:20px;padding:9px 13px 7px;background:var(--bg);color:var(--fg);box-shadow:0 1px 2px rgba(20,16,40,.06);border:1px solid var(--line)}
+.bub.bmine{background:#6d28d9;color:#fff;border-color:transparent;border-end-end-radius:6px}
+.bub:not(.bmine){border-end-start-radius:6px}
+.bub.gone{border-style:dashed}
+.btime{display:block;margin-top:3px;font-size:11px;line-height:1;opacity:.75;text-align:end;direction:ltr;unicode-bidi:plaintext}
+.bub:not(.bmine) .btime{color:var(--dim)}
+.bub:has(.cimg){padding:0;overflow:hidden;background:var(--soft)}
+.bub:has(.cimg) .cimg{border-radius:0;max-height:340px}
+.bub:has(.cimg) .btime{padding:0 10px 7px;margin:0}
+.bub:has(.cimg) .cbtxt{padding:8px 12px 0}
+.bub:has(.cimg):not(:has(.cbtxt)){background:none;border:0;box-shadow:none;padding:0}
+.bub:has(.cimg):not(:has(.cbtxt)) .cimg{border-radius:18px;box-shadow:0 1px 3px rgba(20,16,40,.12)}
+.bub:has(.cimg):not(:has(.cbtxt)) .btime{padding:4px 6px 0;margin:0}
+.bub:has(.cimg):not(:has(.cbtxt)) .btime{color:var(--dim)}
+.bub.bmine:has(.cimg):not(:has(.cbtxt)) .btime{color:var(--dim)}
+.vbub{width:240px}
+.vwave{flex:1;min-width:110px;height:30px;display:flex;align-items:center;gap:2px;cursor:pointer;direction:ltr}
+.vwave i{flex:1;max-width:3px;min-width:2px;border-radius:2px;background:currentColor;opacity:.3;display:block}
+.vwave i.on{opacity:1}
+.vplay{width:42px;height:42px;font-size:14px;box-shadow:none}
+.chatform{background:var(--bg);border-top:1px solid var(--line);gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));align-items:center}
+#chatIn{order:2;height:50px;border-radius:26px;background:var(--soft);color:var(--fg);padding:0 18px;border:1px solid transparent}
+#chatIn:focus{border-color:#6d28d9}
+#chatImg{order:1;background:none;box-shadow:none;width:44px;height:44px;font-size:21px;color:var(--fg);padding:0}
+#chatEmo{order:3;background:none;box-shadow:none;width:44px;height:44px;font-size:23px;color:var(--fg);padding:0}
+#chatMic{order:0;width:52px;height:52px;padding:0;border-radius:50%;background:#6d28d9;color:#fff;box-shadow:0 4px 12px rgba(109,40,217,.35);font-size:20px;flex:none}
+#chatMic.recOn{background:#e53935;color:#fff;box-shadow:0 4px 12px rgba(229,57,53,.35)}
+#chatSend{order:0;display:none;height:50px;min-width:0;padding:0 18px;border-radius:26px;background:#6d28d9;color:#fff;box-shadow:none;font-size:15px;font-weight:700;flex:none}
+#chatClr{display:none}
+.chatform.hasText #chatSend{display:inline-flex}
+.chatform.hasText #chatMic{display:none}
+.emobar{display:flex;flex-wrap:wrap;gap:2px;padding:8px 12px;background:var(--bg);border-top:1px solid var(--line)}
+.emobar[hidden]{display:none}
+.emobar button{width:40px;height:40px;padding:0;font-size:22px;background:none;border:0;box-shadow:none;border-radius:10px}
+.emobar button:active{background:var(--soft)}
+.ctyping{color:var(--dim)}
+.recbar{background:var(--bg)}
+.crbar{background:var(--soft);border-top:1px solid var(--line);color:var(--fg)}
 .ctyping{margin:0;padding:4px 18px 0;font-size:13px;color:#6b6f8a;flex:none}
 .csrch{display:flex;flex-direction:column;gap:8px;padding:10px 16px;border-bottom:1px solid #e4e6f0;flex:none}
 #chatQ{width:100%;box-sizing:border-box;height:44px;border-radius:22px;border:0;background:#eef0fb;padding:0 16px;font-size:16px;color:#111;outline:none}
@@ -1086,7 +1136,7 @@ html:has(#find:not([hidden])){overscroll-behavior-y:contain}
   </section>
  </main>
  <section id="chat" hidden>
- <header class="chead"><button id="chatX" class="psx" type="button" aria-label="close">✕</button><b id="chatTitle" dir="auto"></b><button id="chatSrch" class="psx" type="button" aria-label="search">🔍</button><button id="chatPin" class="psx" type="button" aria-label="pin"></button></header>
+ <header class="chead"><button id="chatX" class="psx" type="button" aria-label="close">→</button><i id="chatAv" class="face chAv"></i><b id="chatTitle" dir="auto"></b><button id="chatMenuBtn" class="psx" type="button" aria-label="menu">⋮</button><button id="chatSrch" class="psx" type="button" aria-label="search" hidden>🔍</button><button id="chatPin" class="psx" type="button" aria-label="pin" hidden></button><div id="chatMenu" class="chmenu" hidden><button id="cmSrch" type="button"></button><button id="cmPin" type="button"></button></div></header>
  <div id="chatTop" class="csrch" hidden><input id="chatQ" dir="auto" autocomplete="off"><p id="chatQN"></p><div id="chatHits"></div></div>
  <div id="chatList" class="chatlist"></div>
  <p id="chatTyping" class="ctyping" hidden></p>
@@ -1095,7 +1145,8 @@ html:has(#find:not([hidden])){overscroll-behavior-y:contain}
  <div id="imgBar" class="crbar" hidden><img id="imgPrev" alt=""><button id="imgX" class="psx" type="button" aria-label="cancel">✕</button></div>
  <input id="chatFile" type="file" accept="image/*" hidden>
  <div id="recBar" class="recbar" hidden><span class="recDot"></span><span id="recTime">0:00</span><span id="recHint"></span></div>
-<form id="chatForm" class="chatform"><button id="chatImg" class="psx" type="button" aria-label="photo">📷</button><input id="chatIn" maxlength="500" dir="auto" autocomplete="off"><button id="chatMic" class="psx" type="button" aria-label="voice">🎤</button><button id="chatClr" class="psx" type="button" aria-label="clear">✕</button><button id="chatSend" class="pcsend" type="submit" data-t="send"></button></form>
+<div id="emoBar" class="emobar" hidden></div>
+<form id="chatForm" class="chatform"><button id="chatImg" class="psx" type="button" aria-label="photo">🖼</button><input id="chatIn" maxlength="500" dir="auto" autocomplete="off"><button id="chatMic" class="psx" type="button" aria-label="voice">🎤</button><button id="chatClr" class="psx" type="button" aria-label="clear">✕</button><button id="chatSend" class="pcsend" type="submit" data-t="send"></button><button id="chatEmo" class="psx" type="button" aria-label="emoji">☺</button></form>
 </section>
 <div id="mmenu" hidden><div class="mbox"><button id="mReply" type="button"></button><button id="mHide" type="button"></button><button id="mAll" type="button"></button><button id="mCancel" type="button"></button></div></div>
 <div id="shareV" hidden role="dialog" aria-modal="true"><div class="shPanel">
@@ -2652,6 +2703,7 @@ async function loadChat(){
      if(r.share)bu.append(shareCard(r.share));
      if(r.audio)bu.append(voiceBub(r));
      if(r.text)bu.append(mk('span','cbtxt',String(r.text)));
+     bu.append(mk('span','btime',hhmm(r.at)+(mine?' ✓':'')));
      bu.onclick=()=>openMenu(r);
     }
     grp.append(bu);
@@ -2803,7 +2855,7 @@ $('chatQ').oninput=runSearch;
 function openChatWith(uid,name,photo){
  if(chatWith&&chatWith!==uid)stopTyping();
  chatWith=uid;chatName=name;chatPhoto=photo;
- $('chatTitle').textContent=name;$('chatIn').value='';$('chatList').replaceChildren();
+ $('chatTitle').textContent=name;$('chatIn').value='';syncComposer();$('chatMenu').hidden=true;paint($('chatAv'),photo||'');$('chatList').replaceChildren();
  clearReply();clearImg();closeSearch();
  $('chat').hidden=false;
  startTypingWatch();loadChat();
@@ -2866,7 +2918,7 @@ async function sendChat(e){
   if(img)data.img=img;
   if(replyTo)data.replyTo={id:replyTo.id,text:replyTo.text,from:replyTo.from};
   await F().doc('messages/'+id).set(data);
-  $('chatIn').value='';clearReply();clearImg();stopTyping();
+  $('chatIn').value='';syncComposer();clearReply();clearImg();stopTyping();
   await loadChat();
  }catch(err){
   const code=err&&err.code||'error',key=code==='permission-denied'?'sendDenied':(img?'imgSendErr':'err');
@@ -2982,7 +3034,7 @@ function vPaint(e){
  const a=e.a,playing=!a.paused;
  u.btn.textContent=playing?'❚❚':(e.ended?'↻':'▶');
  u.btn.setAttribute('aria-label',playing?'pause':'play');
- u.fill.style.width=e.total?Math.min(100,(a.currentTime/e.total)*100)+'%':'0%';
+ const f=e.total?a.currentTime/e.total:0;u.bars.forEach((b,i)=>b.classList.toggle('on',i<f*u.bars.length));
  u.tm.textContent=vFmt(playing||a.currentTime>0?a.currentTime:e.total);
 }
 function voiceBub(r){
@@ -2999,10 +3051,12 @@ function voiceBub(r){
  }
  const wrap=mk('div','vbub');wrap.dir='ltr';
  const btn=mk('button','vplay','▶');btn.type='button';
- const bar=mk('div','vbar'),fill=mk('i','vfill');bar.append(fill);
+ const sd=String(r.id).split('').reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7);
+ const bar=mk('div','vwave'),bars=[];
+ for(let i=0;i<30;i++){const s=mk('i','');s.style.height=(18+Math.abs(Math.imul(sd+i*97,-1640531535))%82)+'%';bars.push(s);bar.append(s)}
  const tm=mk('span','vtime','');
  wrap.append(btn,bar,tm);
- e.ui={btn,fill,tm};
+ e.ui={btn,bars,tm};
  btn.onclick=ev=>{
   ev.stopPropagation();
   if(e.a.paused){
@@ -3015,6 +3069,24 @@ function voiceBub(r){
  vPaint(e);
  return wrap;
 }
+/* chat screen helpers: time under each bubble, composer state, emoji strip, header menu */
+function hhmm(t){try{return new Date(Number(t)).toLocaleTimeString(lang==='ar'?'ar-EG':'en-GB',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function syncComposer(){$('chatForm').classList.toggle('hasText',!!$('chatIn').value.trim())}
+(function(){
+ const EM=['😀','😂','😍','😊','😎','🥰','😢','😮','🔥','👍','🙏','❤️','🎉','🌟','👏','😅','🤔','💪'];
+ const bar=$('emoBar');
+ for(const em of EM){const b=mk('button','',em);b.type='button';b.onclick=()=>{const i=$('chatIn');i.value+=em;i.focus();syncComposer()};bar.append(b)}
+ $('chatEmo').onclick=()=>{bar.hidden=!bar.hidden};
+ const ML={ar:['🔍 بحث','📌 تثبيت'],en:['🔍 Search','📌 Pin'],it:['🔍 Cerca','📌 Fissa']};
+ $('chatMenuBtn').onclick=e=>{
+  e.stopPropagation();
+  const L=ML[lang]||ML.ar;$('cmSrch').textContent=L[0];$('cmPin').textContent=L[1];
+  $('chatMenu').hidden=!$('chatMenu').hidden;
+ };
+ $('cmSrch').onclick=()=>{$('chatMenu').hidden=true;$('chatSrch').click()};
+ $('cmPin').onclick=()=>{$('chatMenu').hidden=true;$('chatPin').click()};
+ document.addEventListener('click',e=>{if(!$('chatMenu').hidden&&!e.target.closest('#chatMenu,#chatMenuBtn'))$('chatMenu').hidden=true});
+})();
 function vStopAll(){
  if(vRec)vStop(true);
  for(const e of vAud.values())e.a.pause();
@@ -3045,7 +3117,7 @@ function vStopAll(){
  });
  mic.addEventListener('contextmenu',e=>e.preventDefault());
 })();
-$('chatIn').addEventListener('input',()=>{if($('chatIn').value.trim())noteTyping();else stopTyping()});
+$('chatIn').addEventListener('input',()=>{syncComposer();if($('chatIn').value.trim())noteTyping();else stopTyping()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTyping()});
 $('pvChat').onclick=()=>{$('pvChat').setAttribute('aria-pressed','true');openChatWith(open,pubState.p?.name||'',pubState.p?.photo||'')};
 function closeChat(){
