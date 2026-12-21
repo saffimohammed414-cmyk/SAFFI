@@ -325,6 +325,53 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 .ctyping{color:var(--dim)}
 .recbar{background:var(--bg)}
 .crbar{background:var(--soft);border-top:1px solid var(--line);color:var(--fg)}
+/* ---- inbox redesign: header, segmented tabs, cards, presence, unread, groups, create sheet ---- */
+#game{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='84' font-size='104' font-weight='900' font-family='Arial,sans-serif' text-anchor='middle' fill='%236d28d9' fill-opacity='.05'%3ES%3C/text%3E%3C/svg%3E") center 60%/60% no-repeat;background-attachment:local;min-height:100%;box-sizing:border-box}
+.gHead{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(420px,100%);margin:6px auto 10px}
+.gHead button{width:46px;height:46px;border-radius:50%;padding:0;font-size:22px;flex:none;box-shadow:none;background:#6d28d9;color:#fff;border:0;display:flex;align-items:center;justify-content:center}
+.gHead #gSrch{background:var(--soft);color:#6d28d9}
+.gTitle{font-size:22px;font-weight:800}
+.gTabs{width:min(420px,100%);margin:0 auto 14px;padding:5px;border-radius:999px;background:var(--soft);border:1px solid var(--line);display:flex;box-sizing:border-box;gap:4px}
+.gTabs .stab{flex:1 1 0;min-width:0;border-radius:999px;padding:10px 8px;font-size:15px;color:var(--dim);background:none;border:0;box-shadow:none;margin:0}
+.gTabs .stab.on{background:#6d28d9;color:#fff;box-shadow:0 4px 12px rgba(109,40,217,.3)}
+.gTabs .stab::after{display:none}
+#inbox{width:min(420px,100%);margin:0 auto;display:flex;flex-direction:column;gap:10px}
+#inboxList{background:none;border:0;border-radius:0;overflow:visible;gap:10px}
+#inboxList button{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:0 1px 3px rgba(20,16,40,.05);margin:0}
+#inboxList button:last-child{border-bottom:1px solid var(--line)}
+#inboxList .face,.gpCard .face{position:relative;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--line)}
+.pdot{position:absolute;inset-inline-end:-1px;bottom:0;width:13px;height:13px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px var(--bg)}
+.pdot[hidden]{display:none}
+.unread{flex:none;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#6d28d9;color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+.unread[hidden]{display:none}
+.ibTop{align-items:center}
+.gpList{width:min(420px,100%);margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.gpList[hidden]{display:none}
+.gpCard{display:flex;align-items:center;gap:14px;width:100%;text-align:start;padding:12px 14px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 3px rgba(20,16,40,.05);box-sizing:border-box;font-size:16px;cursor:pointer}
+.gpCard .gpIco{width:52px;height:52px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--line)}
+.gpCard .gpMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.gpCard .gpTop{display:flex;align-items:center;gap:8px;min-width:0}
+.gpCard .gpTop b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.gpCard small{display:block;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.gpCard .ibTime{flex:none;font-size:12px;color:var(--dim)}
+.gpEmpty{text-align:center;color:var(--dim);padding:20px 10px}
+.chTi{display:flex;flex-direction:column;flex:1;min-width:0}
+#chatSub{display:block;color:var(--dim);font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chatSub.on{color:#16a34a}
+#grpSheet{position:fixed;inset:0;z-index:60;background:#0006;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#grpSheet[hidden]{display:none}
+.gsBox{width:min(420px,100%);max-height:86dvh;overflow-y:auto;background:var(--bg);color:var(--fg);border-radius:26px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+.gsTop{display:flex;align-items:center;gap:12px}
+.gsTop b{font-size:18px;flex:1}
+.gsTop button{width:40px;height:40px;border-radius:50%;padding:0;box-shadow:none;background:var(--soft);color:var(--fg);border:0}
+#gsName{height:50px;border-radius:26px;border:1px solid var(--line);background:var(--soft);color:var(--fg);padding:0 18px;font:16px system-ui,Tahoma,sans-serif;box-sizing:border-box;width:100%}
+.gsLbl{margin:0;color:var(--dim);font-size:14px;font-weight:600}
+.gsFriends{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto}
+.gsFriends label{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;cursor:pointer;font-weight:600}
+.gsFriends input{width:20px;height:20px;accent-color:#6d28d9;margin:0;flex:none}
+.gsFriends .face{width:40px;height:40px;flex:none}
+#gsGo{width:100%}
+#gsGo:disabled{opacity:.5}
 .ctyping{margin:0;padding:4px 18px 0;font-size:13px;color:#6b6f8a;flex:none}
 .csrch{display:flex;flex-direction:column;gap:8px;padding:10px 16px;border-bottom:1px solid #e4e6f0;flex:none}
 #chatQ{width:100%;box-sizing:border-box;height:44px;border-radius:22px;border:0;background:#eef0fb;padding:0 16px;font-size:16px;color:#111;outline:none}
@@ -1136,7 +1183,7 @@ html:has(#find:not([hidden])){overscroll-behavior-y:contain}
   </section>
  </main>
  <section id="chat" hidden>
- <header class="chead"><button id="chatX" class="psx" type="button" aria-label="close">→</button><i id="chatAv" class="face chAv"></i><b id="chatTitle" dir="auto"></b><button id="chatMenuBtn" class="psx" type="button" aria-label="menu">⋮</button><button id="chatSrch" class="psx" type="button" aria-label="search" hidden>🔍</button><button id="chatPin" class="psx" type="button" aria-label="pin" hidden></button><div id="chatMenu" class="chmenu" hidden><button id="cmSrch" type="button"></button><button id="cmPin" type="button"></button></div></header>
+ <header class="chead"><button id="chatX" class="psx" type="button" aria-label="close">→</button><i id="chatAv" class="face chAv"></i><span class="chTi"><b id="chatTitle" dir="auto"></b><small id="chatSub" dir="auto"></small></span><button id="chatMenuBtn" class="psx" type="button" aria-label="menu">⋮</button><button id="chatSrch" class="psx" type="button" aria-label="search" hidden>🔍</button><button id="chatPin" class="psx" type="button" aria-label="pin" hidden></button><div id="chatMenu" class="chmenu" hidden><button id="cmSrch" type="button"></button><button id="cmPin" type="button"></button></div></header>
  <div id="chatTop" class="csrch" hidden><input id="chatQ" dir="auto" autocomplete="off"><p id="chatQN"></p><div id="chatHits"></div></div>
  <div id="chatList" class="chatlist"></div>
  <p id="chatTyping" class="ctyping" hidden></p>
@@ -1148,6 +1195,7 @@ html:has(#find:not([hidden])){overscroll-behavior-y:contain}
 <div id="emoBar" class="emobar" hidden></div>
 <form id="chatForm" class="chatform"><button id="chatImg" class="psx" type="button" aria-label="photo">🖼</button><input id="chatIn" maxlength="500" dir="auto" autocomplete="off"><button id="chatMic" class="psx" type="button" aria-label="voice">🎤</button><button id="chatClr" class="psx" type="button" aria-label="clear">✕</button><button id="chatSend" class="pcsend" type="submit" data-t="send"></button><button id="chatEmo" class="psx" type="button" aria-label="emoji">☺</button></form>
 </section>
+<div id="grpSheet" hidden><div class="gsBox" role="dialog" aria-modal="true"><div class="gsTop"><button id="gsX" class="psx" type="button" aria-label="close">✕</button><b data-t="newGroup">مجموعة جديدة</b></div><input id="gsName" maxlength="30" dir="auto" autocomplete="off" data-t="gName" placeholder="اسم المجموعة"><p class="gsLbl" data-t="gPick">اختر الأعضاء من أصدقائك</p><div id="gsFriends" class="gsFriends"></div><p id="gsMsg" class="chatmsg" hidden></p><button id="gsGo" class="next" type="button" data-t="gCreate">إنشاء</button></div></div>
 <div id="mmenu" hidden><div class="mbox"><button id="mReply" type="button"></button><button id="mHide" type="button"></button><button id="mAll" type="button"></button><button id="mCancel" type="button"></button></div></div>
 <div id="shareV" hidden role="dialog" aria-modal="true"><div class="shPanel">
  <div class="shHead"><b id="shTitle"></b><button id="shX" class="link" type="button" aria-label="✕">✕</button></div>
@@ -1261,8 +1309,10 @@ html:has(#find:not([hidden])){overscroll-behavior-y:contain}
  <button class="item danger logoutBtn" id="out2" type="button"><svg class="rIc" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg><span data-t="stLogoutDev"></span></button>
 </main>
  <main id="game" hidden>
-  <nav class="stabs" role="tablist"><button id="tFollow" class="stab" role="tab" aria-selected="false" type="button" data-t="followTab" hidden></button><button id="tChats" class="stab on" role="tab" aria-selected="true" type="button" data-t="chats"></button></nav>
+  <div class="gHead"><button id="gAdd" class="psx" type="button" aria-label="add">+</button><b class="gTitle" data-t="inboxTitle">المحادثات</b><button id="gSrch" class="psx" type="button" aria-label="search">🔍</button></div>
+  <nav class="stabs gTabs" role="tablist"><button id="tFollow" class="stab" role="tab" aria-selected="false" type="button" data-t="followTab" hidden></button><button id="tChats" class="stab on" role="tab" aria-selected="true" type="button" data-t="chats"></button><button id="tGroups" class="stab" role="tab" aria-selected="false" type="button" data-t="groupsTab"></button></nav>
   <section id="inbox" hidden><div id="inboxList"></div></section>
+  <section id="gpList" class="gpList" hidden></section>
   <div id="gList"></div>
   <p id="gMsg" aria-live="polite" hidden></p>
  </main>
@@ -2667,16 +2717,34 @@ async function loadChat(){
  const meId=myUid(),other=chatWith,list=$('chatList'),msg=$('chatMsg'),t=++chatSeq;
  if(!other)return;
  try{
-  const [a,b,pm,po,hd,pn]=await Promise.all([F().collection('messages').where('from','==',meId).where('to','==',other).get(),F().collection('messages').where('from','==',other).where('to','==',meId).get(),F().doc('profiles/'+meId).get(),F().doc('profiles/'+other).get(),F().collection('hides').where('uid','==',meId).get(),F().collection('pins').where('owner','==',meId).get()]);
-  if(t!==chatSeq)return;
-  const hidden=new Set(hd.docs.map(d=>d.data().msg));
-  chatPinned=pn.docs.some(d=>d.data().other===other);
-  const pb=$('chatPin');pb.textContent='📌';pb.setAttribute('aria-label',T[lang][chatPinned?'unpinChat':'pinChat']||'');pb.setAttribute('aria-pressed',String(chatPinned));
-  const people={};
-  people[meId]={name:pm.data()?.name||me.name||'',photo:pm.data()?.photo||me.photo||''};
-  people[other]={name:po.data()?.name||chatName||'',photo:po.data()?.photo||chatPhoto||''};
-  chatPeople=people;
-  const rows=[...a.docs,...b.docs].map(d=>({id:d.id,...d.data()})).filter(r=>!hidden.has(r.id)).sort((x,y)=>x.at-y.at);
+  let rows,people;
+  if(chatGroup){
+   /* group chat: messages live in groups/{gid}/msgs; senders' names come from the member list */
+   const g=await F().doc('groups/'+chatGroup).get();
+   if(t!==chatSeq)return;
+   if(!g.exists){list.replaceChildren(mk('p','',T[lang].gGone||''));msg.hidden=true;return}
+   const gd=g.data(),mem=gd.members||[];
+   const [gm,hd,...pr]=await Promise.all([F().collection('groups/'+chatGroup+'/msgs').get(),F().collection('hides').where('uid','==',meId).get(),...mem.map(u=>F().doc('profiles/'+u).get())]);
+   if(t!==chatSeq)return;
+   const hidden=new Set(hd.docs.map(d=>d.data().msg));
+   chatPinned=false;
+   people={};
+   mem.forEach((u,i)=>{const p=pr[i].data()||{};people[u]={name:p.name||'',photo:p.photo||''}});
+   $('chatSub').textContent=mem.length+' '+(T[lang].gMembers||'');$('chatSub').classList.remove('on');
+   chatPeople=people;
+   rows=gm.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!hidden.has(r.id)).sort((x,y)=>x.at-y.at);
+  }else{
+   const [a,b,pm,po,hd,pn]=await Promise.all([F().collection('messages').where('from','==',meId).where('to','==',other).get(),F().collection('messages').where('from','==',other).where('to','==',meId).get(),F().doc('profiles/'+meId).get(),F().doc('profiles/'+other).get(),F().collection('hides').where('uid','==',meId).get(),F().collection('pins').where('owner','==',meId).get()]);
+   if(t!==chatSeq)return;
+   const hidden=new Set(hd.docs.map(d=>d.data().msg));
+   chatPinned=pn.docs.some(d=>d.data().other===other);
+   const pb=$('chatPin');pb.textContent='📌';pb.setAttribute('aria-label',T[lang][chatPinned?'unpinChat':'pinChat']||'');pb.setAttribute('aria-pressed',String(chatPinned));
+   people={};
+   people[meId]={name:pm.data()?.name||me.name||'',photo:pm.data()?.photo||me.photo||''};
+   people[other]={name:po.data()?.name||chatName||'',photo:po.data()?.photo||chatPhoto||''};
+   chatPeople=people;
+   rows=[...a.docs,...b.docs].map(d=>({id:d.id,...d.data()})).filter(r=>!hidden.has(r.id)).sort((x,y)=>x.at-y.at);
+  }
   chatRows=rows;
   const byId=new Map(rows.map(r=>[r.id,r]));
   list.replaceChildren();
@@ -2711,6 +2779,7 @@ async function loadChat(){
    }
   }
   msg.hidden=true;list.scrollTop=list.scrollHeight;
+  markRead();
   if(!$('chatTop').hidden)runSearch();
  }catch(err){if(t===chatSeq){msg.textContent=T[lang].err||'';msg.hidden=false}}
 }
@@ -2742,12 +2811,12 @@ $('mHide').onclick=async()=>{
 };
 $('mAll').onclick=async()=>{
  const m=menuMsg;$('mmenu').hidden=true;menuMsg=null;if(!m)return;
- try{const patch={deleted:true,text:'',img:''};if(m.audio){patch.audio=''}await F().doc('messages/'+m.id).update(patch);await loadChat();if(gTab==='chats')loadInbox()}
+ try{const patch={deleted:true,text:'',img:''};if(m.audio){patch.audio=''}await F().doc((chatGroup?'groups/'+chatGroup+'/msgs/':'messages/')+m.id).update(patch);await loadChat();if(gTab==='chats')loadInbox()}
  catch(err){$('chatMsg').textContent=T[lang].err||'';$('chatMsg').hidden=false}
 };
 /* pin this conversation for me only (stored in pins/{me}_{other}) */
 $('chatPin').onclick=async()=>{
- if(!chatWith)return;
+ if(!chatWith||chatGroup)return;
  const me0=myUid(),id=me0+'_'+chatWith;
  try{
   if(chatPinned)await F().doc('pins/'+id).delete();
@@ -2812,6 +2881,7 @@ function stopTyping(){
  F().doc('typing/'+u+'_'+o).delete().catch(()=>{});
 }
 function noteTyping(){
+ if(chatGroup)return;
  const u=myUid(),o=chatWith;
  if(!u||!o)return;
  const now=Date.now();
@@ -2831,7 +2901,7 @@ function readTyping(){
   $('chatTyping').hidden=!on;
  }).catch(()=>{if(chatWith===o){$('chatTyping').textContent='';$('chatTyping').hidden=true}});
 }
-function startTypingWatch(){stopTypingWatch();readTyping();typingPoll=setInterval(readTyping,2000)}
+function startTypingWatch(){if(chatGroup)return;stopTypingWatch();readTyping();typingPoll=setInterval(readTyping,2000)}
 function stopTypingWatch(){clearInterval(typingPoll);typingPoll=null;$('chatTyping').hidden=true;$('chatTyping').textContent=''}
 /* search inside this chat only: uses the messages already loaded for it */
 function runSearch(){
@@ -2852,13 +2922,140 @@ $('chatSrch').onclick=()=>{
  else closeSearch();
 };
 $('chatQ').oninput=runSearch;
+/* ===== groups, read markers, presence ===== */
+Object.assign(T.ar,{inboxTitle:'المحادثات',groupsTab:'المجموعات',newGroup:'مجموعة جديدة',gName:'اسم المجموعة',gPick:'اختر الأعضاء من أصدقائك',gCreate:'إنشاء',gNeedName:'اكتب اسم المجموعة',gNeedMembers:'اختر عضواً واحداً على الأقل',gFull:'الحد الأقصى 50 عضواً',gNoGroups:'لا توجد مجموعات بعد. اضغط + لإنشاء واحدة.',gNoFriends:'أضف أصدقاء أولاً لتنشئ مجموعة',gGone:'هذه المجموعة لم تعد متاحة',gMembers:'أعضاء',gErr:'حدث خطأ. تحقق من الاتصال وحاول مرة أخرى.',onlineNow:'متصل الآن',loading:'جارٍ التحميل…'});
+Object.assign(T.en,{inboxTitle:'Chats',groupsTab:'Groups',newGroup:'New group',gName:'Group name',gPick:'Choose members from your friends',gCreate:'Create',gNeedName:'Enter a group name',gNeedMembers:'Choose at least one member',gFull:'The limit is 50 members',gNoGroups:'No groups yet. Press + to create one.',gNoFriends:'Add friends first to create a group',gGone:'This group is no longer available',gMembers:'members',gErr:'Something went wrong. Check your connection and try again.',onlineNow:'Online now',loading:'Loading…'});
+Object.assign(T.it,{inboxTitle:'Chat',groupsTab:'Gruppi',newGroup:'Nuovo gruppo',gName:'Nome del gruppo',gPick:'Scegli i membri tra i tuoi amici',gCreate:'Crea',gNeedName:'Scrivi il nome del gruppo',gNeedMembers:'Scegli almeno un membro',gFull:'Il limite è di 50 membri',gNoGroups:'Nessun gruppo ancora. Premi + per crearne uno.',gNoFriends:'Aggiungi prima degli amici per creare un gruppo',gGone:'Questo gruppo non è più disponibile',gMembers:'membri',gErr:'Qualcosa non va. Controlla la connessione e riprova.',onlineNow:'Online ora',loading:'Caricamento…'});
+let chatGroup=null,gpSeq=0;
+const readKey=()=>chatGroup?'grp-'+chatGroup:chatWith;
+async function markRead(){
+ const me0=myUid(),k=readKey();
+ if(!me0||!k)return;
+ try{await F().doc('reads/'+me0+'_'+k).set({uid:me0,key:k,at:Date.now()})}catch(e){}
+}
+async function isOnline(uid){
+ try{const d=await F().doc('presence/'+uid).get();const at=d.exists?Number(d.data().at)||0:0;return Date.now()-at<150000}
+ catch(e){return false}
+}
+async function chatSubFor(uid){
+ const el=$('chatSub');el.textContent='';el.classList.remove('on');
+ if(!uid||chatGroup)return;
+ const on=await isOnline(uid);
+ if(chatWith!==uid||chatGroup)return;
+ el.textContent=on?T[lang].onlineNow:'';el.classList.toggle('on',on);
+}
+/* presence heartbeat: one small write a minute while the app is open and visible */
+async function beat(){
+ const u=curUid();
+ if(!u||document.hidden)return;
+ try{await F().doc('presence/'+u).set({at:Date.now()})}catch(e){}
+}
+setTimeout(beat,4000);setInterval(beat,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
+function openGroupChat(gid,name){
+ if(chatWith&&chatWith!=='grp:'+gid)stopTyping();
+ chatGroup=gid;chatWith='grp:'+gid;chatName=name;chatPhoto='';
+ $('chatTitle').textContent=name;$('chatIn').value='';syncComposer();$('chatMenu').hidden=true;paint($('chatAv'),'');$('chatList').replaceChildren();
+ clearReply();clearImg();closeSearch();
+ $('chatSub').textContent='';$('chatSub').classList.remove('on');
+ $('chat').hidden=false;
+ loadChat();
+}
+async function sendToGroup(text,img){
+ const me0=myUid(),id=Date.now()+'_'+Math.random().toString(36).slice(2,8),at=Date.now();
+ const data={from:me0,text:text||'',at};
+ if(img)data.img=img;
+ if(replyTo)data.replyTo={id:replyTo.id,text:replyTo.text,from:replyTo.from};
+ try{
+  await withTimeout(F().doc('groups/'+chatGroup+'/msgs/'+id).set(data),25000);
+  await withTimeout(F().doc('groups/'+chatGroup).update({lastAt:at,lastText:(text||(img?'📷':'')).slice(0,500),lastFrom:me0}),25000);
+  $('chatIn').value='';syncComposer();clearReply();clearImg();stopTyping();
+  await loadChat();
+ }catch(err){
+  const code=err&&err.code||'error',key=code==='permission-denied'?'sendDenied':(img?'imgSendErr':'err');
+  showChatErr((T[lang][key]||T[lang].err||'')+' ['+code+']');
+  console.warn('group send failed',err);
+ }
+}
+/* the groups tab: groups I am a member of, newest activity first */
+async function loadGroups(){
+ const meId=myUid(),list=$('gpList'),t=++gpSeq;
+ if(!meId)return;
+ try{
+  const gs=await F().collection('groups').where('members','array-contains',meId).get();
+  if(t!==gpSeq)return;
+  const groups=gs.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.lastAt||0)-(x.lastAt||0));
+  if(!groups.length){list.replaceChildren(mk('p','gpEmpty',T[lang].gNoGroups||''));return}
+  const rd=await F().collection('reads').where('uid','==',meId).get();
+  const readAt=new Map(rd.docs.map(d=>[d.data().key,Number(d.data().at)||0]));
+  const counts=await Promise.all(groups.map(async g=>{
+   try{
+    const ms=await F().collection('groups/'+g.id+'/msgs').get();
+    const ra=readAt.get('grp-'+g.id)||0;
+    return ms.docs.filter(d=>{const r=d.data();return r.from!==meId&&!r.deleted&&r.at>ra}).length;
+   }catch(e){return 0}
+  }));
+  if(t!==gpSeq)return;
+  list.replaceChildren(...groups.map((g,i)=>{
+   const unread=counts[i];
+   const bt=mk('button','gpCard'),ico=mk('i','gpIco','👥'),main=mk('span','gpMain'),top=mk('span','gpTop'),n=mk('b','',String(g.name||'')),tm=mk('span','ibTime',ibTime(g.lastAt)),ub=mk('em','unread',unread>99?'99+':String(unread)),pv=mk('small','',String(g.lastText||''));
+   bt.type='button';n.dir='auto';pv.dir='auto';ub.hidden=!unread;
+   top.append(n,tm,ub);main.append(top,pv);bt.append(ico,main);
+   bt.onclick=()=>openGroupChat(g.id,g.name||'');
+   return bt;
+  }));
+ }catch(err){
+  if(t===gpSeq)list.replaceChildren(mk('p','gpEmpty',T[lang].gErr||''));
+ }
+}
+/* create-group sheet: name plus members picked from my follows */
+function showGsErr(m){$('gsMsg').textContent=m;$('gsMsg').hidden=false}
+async function openGroupSheet(){
+ const me0=myUid();
+ if(!me0)return;
+ $('gsName').value='';$('gsMsg').hidden=true;$('gsGo').disabled=false;
+ const fl=$('gsFriends');fl.replaceChildren(mk('p','gpEmpty',T[lang].loading||''));
+ $('grpSheet').hidden=false;
+ try{
+  const fo=await F().collection('follows').where('from','==',me0).get();
+  const ids=fo.docs.map(d=>d.data().to).filter(Boolean);
+  const ps=await Promise.all(ids.map(id=>F().doc('profiles/'+id).get().then(x=>[id,x.data()||{}])));
+  if(!ids.length){fl.replaceChildren(mk('p','gpEmpty',T[lang].gNoFriends||''));return}
+  fl.replaceChildren(...ps.map(([id,p])=>{
+   const lb=mk('label'),cb=mk('input'),f=mk('i','face'),n=mk('span','',String(p.name||''));
+   cb.type='checkbox';cb.value=id;n.dir='auto';paint(f,p.photo||'');lb.append(cb,f,n);return lb;
+  }));
+ }catch(err){fl.replaceChildren(mk('p','gpEmpty',T[lang].gErr||''))}
+}
+$('gAdd').onclick=openGroupSheet;
+$('gSrch').onclick=()=>show('find');
+$('gsX').onclick=()=>{$('grpSheet').hidden=true};
+$('gsGo').onclick=async()=>{
+ const me0=myUid(),name=$('gsName').value.trim();
+ const picked=[...document.querySelectorAll('#gsFriends input:checked')].map(i=>i.value);
+ if(!name){showGsErr(T[lang].gNeedName);return}
+ if(!picked.length){showGsErr(T[lang].gNeedMembers);return}
+ if(picked.length+1>50){showGsErr(T[lang].gFull);return}
+ const gid='G'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ const now=Date.now();
+ $('gsGo').disabled=true;
+ try{
+  await withTimeout(F().doc('groups/'+gid).set({name,owner:me0,members:[me0,...picked],createdAt:now,lastAt:now,lastText:'',lastFrom:''}),25000);
+  $('grpSheet').hidden=true;
+  openGroupChat(gid,name);
+ }catch(err){
+  const code=err&&err.code||'error';
+  showGsErr((T[lang].gErr||'')+' ['+code+']');
+ }finally{$('gsGo').disabled=false}
+};
 function openChatWith(uid,name,photo){
  if(chatWith&&chatWith!==uid)stopTyping();
+ chatGroup=null;
  chatWith=uid;chatName=name;chatPhoto=photo;
  $('chatTitle').textContent=name;$('chatIn').value='';syncComposer();$('chatMenu').hidden=true;paint($('chatAv'),photo||'');$('chatList').replaceChildren();
  clearReply();clearImg();closeSearch();
  $('chat').hidden=false;
- startTypingWatch();loadChat();
+ startTypingWatch();loadChat();chatSubFor(uid);
 }
 /* time shown on a conversation row: clock for today, short date otherwise */
 function ibTime(at){
@@ -2872,9 +3069,13 @@ async function loadInbox(){
  const meId=myUid(),box=$('inbox'),list=$('inboxList');
  if(!meId)return;
  try{
-  const [a,b,hd,pn]=await Promise.all([F().collection('messages').where('from','==',meId).get(),F().collection('messages').where('to','==',meId).get(),F().collection('hides').where('uid','==',meId).get(),F().collection('pins').where('owner','==',meId).get()]);
+  const [a,b,hd,pn,rd]=await Promise.all([F().collection('messages').where('from','==',meId).get(),F().collection('messages').where('to','==',meId).get(),F().collection('hides').where('uid','==',meId).get(),F().collection('pins').where('owner','==',meId).get(),F().collection('reads').where('uid','==',meId).get()]);
   const hidden=new Set(hd.docs.map(d=>d.data().msg));
   const pins=new Map(pn.docs.map(d=>[d.data().other,d.data().at]));
+  /* unread = messages from them that are newer than my read marker for that chat */
+  const readAt=new Map(rd.docs.map(d=>[d.data().key,Number(d.data().at)||0]));
+  const unread=new Map();
+  for(const d of b.docs){const r=d.data();if(hidden.has(d.id)||r.deleted)continue;if(r.at>(readAt.get(r.from)||0))unread.set(r.from,(unread.get(r.from)||0)+1)}
   const last=new Map();
   for(const d of [...a.docs,...b.docs]){
    if(hidden.has(d.id))continue;
@@ -2885,7 +3086,8 @@ async function loadInbox(){
   const others=[...last.keys()];
   const profs=await Promise.all(others.map(o=>F().doc('profiles/'+o).get().then(x=>[o,x.data()||{}])));
   const pm=new Map(profs);
-  const items=others.map(o=>({o,...last.get(o),pinAt:pins.get(o)||0,p:pm.get(o)})).sort((x,y)=>{
+  const onl=await Promise.all(others.map(isOnline));
+  const items=others.map((o,i)=>({o,...last.get(o),pinAt:pins.get(o)||0,p:pm.get(o),unread:unread.get(o)||0,online:onl[i]})).sort((x,y)=>{
    const px=x.pinAt?1:0,py=y.pinAt?1:0;
    if(px!==py)return py-px;
    if(px&&py)return y.pinAt-x.pinAt;
@@ -2894,7 +3096,10 @@ async function loadInbox(){
   if(!items.length){list.replaceChildren(mk('p','',T[lang].noChats||''));return}
   list.replaceChildren(...items.map(it=>{
    const bt=mk('button'),f=mk('i','face'),w=mk('span','ibMain'),top=mk('span','ibTop'),n=mk('b','',String(it.p?.name||'')),tm=mk('span','ibTime',ibTime(it.at)),pv=mk('small','',it.deleted?T[lang].deletedMsg:it.text);
-   bt.type='button';n.dir='auto';pv.dir='auto';paint(f,it.p?.photo||'');top.append(n,tm);w.append(top,pv);
+   bt.type='button';n.dir='auto';pv.dir='auto';paint(f,it.p?.photo||'');
+   const dot=mk('i','pdot');dot.hidden=!it.online;f.append(dot);
+   const ub=mk('em','unread',it.unread>99?'99+':String(it.unread));ub.hidden=!it.unread;
+   top.append(n,tm,ub);w.append(top,pv);
    bt.append(f,w);
    if(it.pinAt)bt.append(mk('span','pinmark','📌'));
    bt.onclick=()=>openChatWith(it.o,it.p?.name||'',it.p?.photo||'');
@@ -2911,6 +3116,7 @@ async function sendChat(e){
  const text=$('chatIn').value.trim(),img=pendingImg;
  if((!text&&!img)||!chatWith)return;
  const btn=$('chatSend');btn.disabled=true;
+ if(chatGroup){await sendToGroup(text,img);btn.disabled=false;return}
  try{
   const gk=await chatGate(chatWith);
   if(gk){$('chatMsg').textContent=T[lang][gk];$('chatMsg').hidden=false;btn.disabled=false;return}
@@ -3011,14 +3217,16 @@ async function sendVoice(blob,dur){
  if(!chatWith||vBusy)return;
  vBusy=true;const btn=$('chatSend');btn.disabled=true;
  try{
-  const gk=await chatGate(chatWith);
+  const gk=chatGroup?null:await chatGate(chatWith);
   if(gk){showChatErr(T[lang][gk]);return}
   const src=await blobToAudioUrl(blob);
   if(!/^data:audio\/(webm|mp4|ogg);base64,[A-Za-z0-9+/=]+$/.test(src)||src.length>=VOICE_LIMIT){showChatErr(T[lang].voiceTooBig);return}
   const id=Date.now()+'_'+Math.random().toString(36).slice(2,8);
-  const data={from:myUid(),to:chatWith,text:'',audio:src,dur,at:Date.now()};
+  const data={from:myUid(),text:'',audio:src,dur,at:Date.now()};
+  if(!chatGroup)data.to=chatWith;
   if(replyTo)data.replyTo={id:replyTo.id,text:replyTo.text,from:replyTo.from};
-  await withTimeout(F().doc('messages/'+id).set(data),25000);
+  await withTimeout(F().doc(chatGroup?'groups/'+chatGroup+'/msgs/'+id:'messages/'+id).set(data),25000);
+  if(chatGroup)await withTimeout(F().doc('groups/'+chatGroup).update({lastAt:data.at,lastText:'🎤',lastFrom:myUid()}),25000);
   clearReply();stopTyping();
   await loadChat();
  }catch(err){
@@ -3080,7 +3288,7 @@ function syncComposer(){$('chatForm').classList.toggle('hasText',!!$('chatIn').v
  const ML={ar:['🔍 بحث','📌 تثبيت'],en:['🔍 Search','📌 Pin'],it:['🔍 Cerca','📌 Fissa']};
  $('chatMenuBtn').onclick=e=>{
   e.stopPropagation();
-  const L=ML[lang]||ML.ar;$('cmSrch').textContent=L[0];$('cmPin').textContent=L[1];
+  const L=ML[lang]||ML.ar;$('cmSrch').textContent=L[0];$('cmPin').textContent=L[1];$('cmPin').hidden=!!chatGroup;
   $('chatMenu').hidden=!$('chatMenu').hidden;
  };
  $('cmSrch').onclick=()=>{$('chatMenu').hidden=true;$('chatSrch').click()};
@@ -3122,7 +3330,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTyping(
 $('pvChat').onclick=()=>{$('pvChat').setAttribute('aria-pressed','true');openChatWith(open,pubState.p?.name||'',pubState.p?.photo||'')};
 function closeChat(){
  stopTyping();stopTypingWatch();closeSearch();clearReply();clearImg();vStopAll();
- $('chat').hidden=true;chatWith=null;chatRows=[];
+ $('chat').hidden=true;chatWith=null;chatGroup=null;chatRows=[];
  $('pvChat').setAttribute('aria-pressed','false');
 }
 $('chatX').onclick=closeChat;
@@ -3132,16 +3340,19 @@ $('chatForm').onsubmit=sendChat;
 function panelShow(el,on){if(!el)return;el.hidden=!on;if(on){el.classList.remove('panel-in');void el.offsetWidth;el.classList.add('panel-in')}}
 function setGameTab(t){
  gTab=t;
- const f=$('tFollow'),c=$('tChats');
+ const f=$('tFollow'),c=$('tChats'),gb=$('tGroups');
+ gb.classList.toggle('on',t==='groups');gb.setAttribute('aria-selected',String(t==='groups'));
  f.classList.toggle('on',t==='follow');f.setAttribute('aria-selected',String(t==='follow'));
  c.classList.toggle('on',t==='chats');c.setAttribute('aria-selected',String(t==='chats'));
  panelShow($('gList'),t==='follow');
  if(t!=='follow')$('gMsg').hidden=true;
  panelShow($('inbox'),t==='chats');
- if(t==='follow')loadFollowing();else loadInbox();
+ panelShow($('gpList'),t==='groups');
+ if(t==='follow')loadFollowing();else if(t==='groups')loadGroups();else loadInbox();
 }
 $('tFollow').onclick=()=>setGameTab('follow');
 $('tChats').onclick=()=>setGameTab('chats');
+$('tGroups').onclick=()=>setGameTab('groups');
 async function visit(uid,p){
  open=uid;following=false;$('pv').hidden=false;pubState={uid,p,items:[],L:[],C:[]};const pvv=document.getElementById('pvView');if(pvv)pvv.hidden=true;
  $('pvTitle').textContent=p.name;$('pvName').textContent=p.name;$('pvId').textContent='ID: '+p.userId;paint($('pvFace'),p.photo);
