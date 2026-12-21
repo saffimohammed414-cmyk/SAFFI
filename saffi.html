@@ -258,6 +258,23 @@ button.cell,button.cell:active{position:relative;padding:0;border:0;border-radiu
 .chatform>*{flex:none}
 #chatIn{flex:1 1 0;min-width:0}
 .chatform{overflow:hidden}
+/* voice messages: recording bar, mic button, playback bubble (works in light and dark mode) */
+.recbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:var(--bg);color:var(--fg);flex:none;font-weight:700;min-width:0}
+.recbar[hidden]{display:none}
+.recDot{width:11px;height:11px;border-radius:50%;background:#e53935;flex:none;animation:recPulse 1s ease-in-out infinite}
+@keyframes recPulse{50%{opacity:.25}}
+#recTime{font-variant-numeric:tabular-nums;min-width:44px;direction:ltr;text-align:start}
+#recHint{flex:1;min-width:0;font-size:14px;color:var(--dim);font-weight:600}
+.recbar.cancel #recHint{color:#e53935}
+#chatMic{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#chatMic.recOn{background:#e53935;color:#fff;box-shadow:0 3px 0 #a52020}
+.vbub{display:flex;align-items:center;gap:8px;width:220px;max-width:100%;box-sizing:border-box}
+.vplay{width:36px;height:36px;flex:none;border-radius:50%;border:0;padding:0;background:rgba(0,0,0,.08);color:inherit;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:none;cursor:pointer}
+.bmine .vplay{background:rgba(255,255,255,.24)}
+.vbar{flex:1;min-width:60px;height:6px;border-radius:3px;background:rgba(0,0,0,.14);position:relative;overflow:hidden;cursor:pointer}
+.bmine .vbar{background:rgba(255,255,255,.32)}
+.vfill{position:absolute;top:0;bottom:0;left:0;width:0;background:currentColor;border-radius:3px}
+.vtime{font-size:12px;font-variant-numeric:tabular-nums;min-width:34px;text-align:end;opacity:.85;direction:ltr}
 .ctyping{margin:0;padding:4px 18px 0;font-size:13px;color:#6b6f8a;flex:none}
 .csrch{display:flex;flex-direction:column;gap:8px;padding:10px 16px;border-bottom:1px solid #e4e6f0;flex:none}
 #chatQ{width:100%;box-sizing:border-box;height:44px;border-radius:22px;border:0;background:#eef0fb;padding:0 16px;font-size:16px;color:#111;outline:none}
@@ -1077,7 +1094,8 @@ html:has(#find:not([hidden])){overscroll-behavior-y:contain}
  <div id="replyBar" class="crbar" hidden><span id="replyTxt" dir="auto"></span><button id="replyX" class="psx" type="button" aria-label="cancel">✕</button></div>
  <div id="imgBar" class="crbar" hidden><img id="imgPrev" alt=""><button id="imgX" class="psx" type="button" aria-label="cancel">✕</button></div>
  <input id="chatFile" type="file" accept="image/*" hidden>
- <form id="chatForm" class="chatform"><button id="chatImg" class="psx" type="button" aria-label="photo">📷</button><input id="chatIn" maxlength="500" dir="auto" autocomplete="off"><button id="chatClr" class="psx" type="button" aria-label="clear">✕</button><button id="chatSend" class="pcsend" type="submit" data-t="send"></button></form>
+ <div id="recBar" class="recbar" hidden><span class="recDot"></span><span id="recTime">0:00</span><span id="recHint"></span></div>
+<form id="chatForm" class="chatform"><button id="chatImg" class="psx" type="button" aria-label="photo">📷</button><input id="chatIn" maxlength="500" dir="auto" autocomplete="off"><button id="chatMic" class="psx" type="button" aria-label="voice">🎤</button><button id="chatClr" class="psx" type="button" aria-label="clear">✕</button><button id="chatSend" class="pcsend" type="submit" data-t="send"></button></form>
 </section>
 <div id="mmenu" hidden><div class="mbox"><button id="mReply" type="button"></button><button id="mHide" type="button"></button><button id="mAll" type="button"></button><button id="mCancel" type="button"></button></div></div>
 <div id="shareV" hidden role="dialog" aria-modal="true"><div class="shPanel">
@@ -2627,11 +2645,12 @@ async function loadChat(){
     else{
      if(r.replyTo){
       const o=byId.get(r.replyTo.id),q=mk('div','cq');
-      q.textContent=o?(o.deleted?T[lang].deletedMsg:(String(o.text||'')||T[lang].photo)):(T[lang].gone);
+      q.textContent=o?(o.deleted?T[lang].deletedMsg:(String(o.text||'')||(o.audio?T[lang].voiceMsg:T[lang].photo))):(T[lang].gone);
       q.dir='auto';q.onclick=e=>{e.stopPropagation();jumpTo(r.replyTo.id)};bu.append(q);
      }
      if(r.img){const im=mk('img','cimg');im.src=String(r.img);im.alt=T[lang].photo||'';bu.append(im)}
      if(r.share)bu.append(shareCard(r.share));
+     if(r.audio)bu.append(voiceBub(r));
      if(r.text)bu.append(mk('span','cbtxt',String(r.text)));
      bu.onclick=()=>openMenu(r);
     }
@@ -2671,7 +2690,7 @@ $('mHide').onclick=async()=>{
 };
 $('mAll').onclick=async()=>{
  const m=menuMsg;$('mmenu').hidden=true;menuMsg=null;if(!m)return;
- try{await F().doc('messages/'+m.id).update({deleted:true,text:'',img:''});await loadChat();if(gTab==='chats')loadInbox()}
+ try{const patch={deleted:true,text:'',img:''};if(m.audio){patch.audio=''}await F().doc('messages/'+m.id).update(patch);await loadChat();if(gTab==='chats')loadInbox()}
  catch(err){$('chatMsg').textContent=T[lang].err||'';$('chatMsg').hidden=false}
 };
 /* pin this conversation for me only (stored in pins/{me}_{other}) */
@@ -2856,11 +2875,181 @@ async function sendChat(e){
 }
  btn.disabled=false;
 }
+Object.assign(T.ar,{recSlide:'اسحب لليسار للإلغاء',recCancel:'أفلت للإلغاء',micDenied:'لم يُسمح بالميكروفون. فعّل الإذن من إعدادات المتصفح وحاول مرة أخرى.',micNo:'التسجيل الصوتي غير مدعوم في هذا المتصفح',voiceShort:'الرسالة الصوتية قصيرة جداً. اضغط مطولاً وتحدث.',voiceTooBig:'التسجيل طويل جداً. حاول أقل من دقيقة.',voiceSendErr:'تعذر إرسال الرسالة الصوتية. تحقق من الاتصال وحاول مرة أخرى.',voiceErr:'تعذر تشغيل الرسالة الصوتية',voiceMsg:'🎤 رسالة صوتية'});
+Object.assign(T.en,{recSlide:'Slide left to cancel',recCancel:'Release to cancel',micDenied:'Microphone access was not allowed. Enable it in your browser settings and try again.',micNo:'Voice recording is not supported in this browser',voiceShort:'Voice message too short. Press and hold, then speak.',voiceTooBig:'Recording is too long. Keep it under one minute.',voiceSendErr:'Could not send the voice message. Check your connection and try again.',voiceErr:'Could not play the voice message',voiceMsg:'🎤 Voice message'});
+Object.assign(T.it,{recSlide:'Scorri a sinistra per annullare',recCancel:'Rilascia per annullare',micDenied:'Accesso al microfono non consentito. Abilitalo nelle impostazioni del browser e riprova.',micNo:'Registrazione vocale non supportata in questo browser',voiceShort:'Messaggio vocale troppo breve. Tieni premuto e parla.',voiceTooBig:'Registrazione troppo lunga. Resta sotto un minuto.',voiceSendErr:'Impossibile inviare il messaggio vocale. Controlla la connessione e riprova.',voiceErr:'Impossibile riprodurre il messaggio vocale',voiceMsg:'🎤 Messaggio vocale'});
+/* voice messages: press and hold the mic, slide away to cancel, release to send.
+   The audio is stored as a base64 data URL inside the message document (like photos). */
+const VOICE_MAX=60, VOICE_LIMIT=280000, VOICE_SLIDE=90;
+let vRec=null,vStream=null,vChunks=[],vStart=0,vTimer=null,vCancelNow=false,vPressing=false,vX=0,vBusy=false,vPlaying=null;
+const vAud=new Map();
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('timeout'),{code:'timeout'})),ms))]);
+function showChatErr(msg){$('chatMsg').textContent=msg;$('chatMsg').hidden=false}
+function vFmt(s){s=Math.max(0,Math.floor(Number(s)||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function vMime(){
+ if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return '';
+ for(const m of ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus']){
+  try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}
+ }
+ return '';
+}
+function vHint(){
+ const h=$('recHint');h.textContent=vCancelNow?T[lang].recCancel:T[lang].recSlide;
+ $('recBar').classList.toggle('cancel',vCancelNow);
+}
+function vSetBar(on){$('recBar').hidden=!on;$('chatMic').classList.toggle('recOn',on)}
+function vTick(){
+ if(!vRec)return;
+ const s=(Date.now()-vStart)/1000;
+ $('recTime').textContent=vFmt(s);
+ if(s>=VOICE_MAX&&vRec.state==='recording')vStop(false);
+}
+async function vBegin(){
+ if(vRec||vBusy||!chatWith)return;
+ if(!window.MediaRecorder||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showChatErr(T[lang].micNo);return}
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+ catch(err){console.warn('mic denied',err);if(vPressing)showChatErr(T[lang].micDenied);return}
+ if(!vPressing){stream.getTracks().forEach(t=>t.stop());return}   // released while the permission prompt was open
+ vStream=stream;vChunks=[];vCancelNow=false;
+ const mt=vMime();
+ try{vRec=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:16000}:{audioBitsPerSecond:16000})}
+ catch(err){console.warn('recorder failed',err);vCleanup();showChatErr(T[lang].micNo);return}
+ vRec.ondataavailable=ev=>{if(ev.data&&ev.data.size)vChunks.push(ev.data)};
+ vRec.onstop=()=>vFinish();
+ vRec.start(1000);
+ vStart=Date.now();
+ $('recTime').textContent='0:00';vHint();vSetBar(true);
+ vTimer=setInterval(vTick,250);
+ if(navigator.vibrate)navigator.vibrate(15);
+}
+function vStop(cancel){
+ if(!vRec)return;
+ vCancelNow=cancel;
+ clearInterval(vTimer);vTimer=null;
+ if(vRec.state!=='inactive')vRec.stop();   // onstop -> vFinish
+}
+function vCleanup(){
+ clearInterval(vTimer);vTimer=null;
+ if(vStream)vStream.getTracks().forEach(t=>t.stop());
+ vStream=null;vRec=null;vChunks=[];vPressing=false;vCancelNow=false;
+ vSetBar(false);
+}
+async function vFinish(){
+ const cancel=vCancelNow,chunks=vChunks,type=vRec?vRec.mimeType:'',dur=Math.round((Date.now()-vStart)/1000);
+ vCleanup();
+ if(cancel||!chunks.length)return;             // slid away: nothing is sent
+ if(dur<1){showChatErr(T[lang].voiceShort);return}
+ const blob=new Blob(chunks,{type:type||'audio/webm'});
+ await sendVoice(blob,Math.min(VOICE_MAX,Math.max(1,dur)));
+}
+function blobToAudioUrl(blob){
+ return new Promise((res,rej)=>{
+  const fr=new FileReader();
+  fr.onload=()=>{
+   const b64=String(fr.result).split(',')[1]||'';
+   const kind=((blob.type||'').match(/audio\/(webm|mp4|ogg)/)||[])[1]||'webm';
+   res('data:audio/'+kind+';base64,'+b64);
+  };
+  fr.onerror=()=>rej(fr.error);
+  fr.readAsDataURL(blob);
+ });
+}
+async function sendVoice(blob,dur){
+ if(!chatWith||vBusy)return;
+ vBusy=true;const btn=$('chatSend');btn.disabled=true;
+ try{
+  const gk=await chatGate(chatWith);
+  if(gk){showChatErr(T[lang][gk]);return}
+  const src=await blobToAudioUrl(blob);
+  if(!/^data:audio\/(webm|mp4|ogg);base64,[A-Za-z0-9+/=]+$/.test(src)||src.length>=VOICE_LIMIT){showChatErr(T[lang].voiceTooBig);return}
+  const id=Date.now()+'_'+Math.random().toString(36).slice(2,8);
+  const data={from:myUid(),to:chatWith,text:'',audio:src,dur,at:Date.now()};
+  if(replyTo)data.replyTo={id:replyTo.id,text:replyTo.text,from:replyTo.from};
+  await withTimeout(F().doc('messages/'+id).set(data),25000);
+  clearReply();stopTyping();
+  await loadChat();
+ }catch(err){
+  const code=err&&err.code||'error';
+  const key=code==='permission-denied'?'sendDenied':'voiceSendErr';
+  showChatErr((T[lang][key]||T[lang].err||'')+' ['+code+']');
+  console.warn('voice send failed',err);
+ }finally{vBusy=false;btn.disabled=false}
+}
+/* playback bubble: one shared Audio per message, survives list re-renders */
+function vPaint(e){
+ const u=e.ui;if(!u)return;
+ const a=e.a,playing=!a.paused;
+ u.btn.textContent=playing?'❚❚':(e.ended?'↻':'▶');
+ u.btn.setAttribute('aria-label',playing?'pause':'play');
+ u.fill.style.width=e.total?Math.min(100,(a.currentTime/e.total)*100)+'%':'0%';
+ u.tm.textContent=vFmt(playing||a.currentTime>0?a.currentTime:e.total);
+}
+function voiceBub(r){
+ let e=vAud.get(r.id);
+ if(!e){
+  const a=new Audio(String(r.audio));a.preload='metadata';
+  e={a,ui:null,total:Number(r.dur)||0,ended:false};vAud.set(r.id,e);
+  a.addEventListener('loadedmetadata',()=>{if(isFinite(a.duration)&&a.duration>0)e.total=a.duration;vPaint(e)});
+  a.addEventListener('timeupdate',()=>vPaint(e));
+  a.addEventListener('play',()=>{e.ended=false;vPlaying=a;vPaint(e)});
+  a.addEventListener('pause',()=>vPaint(e));
+  a.addEventListener('ended',()=>{e.ended=true;vPaint(e)});
+  a.addEventListener('error',()=>{showChatErr(T[lang].voiceErr)});
+ }
+ const wrap=mk('div','vbub');wrap.dir='ltr';
+ const btn=mk('button','vplay','▶');btn.type='button';
+ const bar=mk('div','vbar'),fill=mk('i','vfill');bar.append(fill);
+ const tm=mk('span','vtime','');
+ wrap.append(btn,bar,tm);
+ e.ui={btn,fill,tm};
+ btn.onclick=ev=>{
+  ev.stopPropagation();
+  if(e.a.paused){
+   if(e.ended){e.a.currentTime=0;e.ended=false}
+   if(vPlaying&&vPlaying!==e.a)vPlaying.pause();
+   e.a.play().catch(()=>showChatErr(T[lang].voiceErr));
+  }else e.a.pause();
+ };
+ bar.onclick=ev=>{ev.stopPropagation();if(e.total){e.a.currentTime=Math.min(e.total,ev.offsetX/bar.clientWidth*e.total)}};
+ vPaint(e);
+ return wrap;
+}
+function vStopAll(){
+ if(vRec)vStop(true);
+ for(const e of vAud.values())e.a.pause();
+ vPlaying=null;
+}
+/* mic: press and hold (pointer capture keeps the release on the button) */
+(function(){
+ const mic=$('chatMic');
+ mic.addEventListener('pointerdown',e=>{
+  if(!chatWith||vRec||vBusy)return;
+  e.preventDefault();
+  vPressing=true;vX=e.clientX;vCancelNow=false;
+  try{mic.setPointerCapture(e.pointerId)}catch(_){}
+  vBegin();
+ });
+ mic.addEventListener('pointermove',e=>{
+  if(!vRec)return;
+  const c=Math.abs(e.clientX-vX)>VOICE_SLIDE;
+  if(c!==vCancelNow){vCancelNow=c;vHint()}
+ });
+ mic.addEventListener('pointerup',()=>{
+  vPressing=false;
+  if(vRec)vStop(vCancelNow);
+ });
+ mic.addEventListener('pointercancel',()=>{
+  vPressing=false;
+  if(vRec)vStop(true);
+ });
+ mic.addEventListener('contextmenu',e=>e.preventDefault());
+})();
 $('chatIn').addEventListener('input',()=>{if($('chatIn').value.trim())noteTyping();else stopTyping()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTyping()});
 $('pvChat').onclick=()=>{$('pvChat').setAttribute('aria-pressed','true');openChatWith(open,pubState.p?.name||'',pubState.p?.photo||'')};
 function closeChat(){
- stopTyping();stopTypingWatch();closeSearch();clearReply();clearImg();
+ stopTyping();stopTypingWatch();closeSearch();clearReply();clearImg();vStopAll();
  $('chat').hidden=true;chatWith=null;chatRows=[];
  $('pvChat').setAttribute('aria-pressed','false');
 }
